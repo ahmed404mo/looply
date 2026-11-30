@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
+import { UNLIMITED_PLAY_MS } from "../constants";
 
 /** Arabic minute wording for the 1..20 range a play window can show. */
 function minutesLabel(locale: Locale, minutes: number): string {
@@ -43,6 +44,8 @@ export default function RoomHud({
   }, [timeLeftMs]);
 
   const minutes = Math.ceil(leftMs / 60000);
+  // Demo accounts get a full-day sentinel: no countdown on their HUD.
+  const unlimited = timeLeftMs >= UNLIMITED_PLAY_MS;
 
   return (
     <div className="ci-room-hud">
@@ -59,19 +62,23 @@ export default function RoomHud({
             alt=""
           />
         ))}
-        <span className="ci-room-hud__divider" aria-hidden="true" />
-        <img
-          className="ci-room-hud__clock"
-          src="/child-islands/hud-clock.png"
-          alt=""
-        />
-        <span className="ci-room-hud__minutes">
-          {leftMs > 0 && leftMs <= 60000
-            ? locale === "ar"
-              ? "أقل من دقيقة"
-              : "< 1 min"
-            : minutesLabel(locale, minutes)}
-        </span>
+        {!unlimited && (
+          <>
+            <span className="ci-room-hud__divider" aria-hidden="true" />
+            <img
+              className="ci-room-hud__clock"
+              src="/child-islands/hud-clock.png"
+              alt=""
+            />
+            <span className="ci-room-hud__minutes">
+              {leftMs > 0 && leftMs <= 60000
+                ? locale === "ar"
+                  ? "أقل من دقيقة"
+                  : "< 1 min"
+                : minutesLabel(locale, minutes)}
+            </span>
+          </>
+        )}
       </div>
       <Link
         href={`/${locale}/dashboard`}

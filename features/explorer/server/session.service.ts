@@ -1,12 +1,29 @@
 import "server-only";
 
 import prisma from "@/lib/prisma";
-import { DAILY_PLAY_MINUTES, REST_HOURS } from "../constants";
+import {
+  DAILY_PLAY_MINUTES,
+  REST_HOURS,
+  UNLIMITED_PLAY_MS,
+} from "../constants";
 import type { ChildSessionCheck } from "../types";
 
 /** One gentle play window per UTC day, followed by a full day of rest. */
 export const DAILY_PLAY_LIMIT_MS = DAILY_PLAY_MINUTES * 60 * 1000;
 export const COOLDOWN_MS = REST_HOURS * 60 * 60 * 1000;
+
+/**
+ * Parent emails whose children never hit the daily limit (comma-separated,
+ * case-insensitive). Exists so the demo account can be shown at any time of
+ * day without the rest screen; every other family keeps the 20-minute rule.
+ * Set with the UNLIMITED_PLAY_EMAILS environment variable.
+ */
+const UNLIMITED_PLAY_EMAILS = new Set(
+  (process.env.UNLIMITED_PLAY_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
+);
 
 /**
  * All comparisons are UTC so the rule is the same for every timezone.
@@ -27,6 +44,25 @@ export async function checkChildSession(
   });
 
   const active = sessions.find((session) => session.endTime === null);
+
+  // Sessions are still recorded for allowlisted demo parents so dashboard
+  // minutes stay honest; only the limit is skipped.
+  if (UNLIMITED_PLAY_EMAILS.size > 0) {
+    const parent = await prisma.child
+      .findUnique({
+        where: { id: childId },
+        select: { parent: { select: { email: true } } },
+      })
+      .then((child) => child?.parent);
+    if (parent && UNLIMITED_PLAY_EMAILS.has(parent.email.toLowerCase())) {
+      return {
+        canPlay: true,
+        isNewSession: !active,
+        timeLeftMs: UNLIMITED_PLAY_MS,
+      };
+    }
+  }
+
   const usedMs = sessions.reduce((total, session) => {
     const end = (session.endTime ?? now).getTime();
     return total + Math.max(0, end - session.startTime.getTime());
