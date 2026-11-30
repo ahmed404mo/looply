@@ -162,7 +162,7 @@
   height: 50px;
   padding: var(--ll-pad);
   border: 2px solid rgb(123 47 224 / 35%);
-  border-radius: 14px;
+  border-radius: 12px;
   background: #faf6ff;
   box-shadow: 0 4px 0 #5c16b6;
 }
@@ -175,7 +175,7 @@
   bottom: var(--ll-pad);
   left: var(--ll-pad);
   width: calc(50% - var(--ll-pad));
-  border-radius: 11px;
+  border-radius: 8px;
   background: var(--orchid);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
   transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -290,6 +290,7 @@
     --ll-pad: 3px;
     width: 96px;
     height: 44px;
+    border-radius: 12px;
   }
   .site-nav .landing-locale__pill {
     font-size: 0.8rem;
@@ -300,8 +301,9 @@
     line-height: 1;
   }
   .site-nav .site-nav__btn {
-    width: 84px;
-    height: 42px;
+    width: 96px;
+    height: 44px;
+    border-radius: 12px;
     font-size: 1rem;
   }
 }
@@ -343,6 +345,7 @@
     --ll-pad: 3px;
     width: 96px;
     height: 42px;
+    border-radius: 10px;
   }
   .site-nav .landing-locale__pill {
     font-size: 0.8rem;
@@ -353,8 +356,8 @@
     line-height: 1;
   }
   .site-nav .site-nav__btn {
-    width: 78px;
-    height: 38px;
+    width: 96px;
+    height: 42px;
     padding: 0;
     border-radius: 10px;
     font-size: 0.85rem;
@@ -527,4 +530,12 @@
     white-space: normal;
     font-size: clamp(0.58rem, 2.7vw, 0.72rem);
   }
+}
+
+/* Language toggle and Sign in are one matched pair: same height, corner radius
+   and shadow at every size (the toggle's thumb follows its own radius). */
+.site-nav .landing-locale,
+.site-nav .site-nav__btn { box-shadow: 0 4px 0 #5c16b6; }
+@media (max-width: 1023px) {
+  .site-nav .landing-locale::before { border-radius: 7px; }
 }
