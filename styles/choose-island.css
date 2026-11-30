@@ -359,13 +359,25 @@ body:has(.choose-island) [data-child-header] {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform var(--dur-med), filter var(--dur-med);
+  transition: filter var(--dur-med);
 }
 
-.ci-game:hover img,
-.ci-game:focus-visible img {
+/* The tile is one unit: the art and its cloud label lift together, so the
+   label never floats behind while the icon scales. */
+.ci-game {
+  transition: transform var(--dur-med), filter var(--dur-med);
+  transform-origin: 50% 60%;
+}
+
+.ci-game:hover,
+.ci-game:focus-visible {
   transform: scale(1.05);
   filter: brightness(1.05);
+}
+
+.ci-game:active {
+  transform: scale(0.985);
+  transition-duration: 90ms;
 }
 
 @media (max-aspect-ratio: 4/5) and (min-width: 601px) {
@@ -559,3 +571,8 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
 .ci-isle.is-locked:focus-visible .ci-art { transform: none; filter: grayscale(0.5) brightness(0.86); }
 .ci-isle.is-locked .ci-plate { opacity: 0.85; }
 .ci-isle-lock { z-index: 4; }
+
+/* A locked tile is inert: no lift, no press. */
+.ci-game.is-locked:hover,
+.ci-game.is-locked:focus-visible,
+.ci-game.is-locked:active { transform: none; filter: none; }
