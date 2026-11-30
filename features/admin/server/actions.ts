@@ -96,22 +96,52 @@ export async function setUserRoleAction(
   return { ok: true, message: copy.roleOk };
 }
 
-/** Support tool: top a child's energy back up to the daily maximum. */
+/**
+ * Support tool: adjust a child's energy. mode=full tops up to the daily
+ * maximum (legacy refill), mode=add adds N, mode=set sets exactly N.
+ * Admin amounts may exceed the daily maximum on purpose — support grants
+ * bonus energy; the parent-side purchase cap still applies to parents.
+ */
 export async function refillChildEnergyAction(
   _previous: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
   const locale = localeOf(formData);
   const copy = explorerContent[locale].admin.manage;
-  await requireSession(locale, ["ADMIN"]);
+  const session = await requireSession(locale, ["ADMIN"]);
 
   const childId = String(formData.get("childId") ?? "");
   if (!childId) return { message: copy.genericError };
 
-  await prisma.child.update({
-    where: { id: childId },
-    data: { energy: MAX_ENERGY },
-  });
+  const mode = String(formData.get("mode") ?? "full");
+  if (mode === "full") {
+    await prisma.child.update({
+      where: { id: childId },
+      data: { energy: MAX_ENERGY },
+    });
+  } else {
+    const amount = Number.parseInt(String(formData.get("amount") ?? ""), 10);
+    if (!Number.isInteger(amount) || amount < 0 || amount > 99) {
+      return { message: copy.energyBadAmount };
+    }
+    if (mode === "add") {
+      if (amount === 0) return { message: copy.energyBadAmount };
+      await prisma.child.update({
+        where: { id: childId },
+        data: { energy: { increment: amount } },
+      });
+    } else if (mode === "set") {
+      await prisma.child.update({
+        where: { id: childId },
+        data: { energy: amount },
+      });
+    } else {
+      return { message: copy.genericError };
+    }
+  }
+  console.info(
+    `[admin] energy ${mode} by ${session.user.email} on child ${childId}`,
+  );
   revalidatePath(`/${locale}/admin`);
   return { ok: true, message: copy.energyOk };
 }
