@@ -164,11 +164,9 @@ export default function ChapterSelect({
                 </span>
                 <strong>{ch.title[locale]}</strong>
                 <span className="chsel-prog">
-                  {locked
-                    ? t.lockedHint
-                    : pg?.completed
-                      ? `${t.done} ✓`
-                      : `${read}/${total} ${t.pages}`}
+                  {pg?.completed
+                    ? `${t.done} ✓`
+                    : `${read}/${total} ${t.pages}`}
                 </span>
                 <span className={`chsel-go${locked ? " off" : ""}`}>
                   {locked ? (
