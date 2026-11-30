@@ -1,13 +1,14 @@
 /* "Time is up" screen: one landscape scene, no scrolling on phones. */
 .cd-scene {
-  --cd-h: calc(100dvh - 76px);
+  --cd-h: calc(100dvh - 88px);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   align-items: center;
   gap: clamp(8px, 3vw, 40px);
   width: 100%;
-  min-height: var(--cd-h);
+  height: var(--cd-h);
+  min-height: 0;
   padding: 0 clamp(12px, 5vw, 72px) 12px;
   box-sizing: border-box;
   background: url("/child-islands/sky-map.jpg") center / cover no-repeat;
@@ -142,9 +143,14 @@
 
 /* Short landscape phones: tighten so everything fits without scrolling. */
 @media (max-height: 460px) {
-  .cd-scene { --cd-h: calc(100dvh - 60px); }
-  .cd-note { display: none; }
-  .cd-desc { margin-top: 3px; }
+  .cd-scene { --cd-h: calc(100dvh - 88px); padding-bottom: 8px; }
+  .cd-note, .cd-desc { display: none; }
+  .cd-card { padding: 10px 16px; border-radius: 22px; }
+  .cd-title { font-size: 20px; }
+  .cd-time { margin-top: 6px; padding: 4px 16px; }
+  .cd-time strong { font-size: 22px; }
+  .cd-actions { margin-top: 8px; }
+  .cd-btn { min-height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cd-boy, .cd-fox, .cd-zzz { animation: none; }
