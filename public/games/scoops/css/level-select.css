@@ -253,5 +253,12 @@ body.leaving .stage { opacity: 0; transition-duration: .2s; }
   .stage { transition-duration: .01s; }
 }
 
+/* ---------- Full-screen stretch: sprites keep their shape (see js/fit-stage.js) ---------- */
+.level { scale: var(--ux, 1) var(--uy, 1); transform-origin: 50% 100%; }
+.banner { scale: var(--ux, 1) var(--uy, 1); transform-origin: 50% 100%; }   /* bottom edge stays put; the rope runs off the top */
+.btn-back img  { scale: var(--ux, 1) var(--uy, 1); transform-origin: 0 0; }
+.btn-sound img { scale: var(--ux, 1) var(--uy, 1); transform-origin: 100% 0; }
+.spark { scale: var(--ux, 1) var(--uy, 1); }
+
 /* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
 html.lang-ar .level-label span { direction: rtl; }

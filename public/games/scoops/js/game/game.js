@@ -5,9 +5,10 @@
 (function () {
   'use strict';
 
-  const CFG = window.GAME_CONFIG;
   const I18N = window.ScoopsI18n || { T: (x) => x, S: (k, v) => k, withLang: (u) => u, isAr: false };
   const T = I18N.T;
+
+  const CFG = window.GAME_CONFIG;
   const SFX = window.gameAudio;
   const Scoops = window.Scoops || {};
 
@@ -43,6 +44,17 @@
   const customerActor = document.getElementById("customer-actor");
   const customerImg = document.getElementById("customer-img");
   const orderUiGroup = document.getElementById("order-ui-group");
+  // Order panel rides on the customer: mirror her enter / leave state onto the follow layer
+  const orderFollow = document.getElementById("order-follow");
+  if (orderFollow) {
+    const syncFollow = () => {
+      ["entering", "leaving-happy", "leaving-angry"].forEach(k =>
+        orderFollow.classList.toggle(k, customerActor.classList.contains(k)));
+    };
+    new MutationObserver(syncFollow).observe(customerActor, { attributes: true, attributeFilter: ["class"] });
+    syncFollow();
+  }
+
   const orderPreviewContainer = document.getElementById("order-preview-icecream");
   const patienceFill = document.getElementById("patience-liquid-fill");
   const patienceHeartImg = document.getElementById("patience-heart-img");
@@ -100,11 +112,8 @@
 
   // ---------------- Responsive Stage Scaling ----------------
   function fitStage() {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    // Stretch the game to fill the entire window (width and height scaled independently)
-    // +1px overscan avoids hairline gaps from sub-pixel rounding
-    gameStage.style.transform = `scale(${(vw + 1) / 1600}, ${(vh + 1) / 1195})`;
+    // Stretch the stage to fill the whole window (see js/fit-stage.js): scenery stretches, sprites keep their shape
+    if (window.ScoopsFit) window.ScoopsFit.fit();
   }
 
   // Fill every pixel around the stage by EXTENDING the shop art outward (no duplicated objects):
@@ -153,7 +162,7 @@
 
   const btnFullscreen = document.getElementById("btn-fullscreen");
   function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function updateFsIcon() { btnFullscreen.textContent = isFs() ? "⤡" : "⛶"; }
+  function updateFsIcon() { btnFullscreen.classList.toggle("is-fs", isFs()); }
   function toggleFullscreen() {
     try {
       if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -194,11 +203,12 @@
     }, 2200);
   }
 
-  function spawnParticles(stageX, stageY, emojis = ["✨", "⭐", "🍦", "💖"], count = 10) {
+  function spawnParticles(stageX, stageY, colors = ["#ffd54a", "#ff8ac4", "#a98bff", "#7fd6ff"], count = 10) {
     for (let i = 0; i < count; i++) {
       const el = document.createElement("div");
       el.className = "particle";
-      el.textContent = emojis[i % emojis.length];
+      el.style.background = colors[i % colors.length];
+      if (i % 2) el.classList.add("star");
       el.style.left = `${stageX}px`;
       el.style.top = `${stageY}px`;
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
@@ -283,7 +293,7 @@
       bowl.innerHTML = `
         <img src="${top.bowlImg}" alt="${T(top.label)}" draggable="false">
         <div class="topping-label">${T(top.label)}</div>
-        ${top.unlocked ? "" : `<div class="lock-badge">${T('🔒 Soon')}</div>`}
+        ${top.unlocked ? "" : `<div class="lock-badge">${T('Soon')}</div>`}
       `;
       if (top.unlocked) {
         bowl.title = `${T(top.label)} ${T('(Drag onto ice cream or tap)')}`;
@@ -338,16 +348,16 @@
     });
 
     if (state.machineState === "EMPTY") {
-      stepHintPill.textContent = T("1. Drag the requested cone to the ice cream machine 🍦");
+      stepHintPill.textContent = T("1. Drag the requested cone to the ice cream machine");
     } else if (state.machineState === "HAS_CONE") {
       stepHintPill.textContent = T("2. Tap the requested flavor on the machine (Chocolate / Vanilla / Mango)");
     } else if (state.machineState === "POURING") {
       stepHintPill.textContent = T("Pouring ice cream...");
     } else if (state.machineState === "READY") {
       if (state.order && state.order.topping !== "none" && state.currentIceCream.topping === "none") {
-        stepHintPill.textContent = T("3. Drag the requested topping (Marshmallow or Chocolate Chips) onto the ice cream ✨");
+        stepHintPill.textContent = T("3. Drag the requested topping (Marshmallow or Chocolate Chips) onto the ice cream");
       } else {
-        stepHintPill.textContent = T("4. Drag the ice cream to serve the customer! (Or toss it in the trash if wrong) 😋");
+        stepHintPill.textContent = T("4. Drag the ice cream to serve the customer! (Or toss it in the trash if wrong)");
       }
     }
   }
@@ -357,7 +367,7 @@
     if (state.mode !== "PLAYING") return;
     if (state.machineState !== "EMPTY") {
       SFX.wrong();
-      showToast(T("There's already a cone in the machine! Finish it or toss it in the trash 🗑️"), "error");
+      showToast(T("There's already a cone in the machine! Finish it or toss it in the trash"), "error");
       return;
     }
     state.currentIceCream = { base: baseId, flavor: null, topping: "none" };
@@ -401,12 +411,12 @@
 
     if (state.machineState !== "READY") {
       SFX.wrong();
-      showToast(T("Place a cone and pour a flavor first! 🍦"), "error");
+      showToast(T("Place a cone and pour a flavor first!"), "error");
       return;
     }
     if (state.currentIceCream.topping !== "none") {
       SFX.wrong();
-      showToast(T("This ice cream already has a topping! Toss it in the trash if wrong 🗑️"), "error");
+      showToast(T("This ice cream already has a topping! Toss it in the trash if wrong"), "error");
       return;
     }
 
@@ -414,7 +424,7 @@
     SFX.topping();
     renderActiveIceCream("topping-bounce");
     const pt = getStageCoords(machinePadZone);
-    spawnParticles(pt.x, pt.y - 45, toppingId === "marshmallow" ? ["🍬", "✨", "🤍"] : ["🍫", "✨", "🤎"], 8);
+    spawnParticles(pt.x, pt.y - 45, toppingId === "marshmallow" ? ["#ffffff", "#ffb3d9", "#ffe0f0"] : ["#7a4a2e", "#a9714d", "#5b3420"], 8);
   }
 
   function trashCurrentIceCream() {
@@ -426,7 +436,7 @@
     void trashBinZone.offsetWidth;
     trashBinZone.classList.add("trash-pop");
     const pt = getStageCoords(trashBinZone);
-    spawnParticles(pt.x, pt.y - 30, ["💨", "🗑️"], 5);
+    spawnParticles(pt.x, pt.y - 30, ["#d9d2e8", "#b7a9d6"], 5);
     renderActiveIceCream();
   }
 
@@ -434,7 +444,7 @@
     if (state.mode !== "PLAYING" || state.customerBusy || !state.order) return;
     if (state.machineState !== "READY") {
       SFX.wrong();
-      showToast(T("Your ice cream isn't ready yet! 🍦"), "error");
+      showToast(T("Your ice cream isn't ready yet!"), "error");
       return;
     }
 
@@ -457,7 +467,7 @@
       customerImg.src = state.customer.sprites.happy;
       customerActor.classList.remove("mood-angry");
       const custPt = getStageCoords(customerActor);
-      spawnParticles(custPt.x, custPt.y - 30, ["⭐", "💖", "✨", "🍦", "🎉"], 14);
+      spawnParticles(custPt.x, custPt.y - 30, ["#ffd54a", "#ff8ac4", "#a98bff", "#7fd6ff", "#8be28b"], 14);
       showToast(I18N.S('greatJob', { done: state.completedOrders, total: LVL.maxOrdersForThreeStars }), "success");
 
       updateStarProgress();
@@ -479,7 +489,7 @@
       orderUiGroup.classList.remove("shake-error");
       void orderUiGroup.offsetWidth;
       orderUiGroup.classList.add("shake-error");
-      showToast(T("Wrong order! Toss it in the trash bin and try again 🗑️"), "error");
+      showToast(T("Wrong order! Toss it in the trash bin and try again"), "error");
     }
   }
 
@@ -502,7 +512,7 @@
         void slot.offsetWidth;
         slot.classList.add("unlocked");
         const pt = getStageCoords(slot);
-        spawnParticles(pt.x, pt.y, ["⭐", "✨", "🌟"], 12);
+        spawnParticles(pt.x, pt.y, ["#ffd54a", "#ffb84a", "#fff2a8"], 12);
       }
       SFX.starUnlock();
       state.starsEarned = newStars;
@@ -597,7 +607,7 @@
     SFX.customerAngryLeave();
     orderUiGroup.classList.add("hidden-bubble");
     customerActor.classList.add("leaving-angry");
-    showToast(T("Customer ran out of patience and left angry! Be faster next time 😠"), "error");
+    showToast(T("Customer ran out of patience and left angry! Be faster next time"), "error");
 
     if (LVL.loseOnAngryCustomer) {
       // Level lost: stop the game and show the Game Over screen once the customer has stormed off
@@ -846,7 +856,7 @@
   }
 
   function syncMuteButton() {
-    btnMuteHud.textContent = SFX.muted ? "🔇" : "🔊";
+    btnMuteHud.classList.toggle("is-muted", !!SFX.muted);
   }
 
   // ---------------- Bind Events & Boot ----------------

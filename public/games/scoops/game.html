@@ -11,13 +11,13 @@
   <link rel="stylesheet" href="css/win-popup.css" />
   <link rel="stylesheet" href="css/lose-popup.css" />
 <script src="/games/shared/looply-game-ui.js"></script>
-<script src="js/i18n.js"></script>
+  <script src="js/i18n.js"></script>
 </head>
 <body>
   <div id="viewport-bg"></div>
 
   <div id="stage-wrapper">
-    <div id="game-stage">
+    <div id="game-stage" data-w="1600" data-h="1195">
 
       <!-- GAMEPLAY SCENE -->
       <section id="screen-game" class="screen">
@@ -32,7 +32,7 @@
           <div id="level-timer-text">10:00</div>
         </div>
 
-        <button id="btn-mute-hud" type="button" data-i18n-aria="Mute / Unmute Sound" title="Mute / Unmute Sound" aria-label="Mute / Unmute Sound">🔊</button>
+        <button id="btn-mute-hud" type="button" data-i18n-aria="Mute / Unmute Sound" title="Mute / Unmute Sound" aria-label="Mute / Unmute Sound"><svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#7a2a6c"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#7a2a6c" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z" fill="#7a2a6c"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="#7a2a6c" stroke-width="2" stroke-linecap="round"/></svg></button>
 
         <div id="hud-stars-wrapper">
           <div class="star-bar-track">
@@ -54,7 +54,7 @@
         </div>
 
         <!-- VERTICAL PATIENCE BAR + ORDER SPEECH BUBBLE -->
-        <div id="order-ui-group" class="hidden-bubble">
+        <div id="order-follow"><div id="order-ui-group" class="hidden-bubble">
           <div id="patience-bar-container" data-mood="happy">
             <img class="banner-img on" data-mood="happy" src="assets/game/banner_happy.webp" alt="" draggable="false" />
             <img class="banner-img" data-mood="mid" src="assets/game/banner_mid.webp" alt="" draggable="false" />
@@ -67,12 +67,11 @@
             <img id="speech-bubble-bg" src="assets/game/speech_bubble.webp" data-i18n-alt="Order Bubble" alt="Order Bubble" draggable="false" />
             <div id="order-preview-icecream"></div>
           </div>
-        </div>
+        </div></div>
 
         <!-- LEFT ZONE: PURPLE ICE CREAM MACHINE -->
         <div id="machine-top-panel">
           <img id="machine-panel-bg" src="assets/game/machine_panel_blank.webp" data-i18n-alt="Machine Panel" alt="Machine Panel" draggable="false" />
-          <div class="machine-badge-icon">🍦</div>
           <div id="flavor-buttons-row"></div>
         </div>
 
@@ -99,7 +98,7 @@
         </button>
 
         <!-- HELPER PILL & TOAST & PARTICLES -->
-        <div id="step-hint-pill" data-i18n="1. Drag the requested cone to the ice cream machine 🍦">1. Drag the requested cone to the ice cream machine 🍦</div>
+        <div id="step-hint-pill" data-i18n="1. Drag the requested cone to the ice cream machine">1. Drag the requested cone to the ice cream machine</div>
         <div id="feedback-toast"></div>
         <div id="particles-layer"></div>
       </section>
@@ -110,10 +109,14 @@
   <!-- Full-viewport host for the LosePopup -->
   <div id="lose-popup-host"></div>
 
-  <button id="btn-fullscreen" type="button" data-i18n-aria="Full screen" title="Full screen" aria-label="Full screen">⛶</button>
+  <button id="btn-fullscreen" type="button" data-i18n-aria="Full screen" title="Full screen" aria-label="Full screen"><svg class="ico ico-fs-in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#7a2a6c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ico ico-fs-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="#7a2a6c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
   <!-- FLOATING DRAG GHOST -->
   <div id="drag-ghost"></div>
+
+  <p class="rotate-hint" data-i18n="Please rotate your device to landscape">Please rotate your device to landscape</p>
+
+  <script src="js/fit-stage.js"></script>
 
   <!-- Shared Level Select / Progress / Audio + WinPopup -->
   <script src="js/level-select/config.js"></script>

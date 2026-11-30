@@ -1373,6 +1373,76 @@ html, body {
   z-index: 1050;
 }
 
+
+/* =========================================================
+   FULL-SCREEN STRETCH — keep sprites undistorted
+   The stage is stretched to the window (js/fit-stage.js). Scenery stretches with it; every sprite below
+   is multiplied by --ux/--uy so it keeps its true proportions, anchored where its layout box is pinned.
+   ========================================================= */
+#stage-wrapper { width: 100%; height: 100%; }
+#btn-back, #hud-timer-box, #btn-mute-hud, #pour-stream-box,
+#feedback-toast, .machine-badge-icon        { scale: var(--ux, 1) var(--uy, 1); transform-origin: 0 0; }
+#hud-stars-wrapper                          { scale: var(--ux, 1) var(--uy, 1); transform-origin: 100% 0; }
+#order-ui-group, #cones-tray, .flavor-btn,
+.topping-bowl                               { scale: var(--ux, 1) var(--uy, 1); transform-origin: 50% 50%; }
+#customer-actor                             { scale: var(--ux, 1) var(--uy, 1); transform-origin: 0 100%; }
+#active-icecream-holder                     { scale: var(--ux, 1) var(--uy, 1); transform-origin: 50% 100%; }
+#trash-bin-zone                             { scale: var(--ux, 1) var(--uy, 1); transform-origin: 100% 100%; }
+#step-hint-pill                             { scale: var(--ux, 1) var(--uy, 1); transform-origin: 0 100%; }
+#drag-ghost img.ghost-img                   { width: calc(120px * var(--s, 1)); height: calc(120px * var(--s, 1)); }
+
+.rotate-hint {
+  display: none; position: fixed; left: 50%; top: 6%; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; z-index: 3000;
+  background: rgba(255,255,255,.9); color: #7a3fa8;
+  font: 700 15px/1.2 system-ui, sans-serif; text-align: center;
+}
+@media (orientation: portrait) { .rotate-hint { display: block; } }
+
+/* Hint pill must never cover the Cones & Biscuits tray: wrap inside the left column */
+#step-hint-pill { max-width: 33.5%; width: max-content; border-radius: 34px; line-height: 1.15; text-align: center; padding: 8px 22px; }
+
+
+/* =========================================================
+   ORDER PANEL ON THE CHARACTER
+   #order-follow is anchored to the customer's horizontal centre (same point as #customer-actor), so the
+   order panel (patience bar + speech bubble) rides on her and slides in / out with her.
+   ========================================================= */
+#order-follow {
+  position: absolute;
+  left: calc(33% + 46% * 0.64);   /* = customer centre */
+  top: 10%;
+  width: 0;
+  height: 40.3%;
+  z-index: 20;
+  pointer-events: none;
+  transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#order-follow.entering       { translate: 470px 0; }
+#order-follow.leaving-happy  { translate: 520px -18px; }
+#order-follow.leaving-angry  { translate: -440px 0; }
+#order-follow #order-ui-group {
+  left: auto;
+  top: 12.9%;                     /* same size as before: 24.5% of the stage height */
+  right: 70px;                    /* tail tip overlaps the character's hair */
+  width: 323px;
+  height: 60.8%;
+  pointer-events: none;
+}
+
+
+/* ---- No-emoji icons: inline SVG buttons + shape particles ---- */
+#btn-mute-hud .ico, #btn-fullscreen .ico { width: 55%; height: 55%; display: block; }
+#btn-mute-hud .ico-off { display: none; }
+#btn-mute-hud.is-muted .ico-on { display: none; }
+#btn-mute-hud.is-muted .ico-off { display: block; }
+#btn-fullscreen { display: flex; align-items: center; justify-content: center; padding: 0; }
+#btn-fullscreen .ico-fs-out { display: none; }
+#btn-fullscreen.is-fs .ico-fs-in { display: none; }
+#btn-fullscreen.is-fs .ico-fs-out { display: block; }
+.particle { width: 22px; height: 22px; border-radius: 50%; font-size: 0; }
+.particle.star { border-radius: 0; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); width: 28px; height: 28px; }
+
 /* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
 html.lang-ar #step-hint-pill,
 html.lang-ar #feedback-toast,

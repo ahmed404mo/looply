@@ -44,7 +44,16 @@
     'Level complete': 'اكتمل المستوى', 'You win': 'كسبت', 'You lose': 'خسرت',
     ' (locked)': ' (مقفول)', ' of ': ' من ', ' stars': ' نجوم',
     'Sound off': 'إيقاف الصوت', 'Sound on': 'تشغيل الصوت', 'level ': 'المستوى ',
-    '🔒 Soon': '🔒 قريبًا',
+    '🔒 Soon': '🔒 قريبًا', 'Soon': 'قريبًا',
+    '1. Drag the requested cone to the ice cream machine': 'اسحب البسكوتة المطلوبة إلى ماكينة الآيس كريم 🍦',
+    '3. Drag the requested topping (Marshmallow or Chocolate Chips) onto the ice cream': 'اسحب الإضافة المطلوبة (مارشميلو أو قطع شوكولاتة) وحطّها على الآيس كريم ✨',
+    '4. Drag the ice cream to serve the customer! (Or toss it in the trash if wrong)': 'اسحب الآيس كريم وقدّمه للزبون! (أو ارميه في الزبالة لو غلط) 😋',
+    "There's already a cone in the machine! Finish it or toss it in the trash": 'فيه بسكوتة في الماكينة خلاص! كمّلها أو ارميها في الزبالة 🗑️',
+    'Place a cone and pour a flavor first!': 'حطّ بسكوتة واصبّ نكهة الأول! 🍦',
+    'This ice cream already has a topping! Toss it in the trash if wrong': 'الآيس كريم عليه إضافة خلاص! ارميه في الزبالة لو غلط 🗑️',
+    "Your ice cream isn't ready yet!": 'الآيس كريم لسه مش جاهز! 🍦',
+    'Wrong order! Toss it in the trash bin and try again': 'طلب غلط! ارميه في سلة الزبالة وحاول تاني 🗑️',
+    'Customer ran out of patience and left angry! Be faster next time': 'الزبون صبره خلص ومشي زعلان! خلّيك أسرع المرة الجاية 😠',
     '(Drag onto ice cream or tap)': '(اسحبها على الآيس كريم أو اضغط عليها)',
     '(Drag to machine or tap)': '(اسحبها للماكينة أو اضغط عليها)',
     '1. Drag the requested cone to the ice cream machine 🍦': 'اسحب البسكوتة المطلوبة إلى ماكينة الآيس كريم 🍦',
@@ -70,7 +79,7 @@
     var v = vars || {};
     if (key === 'orders') return lang === 'ar' ? ('الطلبات: ' + v.done + ' / ' + v.total) : ('Orders: ' + v.done + ' / ' + v.total);
     if (key === 'greatJob') return lang === 'ar' ? ('برافو! الطلب اكتمل (' + v.done + ' / ' + v.total + ') ⭐') : ('Great job! Order complete (' + v.done + ' / ' + v.total + ') ⭐');
-    if (key === 'locked') return lang === 'ar' ? (T(v.label) + ' مقفول دلوقتي — جاي قريب! 🔒') : (v.label + ' is locked for now — coming soon! 🔒');
+    if (key === 'locked') return lang === 'ar' ? (T(v.label) + ' مقفول دلوقتي — جاي قريب! 🔒') : (v.label + ' is locked for now — coming soon!');
     if (key === 'gameTitle') return lang === 'ar' ? ('Scoops & Smiles — ' + T(v.level)) : ('Scoops & Smiles — ' + v.level);
     return key;
   }

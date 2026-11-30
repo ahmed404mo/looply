@@ -162,5 +162,10 @@ img { display: block; max-width: none; pointer-events: none; }
   .stage { transition-duration: .01s; }
 }
 
+/* ---------- Full-screen stretch: sprites keep their shape (see js/fit-stage.js) ---------- */
+.truck { scale: var(--ux, 1) var(--uy, 1); }                       /* origin 50% 100%: stays planted on the ground */
+.boy   { scale: var(--ux, 1) var(--uy, 1); transform-origin: 50% 100%; }
+.menu  { scale: var(--ux, 1) var(--uy, 1); transform-origin: 0 50%; }   /* 0 = its own translateX(-50%) anchor */
+
 /* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
 html.lang-ar .rotate-hint { direction: rtl; }
