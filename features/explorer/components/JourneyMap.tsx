@@ -113,7 +113,7 @@ const STATIONS: Station[] = [
     path: "/games/scoops/index.html",
     pad: { x: 52.47, y: 44.66 },
     standIdx: 12,
-    labelDx: -1,
+    labelDx: -2,
     labelWrap: true,
     done: scoopsDone,
   },
