@@ -19,7 +19,7 @@ export default function ChildHeader({
       className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-4 py-5 sm:px-6"
     >
       <Link
-        href={`/${locale}`}
+        href={`/${locale}?from=logo`}
         className="group relative inline-flex min-h-10 items-center rounded-full px-2 outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#7B2FE0]"
         aria-label="Looply"
       >

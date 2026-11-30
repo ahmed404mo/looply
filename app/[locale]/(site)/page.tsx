@@ -16,7 +16,10 @@ import type { Metadata } from "next";
 import "@/styles/landing.css";
 import "@/styles/site-nav.css";
 
-type HomeProps = { params: Promise<{ locale: string }> };
+type HomeProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ from?: string }>;
+};
 
 export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
   const { locale } = await params;
@@ -40,15 +43,19 @@ function localize(html: string, locale: Locale): string {
     .replace(/\sdata-ar="[^"]*"/g, "");
 }
 
-export default async function HomePage({ params }: HomeProps) {
+export default async function HomePage({ params, searchParams }: HomeProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const { from } = await searchParams;
 
   // Signed-in parents go straight back into the app: to the explorer they
   // used last when that child is still theirs, otherwise the dashboard.
+  // Arriving from a logo click (?from=logo) is the one exception: the logo
+  // always shows the landing itself, even when signed in. Opening the
+  // site fresh (no marker) keeps the straight-into-the-app behaviour.
   await connection();
   const session = await getServerSession(authOptions);
-  if (session?.user?.id) {
+  if (session?.user?.id && from !== "logo") {
     const lastChildId = (await cookies()).get("looply_last_child")?.value;
     if (lastChildId) {
       const owned = await prisma.child.findFirst({

@@ -137,10 +137,15 @@ export default function DashboardShell({
       <section className="screen on">
         <div className="L-bg" />
         <aside className="L-nav" data-layer="sidebar">
-          <div className="logo">
+          <Link
+            href={`/${locale}?from=logo`}
+            className="logo"
+            aria-label="Looply"
+            style={{ display: "block", textDecoration: "none" }}
+          >
             <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 52, width: "auto", display: "block" }} />
             <small>PLAY · LEARN · SHINE</small>
-          </div>
+          </Link>
           <p
             className="eyebrow"
             style={{ color: "var(--mute)", margin: "26px 0 12px" }}
@@ -163,7 +168,9 @@ export default function DashboardShell({
 
         {(
           <div className="dash-mobile-top">
-            <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 34, width: "auto" }} />
+            <Link href={`/${locale}?from=logo`} aria-label="Looply">
+              <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 34, width: "auto", display: "block" }} />
+            </Link>
             <span className="row" style={{ gap: 8 }}>
               {languageToggle}
               <DashboardSignOut locale={locale} label={copy.dashboard.signOut} />

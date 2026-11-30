@@ -336,3 +336,7 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 ## r65 (2026-11-30) — reader control bar: prev/next buttons swap places
 
 - At Ahmed's request the two page-turn buttons in the book reader's control bar traded places: "Previous page" now sits first in the bar and "Next page" last. Each button moved as a whole — same handler, same aria-label, same direction-aware icon — and nothing else in the bar (play/pause, mute, page counter) or the reader changed. The bar is shared by every book and locale, so the swap applies to all books in English and Arabic alike.
+
+## r66 (2026-11-30) — the logo always opens the landing page
+
+- At Ahmed's request, clicking the Looply logo anywhere now lands on the public landing page. Before: the site-nav and child-header logos linked to /{locale}, which bounced signed-in users straight back into the app, and the dashboard logos (parent + admin, sidebar and mobile bar) were not links at all. The logos now link to /{locale}?from=logo, and the landing page honours that marker: it renders the landing even for a signed-in user instead of redirecting into the app. Opening the site fresh (no marker) still goes straight into the app exactly as before. Covered: site nav (landing/login/register), dashboard shell sidebar + mobile bar (parent and admin), the child-area header, and the 404 page's wordmark and home button.

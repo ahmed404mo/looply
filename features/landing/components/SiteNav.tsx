@@ -61,7 +61,7 @@ export default function SiteNav({ locale, slim = false }: { locale: Locale; slim
 
   return (
     <nav className={slim ? "site-nav site-nav--slim" : "site-nav"} aria-label={locale === "ar" ? "التنقل" : "Main navigation"}>
-      <Link href={`/${locale}`} className="site-nav__logo">
+      <Link href={`/${locale}?from=logo`} className="site-nav__logo">
         <NavLogo />
         <small>PLAY · LEARN · SHINE</small>
       </Link>

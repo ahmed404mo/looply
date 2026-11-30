@@ -66,7 +66,7 @@ export function NotFoundView({ locale }: { locale: Locale }) {
 
       <div className="relative flex w-full max-w-[560px] flex-col items-center text-center">
         <Link
-          href={`/${locale}`}
+          href={`/${locale}?from=logo`}
           style={{
             fontFamily:
               "var(--poppins), var(--cairo), ui-sans-serif, system-ui, sans-serif",
@@ -107,7 +107,7 @@ export function NotFoundView({ locale }: { locale: Locale }) {
         </p>
 
         <Link
-          href={`/${locale}`}
+          href={`/${locale}?from=logo`}
           className="group relative mt-8 flex h-14 w-full max-w-[280px] items-center justify-center rounded-full bg-[#7B2FE0] px-8 text-[16px] font-bold text-white shadow-[0_18px_30px_-12px_rgba(123,47,224,0.65)] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#7B2FE0] motion-reduce:hover:bg-[#5B1FB0] sm:w-auto sm:max-w-none sm:text-[18px]"
         >
           <FlairHover color="#FFFFFF" />
