@@ -58,12 +58,42 @@ type Station = {
   path: string;
   /** Medallion centre on the map's star pad (stage %). */
   pad: Point;
-  /** Where the boy plants his feet when he visits (stage %). */
-  stand: Point;
+  /** ROUTE index of the spot the boy walks to when he visits. */
+  standIdx: number;
   /** object-position for the round icon crop, when the art needs it. */
   iconPos?: string;
   done: () => boolean;
 };
+
+/**
+ * The cobblestone ribbon, gate -> bakery -> ice cream -> pool, as stage-%
+ * waypoints measured on the 1376x768 artwork. The boy follows it with a
+ * smooth spline, so he walks the winding road instead of cutting corners.
+ * Each station's stand sits on the road just beside its star pad, so he
+ * never covers the medallion.
+ */
+const ROUTE: Point[] = [
+  { x: 24.27, y: 79.3 }, // 0 gate arch
+  { x: 28.71, y: 71.35 }, // 1
+  { x: 33.07, y: 65.76 }, // 2
+  { x: 35.03, y: 61.33 }, // 3 bakery pad
+  { x: 40.1, y: 57.6 }, // 4 bakery stand (clear of the medallion)
+  { x: 40.7, y: 57.03 }, // 5
+  { x: 47.24, y: 60.55 }, // 6 bottom of the S
+  { x: 55.23, y: 63.54 }, // 7
+  { x: 62.5, y: 61.2 }, // 8
+  { x: 67.22, y: 55.34 }, // 9
+  { x: 68.31, y: 48.83 }, // 10
+  { x: 63.59, y: 43.62 }, // 11
+  { x: 59.3, y: 44.2 }, // 12 ice-cream stand (clear of the medallion)
+  { x: 52.47, y: 44.66 }, // 13 ice-cream pad
+  { x: 46.51, y: 37.76 }, // 14 up the hairpin
+  { x: 50.87, y: 35.42 }, // 15 joining the top road
+  { x: 61.77, y: 32.81 }, // 16
+  { x: 72.67, y: 35.42 }, // 17
+  { x: 73.6, y: 35.45 }, // 18 pool stand (clear of the medallion)
+  { x: 79.29, y: 35.55 }, // 19 pool pad
+];
 
 /** The three games in journey order: the Down island's own game first. */
 const STATIONS: Station[] = [
@@ -72,8 +102,8 @@ const STATIONS: Station[] = [
     name: { en: "Little Baker", ar: "الخبّاز الصغير" },
     icon: "/games/little-baker/level_select/assets/cupcake_pink.webp",
     path: "/games/little-baker/index.html",
-    pad: { x: 40.5, y: 61 },
-    stand: { x: 31.5, y: 66 },
+    pad: { x: 35.03, y: 61.33 },
+    standIdx: 4,
     done: bakerDone,
   },
   {
@@ -81,8 +111,8 @@ const STATIONS: Station[] = [
     name: { en: "Scoops & Smiles", ar: "Scoops & Smiles" },
     icon: "/games/scoops/assets/boy.webp",
     path: "/games/scoops/index.html",
-    pad: { x: 62, y: 35 },
-    stand: { x: 53, y: 40.5 },
+    pad: { x: 52.47, y: 44.66 },
+    standIdx: 12,
     done: scoopsDone,
   },
   {
@@ -92,14 +122,14 @@ const STATIONS: Station[] = [
     // The frame is a wide action shot; the round crop centres her face.
     iconPos: "78% 32%",
     path: "/games/swimming/index.html",
-    pad: { x: 93.5, y: 49.5 },
-    stand: { x: 84, y: 55 },
+    pad: { x: 79.29, y: 35.55 },
+    standIdx: 18,
     done: swimDone,
   },
 ];
 
 /** The flowery gate at the map's entrance: the boy starts here. */
-const GATE: Point = { x: 24, y: 82 };
+const GATE_IDX = 0;
 
 const COPY = {
   en: {
@@ -142,7 +172,7 @@ export default function JourneyMap({
   const rtl = locale === "ar";
   const stage = useRef<HTMLDivElement>(null);
   const boy = useRef<HTMLDivElement>(null);
-  const boyPos = useRef<Point>(GATE);
+  const boyRouteIdx = useRef<number>(GATE_IDX);
   const walkingRef = useRef(false);
   const autoWalked = useRef(false);
   const lockTimer = useRef<number | undefined>(undefined);
@@ -174,59 +204,112 @@ export default function JourneyMap({
   }, []);
 
   const park = useCallback(
-    (point: Point) => {
+    (routeIdx: number) => {
       const node = boy.current;
       if (!node) return;
-      const px = toPixels(point);
+      const px = toPixels(ROUTE[routeIdx]);
       gsap.set(node, { x: px.x, y: px.y });
-      boyPos.current = point;
+      boyRouteIdx.current = routeIdx;
     },
     [toPixels],
   );
 
-  /** One smooth curved glide to a point: a gentle arc, soft start and stop,
-   *  constant-ish pace from the distance, the walk cycle running meanwhile. */
+  /**
+   * Walk the cobblestone ribbon to a station: a Catmull-Rom spline through
+   * the route waypoints, sampled by arc length so the pace stays constant
+   * around bends, with a soft start and stop and the walk cycle running.
+   */
   const walkTo = useCallback(
-    (target: Point, onArrive?: () => void) => {
+    (targetIdx: number, onArrive?: () => void) => {
       const node = boy.current;
       if (!node || walkingRef.current) return;
-      const from = boyPos.current;
+      const fromIdx = boyRouteIdx.current;
       if (prefersReducedMotion()) {
-        park(target);
+        park(targetIdx);
         onArrive?.();
         return;
       }
-      const a = toPixels(from);
-      const b = toPixels(target);
-      const distance = Math.hypot(b.x - a.x, b.y - a.y);
-      if (distance < 4) {
+      if (fromIdx === targetIdx) {
         onArrive?.();
         return;
       }
-      // Quadratic arc: the control point lifts off the straight line so the
-      // walk feels like a path, not a slide.
-      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-      const lift = Math.min(90, distance * 0.16);
-      const ctrl = { x: mid.x, y: mid.y - lift };
-      const at = (t: number) => ({
-        x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * ctrl.x + t * t * b.x,
-        y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * ctrl.y + t * t * b.y,
-      });
+      const step = targetIdx > fromIdx ? 1 : -1;
+      const pts: Point[] = [];
+      for (let i = fromIdx; i !== targetIdx + step; i += step)
+        pts.push(toPixels(ROUTE[i]));
+
+      // Dense Catmull-Rom samples through the waypoints, then walk them by
+      // arc length so corners don't speed him up or slow him down.
+      const samples: Point[] = [];
+      const cr = (p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point => {
+        const t2 = t * t;
+        const t3 = t2 * t;
+        return {
+          x:
+            0.5 *
+            (2 * p1.x +
+              (p2.x - p0.x) * t +
+              (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+              (3 * p1.x - p0.x - 3 * p2.x + p3.x) * t3),
+          y:
+            0.5 *
+            (2 * p1.y +
+              (p2.y - p0.y) * t +
+              (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+              (3 * p1.y - p0.y - 3 * p2.y + p3.y) * t3),
+        };
+      };
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(pts.length - 1, i + 2)];
+        for (let s = 0; s < 16; s++) samples.push(cr(p0, p1, p2, p3, s / 16));
+      }
+      samples.push(pts[pts.length - 1]);
+
+      const cum: number[] = [0];
+      for (let i = 1; i < samples.length; i++)
+        cum.push(
+          cum[i - 1] + Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y),
+        );
+      const total = cum[cum.length - 1];
+      if (total < 4) {
+        onArrive?.();
+        return;
+      }
+      const atLength = (len: number): { p: Point; ahead: Point } => {
+        let lo = 0;
+        let hi = cum.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (cum[mid] < len) lo = mid + 1;
+          else hi = mid;
+        }
+        const i = Math.max(1, lo);
+        const seg = cum[i] - cum[i - 1] || 1;
+        const f = (len - cum[i - 1]) / seg;
+        const p = {
+          x: samples[i - 1].x + (samples[i].x - samples[i - 1].x) * f,
+          y: samples[i - 1].y + (samples[i].y - samples[i - 1].y) * f,
+        };
+        const j = Math.min(samples.length - 1, i + 2);
+        return { p, ahead: samples[j] };
+      };
+
       walkingRef.current = true;
       setWalking(true);
       node.classList.add("is-walking");
-      node.classList.toggle("faces-left", b.x < a.x);
       const proxy = { t: 0 };
       gsap.to(proxy, {
         t: 1,
-        duration: Math.min(3.4, Math.max(1.2, distance / 170)),
+        duration: Math.min(5.2, Math.max(1.2, total / 170)),
         ease: "power1.inOut",
         overwrite: "auto",
         onUpdate: () => {
-          const p = at(proxy.t);
+          const { p, ahead } = atLength(proxy.t * total);
           gsap.set(node, { x: p.x, y: p.y });
-          // Face the way he is actually heading along the curve.
-          const ahead = at(Math.min(1, proxy.t + 0.02));
+          // Face the way he is actually heading along the road.
           if (Math.abs(ahead.x - p.x) > 1)
             node.classList.toggle("faces-left", ahead.x < p.x);
         },
@@ -234,7 +317,7 @@ export default function JourneyMap({
           node.classList.remove("is-walking");
           walkingRef.current = false;
           setWalking(false);
-          boyPos.current = target;
+          boyRouteIdx.current = targetIdx;
           onArrive?.();
         },
       });
@@ -255,10 +338,9 @@ export default function JourneyMap({
   useEffect(() => {
     if (!ready || autoWalked.current) return;
     autoWalked.current = true;
-    park(GATE);
-    const target = STATIONS[currentIndex].stand;
+    park(GATE_IDX);
     const timer = window.setTimeout(() => {
-      walkTo(target, () => setAtStation(currentIndex));
+      walkTo(STATIONS[currentIndex].standIdx, () => setAtStation(currentIndex));
     }, 650);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -269,7 +351,7 @@ export default function JourneyMap({
     const node = stage.current;
     if (!node) return;
     const observer = new ResizeObserver(() => {
-      if (!walkingRef.current) park(boyPos.current);
+      if (!walkingRef.current) park(boyRouteIdx.current);
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -317,7 +399,7 @@ export default function JourneyMap({
       window.setTimeout(() => openGame(i), 380);
       return;
     }
-    walkTo(STATIONS[i].stand, () => {
+    walkTo(STATIONS[i].standIdx, () => {
       setAtStation(i);
       window.setTimeout(() => openGame(i), 320);
     });
@@ -346,7 +428,7 @@ export default function JourneyMap({
         <div ref={stage} className="jm-stage">
           <img
             className="jm-map"
-            src="/child-islands/journey-map-2.webp"
+            src="/child-islands/journey-map-3.webp"
             alt=""
             draggable={false}
           />

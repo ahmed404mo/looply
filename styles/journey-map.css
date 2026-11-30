@@ -1,4 +1,4 @@
-/* The Game Journey (Down island): one 16:9 map, three station medallions on
+/* The Game Journey (Down island): one 1376x768 map, three station medallions on
    its star pads, and the explorer boy gliding between them. The stage is a
    fixed-aspect box so the % positions always land on the artwork's pads,
    whatever the window's shape; everything inside is sized in stage units
@@ -18,14 +18,14 @@
   content: "";
   position: absolute;
   inset: -24px;
-  background: url("/child-islands/journey-map-2.webp") center / cover no-repeat;
+  background: url("/child-islands/journey-map-3.webp") center / cover no-repeat;
   filter: blur(18px) brightness(1.06) saturate(1.05);
 }
 
 .jm-stage {
   position: relative;
-  width: min(100vw, calc(100dvh * 16 / 9));
-  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100dvh * 1376 / 768));
+  aspect-ratio: 1376 / 768;
   container-type: size;
   border-radius: clamp(0px, 1.2cqw, 18px);
   box-shadow: 0 24px 60px rgba(64, 32, 96, 0.35);
