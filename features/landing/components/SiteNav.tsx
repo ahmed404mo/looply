@@ -49,6 +49,35 @@ export default function SiteNav({ locale, slim = false }: { locale: Locale; slim
     };
   }, []);
 
+  /* Tab clicks while already on the landing scroll to the section in-page.
+     The tabs link to /{locale}?from=logo#id so arriving from another page
+     renders the landing (the marker stops the signed-in redirect into the
+     app) at the section — but a bare /{locale}#id navigation from here would
+     still bounce a signed-in visitor into the app, because the hash never
+     reaches the server. So on the landing itself the click is intercepted
+     and turned into a smooth scroll, like the hero's in-page anchors. */
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const onClick = (event: MouseEvent) => {
+      const home = `/${locale}`;
+      if (window.location.pathname !== home && window.location.pathname !== `${home}/`) return;
+      const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#"]');
+      if (!anchor || !strip.contains(anchor)) return;
+      const hash = anchor.getAttribute("href")?.split("#")[1];
+      if (!hash) return;
+      const section = document.getElementById(hash);
+      if (!section) return;
+      event.preventDefault();
+      const navHeight = document.querySelector(".site-nav")?.getBoundingClientRect().height ?? 0;
+      const top = section.getBoundingClientRect().top + window.scrollY - navHeight - 8;
+      window.scrollTo({ top, behavior: "smooth" });
+      window.history.pushState(null, "", `#${hash}`);
+    };
+    strip.addEventListener("click", onClick);
+    return () => strip.removeEventListener("click", onClick);
+  }, [locale]);
+
   /* On phones the tab strip scrolls sideways: keep the active tab in view. */
   useEffect(() => {
     const strip = stripRef.current;
@@ -71,7 +100,7 @@ export default function SiteNav({ locale, slim = false }: { locale: Locale; slim
           {NAV_TABS.map((tab) => (
             <DripButton
               key={tab.id}
-              href={`/${locale}#${tab.id}`}
+              href={`/${locale}?from=logo#${tab.id}`}
               className={active === tab.id ? "tab on" : "tab"}
               aria-current={active === tab.id ? "true" : undefined}
               plate={tab.plate}
