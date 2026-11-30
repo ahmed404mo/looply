@@ -82,6 +82,11 @@ const ISLANDS = {
 // Down syndrome = Happy.
 const ORDER: readonly IslandKey[] = ["flash", "blue", "happy"];
 
+/** Only the Down island (Happy) is finished, so it is the only one a child can
+ *  travel to. The other two stay visible but locked: no room, no tiles. */
+const OPEN_ISLANDS: readonly IslandKey[] = ["happy"];
+const isOpenIsland = (key: IslandKey) => OPEN_ISLANDS.includes(key);
+
 // Chip labels follow each island's tile ART order (happy's art is video-first).
 const TAGS: Record<IslandKey, readonly [string, string, string]> = {
   happy: ["Watch & learn", "Games", "Stories"],
@@ -134,7 +139,7 @@ export default function ChooseIsland({
   }, [childId]);
 
   const [active, setActive] = useState<IslandKey | null>(
-    ORDER.find((key) => key === initialIsland) ?? null,
+    ORDER.find((key) => key === initialIsland && isOpenIsland(key)) ?? null,
   );
   const [video, setVideo] = useState<string | null>(null);
   const [videoLoading, setVideoLoading] = useState(false);
@@ -372,21 +377,35 @@ export default function ChooseIsland({
           <span>⚡ {energy}</span>
         </p>
 
-        {ORDER.map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={`ci-isle ci-${key}`}
-            onClick={() => openIsland(key)}
-            aria-label={label(key)}
-          >
-            <img className="ci-art" src={ISLANDS[key].art} alt="" />
-            <IslandPlate
-              name={copy.islandNames[ISLANDS[key].contentIndex]}
-              arabic={locale === "ar"}
-            />
-          </button>
-        ))}
+        {ORDER.map((key) => {
+          const locked = !isOpenIsland(key);
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`ci-isle ci-${key}${locked ? " is-locked" : ""}`}
+              onClick={() => {
+                if (locked) return;
+                openIsland(key);
+              }}
+              disabled={locked}
+              aria-disabled={locked}
+              aria-label={`${label(key)} — ${locale === "ar" ? "مقفل" : "Locked"}`}
+            >
+              <img className="ci-art" src={ISLANDS[key].art} alt="" />
+              <IslandPlate
+                name={copy.islandNames[ISLANDS[key].contentIndex]}
+                arabic={locale === "ar"}
+              />
+              {locked && (
+                <span className="ci-lock ci-isle-lock" aria-hidden>
+                  <Lock className="size-5" strokeWidth={2.5} />
+                  {locale === "ar" ? "مقفل" : "Locked"}
+                </span>
+              )}
+            </button>
+          );
+        })}
 
       </main>
 
@@ -479,7 +498,9 @@ export default function ChooseIsland({
                       : "story";
                 const locked =
                   (kind === "story" && !flags.video) ||
-                  (kind === "game" && !flags.story);
+                  (kind === "game" && !flags.story) ||
+                  // The intro video exists for the Down island only.
+                  (kind === "video" && key !== "happy");
                 // Every island's tiles carry a live label in the site font,
                 // one language per locale. Happy sits on baked cloud plates,
                 // Blue on its name plates (baked text removed from the art),

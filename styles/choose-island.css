@@ -550,3 +550,12 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
 .ci-cloud-label { transition: opacity 0.2s ease; }
 /* Happy "Watch & learn" is wider than its cloud plate: shrink to fit. */
 .ci-cloud-label-happy-0 { font-size: clamp(14px, 2.2vw, 29px); }
+
+/* Locked islands: the two unfinished ones stay on the picker, dimmed, wearing
+   the same lock chip as a locked milestone tile, and never travel. */
+.ci-isle.is-locked { cursor: not-allowed; }
+.ci-isle.is-locked .ci-art { filter: grayscale(0.5) brightness(0.86); }
+.ci-isle.is-locked:hover .ci-art,
+.ci-isle.is-locked:focus-visible .ci-art { transform: none; filter: grayscale(0.5) brightness(0.86); }
+.ci-isle.is-locked .ci-plate { opacity: 0.85; }
+.ci-isle-lock { z-index: 4; }
