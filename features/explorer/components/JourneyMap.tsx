@@ -6,7 +6,7 @@ import SessionKickout from "@/features/explorer/components/SessionKickout";
 import { explorerContent } from "@/features/explorer/content";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import type { Locale } from "@/lib/i18n";
-import { ArrowLeft, ArrowRight, Lock, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Lock, Play, Star } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -54,14 +54,11 @@ function swimDone(): boolean {
 type Station = {
   key: string;
   name: { en: string; ar: string };
-  icon: string;
   path: string;
-  /** Medallion centre on the map's star pad (stage %). */
+  /** The map's star pad this station sits on (stage %). */
   pad: Point;
   /** ROUTE index of the spot the boy walks to when he visits. */
   standIdx: number;
-  /** object-position for the round icon crop, when the art needs it. */
-  iconPos?: string;
   done: () => boolean;
 };
 
@@ -70,7 +67,7 @@ type Station = {
  * waypoints measured on the 1376x768 artwork. The boy follows it with a
  * smooth spline, so he walks the winding road instead of cutting corners.
  * Each station's stand sits on the road just beside its star pad, so he
- * never covers the medallion.
+ * never covers the station marker.
  */
 const ROUTE: Point[] = [
   { x: 24.27, y: 79.3 }, // 0 gate arch
@@ -100,7 +97,6 @@ const STATIONS: Station[] = [
   {
     key: "baker",
     name: { en: "Little Baker", ar: "الخبّاز الصغير" },
-    icon: "/games/little-baker/level_select/assets/cupcake_pink.webp",
     path: "/games/little-baker/index.html",
     pad: { x: 35.03, y: 61.33 },
     standIdx: 4,
@@ -109,7 +105,6 @@ const STATIONS: Station[] = [
   {
     key: "scoops",
     name: { en: "Scoops & Smiles", ar: "Scoops & Smiles" },
-    icon: "/games/scoops/assets/boy.webp",
     path: "/games/scoops/index.html",
     pad: { x: 52.47, y: 44.66 },
     standIdx: 12,
@@ -118,9 +113,6 @@ const STATIONS: Station[] = [
   {
     key: "swim",
     name: { en: "Swimming Girl", ar: "بنت السباحة" },
-    icon: "/games/swimming/assets/hd/swim_0.png",
-    // The frame is a wide action shot; the round crop centres her face.
-    iconPos: "78% 32%",
     path: "/games/swimming/index.html",
     pad: { x: 79.29, y: 35.55 },
     standIdx: 18,
@@ -441,9 +433,10 @@ export default function JourneyMap({
                 className={`jm-station${i === STATIONS.length - 1 ? " is-edge" : ""}`}
                 style={{ left: `${s.pad.x}%`, top: `${s.pad.y}%` }}
               >
+                <span className="jm-name">{s.name[locale]}</span>
                 <button
                   type="button"
-                  className={`jm-medallion is-${state}${state === "open" && i === currentIndex ? " is-current" : ""}`}
+                  className={`jm-marker is-${state}${state === "open" && i === currentIndex ? " is-current" : ""}`}
                   aria-label={`${s.name[locale]} — ${
                     state === "locked"
                       ? copy.locked
@@ -454,27 +447,19 @@ export default function JourneyMap({
                   aria-disabled={state === "locked"}
                   onClick={(e) => tapStation(i, e.currentTarget)}
                 >
-                  <img
-                    src={s.icon}
-                    alt=""
-                    draggable={false}
-                    style={s.iconPos ? { objectPosition: s.iconPos } : undefined}
-                  />
-                  <span className="jm-num" aria-hidden>
-                    {i + 1}
-                  </span>
-                  {state === "done" && (
-                    <span className="jm-badge is-star" aria-hidden>
-                      <Star className="size-4" strokeWidth={2.5} fill="currentColor" />
-                    </span>
-                  )}
-                  {state === "locked" && (
-                    <span className="jm-badge is-lock" aria-hidden>
-                      <Lock className="size-4" strokeWidth={2.75} />
-                    </span>
+                  {state === "done" ? (
+                    <Star
+                      className="size-5"
+                      strokeWidth={2.5}
+                      fill="currentColor"
+                      aria-hidden
+                    />
+                  ) : state === "locked" ? (
+                    <Lock className="size-5" strokeWidth={2.75} aria-hidden />
+                  ) : (
+                    <Play className="size-5" fill="currentColor" aria-hidden />
                   )}
                 </button>
-                <span className="jm-name">{s.name[locale]}</span>
                 {lockHint === i && (
                   <span className="jm-lockhint" role="status">
                     <Lock className="size-4" strokeWidth={2.75} />
