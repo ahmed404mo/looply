@@ -1,16 +1,21 @@
 import DashboardLoading from "@/features/auth/components/DashboardLoading";
 import DashboardShell from "@/features/auth/components/DashboardShell";
+import { RoleForm } from "@/features/admin/components/AdminActionForms";
 import { getAdminOverview } from "@/features/admin/server/admin.service";
 import { explorerContent } from "@/features/explorer/content";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import "@/styles/dashboards.css";
 
-type AdminProps = { params: Promise<{ locale: string }> };
+type AdminProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ q?: string }>;
+};
 
 export async function generateMetadata({ params }: AdminProps): Promise<Metadata> {
   const { locale } = await params;
@@ -19,13 +24,14 @@ export async function generateMetadata({ params }: AdminProps): Promise<Metadata
     : {};
 }
 
-export default async function AdminPage({ params }: AdminProps) {
+export default async function AdminPage({ params, searchParams }: AdminProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const { q } = await searchParams;
 
   return (
     <Suspense fallback={<DashboardLoading section="admin" locale={locale} />}>
-      <AdminContent locale={locale} />
+      <AdminContent locale={locale} query={(q ?? "").trim()} />
     </Suspense>
   );
 }
@@ -37,11 +43,11 @@ const THUMBS = [
   "/dashboard/toy.webp",
 ];
 
-async function AdminContent({ locale }: { locale: Locale }) {
+async function AdminContent({ locale, query }: { locale: Locale; query: string }) {
   // The (admin) layout gates the group; the service re-checks on purpose and
   // owns the queries so this page stays a pure renderer.
-  const { userName, stats, weeklySignups, paths, users, children } =
-    await getAdminOverview(locale);
+  const { userName, stats, weeklySignups, paths, users, children, admins } =
+    await getAdminOverview(locale, query);
   const copy = explorerContent[locale].admin;
   const design = copy.design;
   const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
@@ -213,15 +219,31 @@ async function AdminContent({ locale }: { locale: Locale }) {
           >
             ✓ {design.privacy}
           </p>
+          <form method="get" className="row" style={{ gap: 8, marginTop: 12 }}>
+            <input
+              type="search"
+              name="q"
+              defaultValue={query}
+              placeholder={copy.manage.searchPlaceholder}
+              className="search"
+              style={{ flex: 1, minWidth: 180 }}
+            />
+            <button type="submit" className="pill">
+              <span className="relative">{copy.manage.searchSubmit}</span>
+            </button>
+          </form>
           {users.length === 0 ? (
-            <p className="sub">{design.empty}</p>
+            <p className="sub" style={{ marginTop: 12 }}>
+              {design.empty}
+            </p>
           ) : (
-            <table style={{ marginTop: 12 }} id="dash-roles">
+            <table style={{ marginTop: 12 }}>
               <thead>
                 <tr>
                   <th>{copy.name}</th>
                   <th>{copy.role}</th>
                   <th>{design.stats.last7}</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -230,13 +252,30 @@ async function AdminContent({ locale }: { locale: Locale }) {
                     <td>
                       {user.name}
                       <small dir="ltr">{user.email}</small>
+                      {user.disabledAt ? (
+                        <span className="tag w">{copy.manage.disabledTag}</span>
+                      ) : null}
                     </td>
                     <td>
                       <span className="tag d">
                         {user.role === "ADMIN" ? copy.adminRole : copy.parentRole}
                       </span>
                     </td>
-                    <td>{formatDate(user.createdAt)}</td>
+                    <td>
+                      {copy.manage.childrenCount.replace(
+                        "{n}",
+                        String(user._count.children),
+                      )}
+                      <small>{formatDate(user.createdAt)}</small>
+                    </td>
+                    <td>
+                      <Link
+                        className="pill"
+                        href={`/${locale}/admin/family/${user.id}`}
+                      >
+                        {copy.manage.openFamily}
+                      </Link>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -277,6 +316,25 @@ async function AdminContent({ locale }: { locale: Locale }) {
             </div>
           )}
         </div>
+      </div>
+
+      <div className="card" id="dash-roles" style={{ marginTop: 20 }}>
+        <h2>{copy.manage.adminsTitle}</h2>
+        <p className="sub">{copy.manage.adminsHint}</p>
+        <table style={{ margin: "12px 0" }}>
+          <tbody>
+            {admins.map((admin) => (
+              <tr key={admin.id}>
+                <td>
+                  {admin.name}
+                  <small dir="ltr">{admin.email}</small>
+                </td>
+                <td>{formatDate(admin.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <RoleForm locale={locale} />
       </div>
 
     </DashboardShell>
