@@ -76,9 +76,10 @@ export default function CooldownScene({
         <span className="cd-zzz cd-zzz--1">z</span>
         <span className="cd-zzz cd-zzz--2">z</span>
         <span className="cd-zzz cd-zzz--3">Z</span>
-        <div className="cd-boy" />
         {/* eslint-disable-next-line @next/next/no-img-element -- static art */}
-        <img className="cd-fox" src="/child-islands/fox.webp" alt="" />
+        <img className="cd-boy" src="/child-islands/boy-sleep.webp" alt="" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- static art */}
+        <img className="cd-fox" src="/child-islands/fox-sleep.webp" alt="" />
         <span className="cd-moon" />
       </div>
 

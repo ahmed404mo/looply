@@ -33,29 +33,32 @@
   padding-bottom: 8px;
 }
 .cd-boy {
-  height: min(calc(var(--cd-h) * 0.82), 440px);
-  aspect-ratio: 150 / 288;
-  background: url("/landing/img/hero-boy-sprite.webp") 0 0 / 4800% 100% no-repeat;
+  height: min(calc(var(--cd-h) * 0.78), 420px);
+  width: auto;
   filter: drop-shadow(0 14px 14px rgba(40, 20, 80, 0.3));
-  animation: cd-breathe 3.2s ease-in-out infinite;
+  animation: cd-breathe 3.6s ease-in-out infinite;
   transform-origin: bottom center;
 }
 .cd-fox {
-  height: min(calc(var(--cd-h) * 0.36), 190px);
+  height: min(calc(var(--cd-h) * 0.3), 170px);
   width: auto;
+  margin-inline-start: -6%;
   filter: drop-shadow(0 10px 10px rgba(40, 20, 80, 0.3));
-  animation: cd-breathe 3.2s ease-in-out 0.4s infinite;
+  animation: cd-breathe 3.6s ease-in-out 0.5s infinite;
   transform-origin: bottom center;
 }
+/* Soft crescent moon glow instead of a flat disc. */
 .cd-moon {
   position: absolute;
-  top: 6%;
-  inset-inline-start: 8%;
-  width: clamp(34px, 8vw, 64px);
+  top: 4%;
+  inset-inline-start: 6%;
+  width: clamp(30px, 7vw, 56px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff7c2, #ffd23f);
-  box-shadow: 0 0 28px 8px rgba(255, 224, 120, 0.55);
+  background: transparent;
+  box-shadow: inset -12px 4px 0 0 #fff4c9, 0 0 22px 4px rgba(255, 240, 190, 0.35);
+  transform: rotate(-20deg);
+  opacity: 0.9;
 }
 .cd-zzz {
   position: absolute;
@@ -67,7 +70,7 @@
 .cd-zzz--1 { top: 18%; inset-inline-end: 22%; font-size: clamp(16px, 3vw, 26px); }
 .cd-zzz--2 { top: 8%; inset-inline-end: 14%; font-size: clamp(20px, 4vw, 34px); animation-delay: 0.5s; }
 .cd-zzz--3 { top: -2%; inset-inline-end: 4%; font-size: clamp(26px, 5vw, 44px); animation-delay: 1s; }
-@keyframes cd-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.025); } }
+@keyframes cd-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
 @keyframes cd-float { 0%, 100% { transform: translateY(0); opacity: 0.7; } 50% { transform: translateY(-8px); opacity: 1; } }
 
 .cd-card {
