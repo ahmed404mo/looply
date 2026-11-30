@@ -44,19 +44,19 @@ export default function LandscapeFrame({
   const [compact, setCompact] = useState(false);
 
   useEffect(() => {
-    // Ask once per session: if an earlier island screen already fell back
-    // to the CSS rotation, later screens start rotated instead of showing
-    // the "turn your phone" card again on every single screen.
-    try {
-      if (window.sessionStorage.getItem("looply:landscape") === "forced") {
-        setForced(true);
-      }
-    } catch {
-      /* private mode: just ask again */
-    }
     const mq = window.matchMedia(PORTRAIT_PHONE);
     const coarse = window.matchMedia("(pointer: coarse)");
     const update = () => {
+      // Ask once per session: if an earlier island screen already fell
+      // back to the CSS rotation, later screens start rotated instead of
+      // showing the "turn your phone" card again on every single screen.
+      try {
+        if (window.sessionStorage.getItem("looply:landscape") === "forced") {
+          setForced(true);
+        }
+      } catch {
+        /* private mode: just ask again */
+      }
       setPortrait(mq.matches);
       const short = Math.min(window.innerWidth, window.innerHeight);
       setCompact(coarse.matches && short <= 600);

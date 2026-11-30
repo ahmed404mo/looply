@@ -209,7 +209,6 @@ export default function InteractiveBook({
   const stopPlayback = useCallback(() => {
     clearTimers();
     currentAudioRef.current?.pause();
-    setAudioLoading(false);
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -348,6 +347,7 @@ export default function InteractiveBook({
       if (slide === null) return;
       const correct = book.quizCorrect[String(slide)] === side;
       stopPlayback();
+      setAudioLoading(false);
 
       if (correct) {
         const answer = book.quizAnswer[String(slide)];
@@ -413,6 +413,7 @@ export default function InteractiveBook({
   // Narration and quiz triggers follow the visible spread, as in the export.
   useEffect(() => {
     stopPlayback();
+    later(() => setAudioLoading(false), 0);
     if (!started || quizSpread !== null) return;
     const onCover = sheet <= 0 || sheet >= numSheets;
     if (onCover) return;
