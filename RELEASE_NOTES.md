@@ -165,4 +165,3 @@ Next.js app (the Looply website). Not the Flutter Huroofi project.
 - **Media now ships inside the release zips**: one zip per content pack, each under 20MB so they can travel any chat channel: looply-r36-code.zip (11.2MB, the app without media), looply-r36-ebooks-{adam,omar,tala}.zip, looply-r36-games-{little-baker,scoops}.zip, looply-r36-videos-happy-intro-en.zip, and looply-r36-videos-happy-intro-ar.zip + .z01 (the Arabic intro is 19.2MB zipped, so it ships as a 2-volume split zip - keep both parts in one folder and open the .zip). Unzip everything into the same folder to get the full app; media zips only carry their public/ subfolders.
 - Gates: tsc 0 errors, next build OK, prod server re-verified on :3100.
 
-<!-- deploy-check: vercel auto-deploy verification -->
