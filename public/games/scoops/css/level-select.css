@@ -263,7 +263,7 @@ body.leaving .stage { opacity: 0; transition-duration: .2s; }
 /* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
 html.lang-ar .level-label span { direction: rtl; }
 
-/* Same tuck on the level-select screen: keep the shared exit pill clear of
-   the game's own back button. */
-body .looply-exit { top: 86px; }
-html.lang-ar .looply-exit { left: 12px; right: auto; }
+/* One control only: the game draws its own back arrow on every screen, so the
+   shared app-exit pill stays hidden here (gameplay -> level select -> start,
+   and the start screen's own Exit returns to the app journey). */
+.looply-exit { display: none !important; }

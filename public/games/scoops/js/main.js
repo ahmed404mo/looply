@@ -44,6 +44,14 @@
   function onExit() {
     sfx.exit();
     window.dispatchEvent(new CustomEvent('game:exit'));
+    // The journey hands us the screen to return to; without it, step back.
+    try {
+      var back = new URLSearchParams(location.search).get('returnTo');
+      if (back && back.charAt(0) === '/') {
+        window.location.href = back;
+        return;
+      }
+    } catch (e) { /* fall through */ }
     // Always return to the app screen that opened the game, never leave the site.
     try {
       if (document.referrer && new URL(document.referrer).origin === location.origin && window.history.length > 1) {
