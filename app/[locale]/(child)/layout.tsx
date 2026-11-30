@@ -1,6 +1,5 @@
 import ChildHeader from "@/features/children/components/ChildHeader";
 import GateFallback from "@/features/auth/components/GateFallback";
-import { explorerContent } from "@/features/explorer/content";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { requireSession } from "@/server/auth/guards";
 import { notFound } from "next/navigation";
@@ -16,7 +15,7 @@ async function ChildGate({
   await requireSession(locale);
   return (
     <>
-      <ChildHeader locale={locale} label={explorerContent[locale].map.back} />
+      <ChildHeader locale={locale} />
       {children}
     </>
   );
