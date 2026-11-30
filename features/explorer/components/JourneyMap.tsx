@@ -433,7 +433,6 @@ export default function JourneyMap({
                 className={`jm-station${i === STATIONS.length - 1 ? " is-edge" : ""}`}
                 style={{ left: `${s.pad.x}%`, top: `${s.pad.y}%` }}
               >
-                <span className="jm-name">{s.name[locale]}</span>
                 <button
                   type="button"
                   className={`jm-marker is-${state}${state === "open" && i === currentIndex ? " is-current" : ""}`}
