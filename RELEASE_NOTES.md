@@ -200,3 +200,8 @@ Next.js app (the Looply website). Not the Flutter Huroofi project.
 - **Tiles now display in step order**: island rooms render video -> story -> game left-to-right in English and right-to-left in Arabic, whatever order each island's art files use (previously the art order leaked through, so one room read video/game/story and another game/video/story).
 - **Lock badge redesigned**: the tiny corner dot was easy to miss; locked tiles now dim their art and carry a large centered pill (lock icon + "Locked" / "مقفل") with a gold ring.
 - **Parent dashboard is playful again**: the r41 professional layer is replaced with a playful-clarity layer — the warm candy palette and display headings stay, with a bigger base size, darker helper text, chunkier bordered cards, the classic hard-shadow buttons, and visible focus outlines for clarity.
+
+## r43 (2026-11-30) — landscape everywhere, self-playing stepping stones
+
+- **Landscape across the whole child journey**: the island rooms and the stepping-stones map already used `LandscapeFrame`; now the play hub, the cooldown (rest) screen, and the chapter-select screen use it too, so from the moment a child enters, every child-facing screen prompts for landscape on portrait phones and can lock or CSS-rotate into it. The book reader keeps its own full-screen fixed stage, which is already a wide scene by design.
+- **The stepping stones play themselves on first entry**: the explorer boy now hops stone to stone automatically (a short beat after landing on each stone) until he reaches the island, which then opens as before — no tapping required. Tapping a stone still works and simply takes over the pace. Reduced-motion visitors get the same sequence as instant settles.

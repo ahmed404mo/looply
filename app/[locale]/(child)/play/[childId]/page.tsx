@@ -1,4 +1,5 @@
 import GateFallback from "@/features/auth/components/GateFallback";
+import LandscapeFrame from "@/features/explorer/components/LandscapeFrame";
 import HubCard from "@/features/explorer/components/HubCard";
 import SessionKickout from "@/features/explorer/components/SessionKickout";
 import { ebookPath, explorerContent } from "@/features/explorer/content";
@@ -72,6 +73,7 @@ async function PlayContent({
   const hasEnergy = child.energy > 0;
 
   return (
+    <LandscapeFrame locale={locale}>
     <main className="pb-16">
       <SessionKickout
         locale={locale}
@@ -167,5 +169,6 @@ async function PlayContent({
         </div>
       </section>
     </main>
+    </LandscapeFrame>
   );
 }

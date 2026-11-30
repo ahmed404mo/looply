@@ -1,3 +1,4 @@
+import LandscapeFrame from "@/features/explorer/components/LandscapeFrame";
 import ChapterSelect, {
   type ChapterProgressInfo,
 } from "@/features/explorer/components/ChapterSelect";
@@ -72,12 +73,14 @@ export default async function BookPage({ params, searchParams }: BookPageProps) 
   }
 
   return (
-    <ChapterSelect
-      book={book}
-      chapters={EBOOK_CHAPTERS[book.key]}
-      locale={locale}
-      childId={childId}
-      progress={progress}
-    />
+    <LandscapeFrame locale={locale}>
+      <ChapterSelect
+        book={book}
+        chapters={EBOOK_CHAPTERS[book.key]}
+        locale={locale}
+        childId={childId}
+        progress={progress}
+      />
+    </LandscapeFrame>
   );
 }

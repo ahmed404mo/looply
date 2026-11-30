@@ -169,6 +169,19 @@ export default function SteppingStonesMap({
 
   const arrived = currentStep === STONES.length;
 
+  // First entry plays itself (r43): the boy hops the stones on his own —
+  // no tapping needed. Each hop starts shortly after the previous one
+  // lands. Tapping a stone still works; it just takes over the pace,
+  // because changing the step clears and re-arms this timer.
+  useEffect(() => {
+    if (walking || arrived) return;
+    const timer = window.setTimeout(
+      () => walkTo(currentStep + 1),
+      currentStep === 0 ? 900 : 550,
+    );
+    return () => window.clearTimeout(timer);
+  }, [walking, arrived, currentStep, walkTo]);
+
   useEffect(() => {
     if (!arrived) return;
     const timer = window.setTimeout(() => {

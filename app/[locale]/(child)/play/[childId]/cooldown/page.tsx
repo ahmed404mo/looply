@@ -1,4 +1,5 @@
 import GateFallback from "@/features/auth/components/GateFallback";
+import LandscapeFrame from "@/features/explorer/components/LandscapeFrame";
 import FlairHover from "@/components/interactions/FlairHover";
 import { explorerContent } from "@/features/explorer/content";
 import { isLocale, type Locale } from "@/lib/i18n";
@@ -61,6 +62,7 @@ async function CooldownContent({
   const copy = explorerContent[locale].cooldown;
 
   return (
+    <LandscapeFrame locale={locale}>
     <main className="mx-auto flex w-full max-w-[720px] flex-col items-center px-4 pb-16 pt-6 text-center sm:px-6">
       <div className="grid size-20 place-items-center rounded-[28px] bg-[#FFF0B3] text-[#5B1FB0] sm:size-24">
         <Moon className="size-10 sm:size-12" aria-hidden />
@@ -100,5 +102,6 @@ async function CooldownContent({
         </span>
       </Link>
     </main>
+    </LandscapeFrame>
   );
 }
