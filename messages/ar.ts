@@ -142,6 +142,8 @@ export const ar = {
       step1Title: "بيانات ولي الأمر",
       step2Kicker: "الخطوة ٢ من ٢",
       step2Title: "عن طفلك",
+      continue: "كمّل",
+      back: "رجوع",
       learnerTitle: "هل لطفلك احتياجات خاصة؟",
       preferNot: "أفضّل ما أقولش",
       nicknameHint: "ممكن تكتب اسم الدلع أو الاسم الأول بس.",

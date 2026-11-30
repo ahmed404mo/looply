@@ -145,6 +145,8 @@ export const en = {
       step1Title: "Your details",
       step2Kicker: "Step 2 of 2",
       step2Title: "About your child",
+      continue: "Continue",
+      back: "Back",
       learnerTitle: "Does your child have special needs?",
       preferNot: "Prefer not to say",
       nicknameHint: "A nickname or first name is fine.",

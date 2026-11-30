@@ -469,3 +469,35 @@
 .lr-preferences h2 { margin: 0; font-size: 20px; }
 .lr-consent { margin-top: 6px; padding: 14px 16px; border-radius: 20px; background: var(--lr-lav); }
 .lr-trust, .lr-have-account { text-align: center; }
+
+/* ── Two-step registration + centered auth card ─────────────────────────── */
+/* .lr-step/.lr-actions set display:flex, which beats the UA [hidden] rule —
+   reassert it so the inactive step truly disappears. */
+.lr-step[hidden],
+.lr-actions[hidden] { display: none; }
+
+.lr-stepnav { display: flex; justify-content: flex-start; }
+.lr-back {
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--lr-purple);
+  cursor: pointer;
+}
+.lr-back__arrow { display: inline-block; }
+[dir="rtl"] .lr-back__arrow { transform: scaleX(-1); }
+
+/* Keep the card comfortably on screen on laptops: center it vertically in
+   the space under the navbar instead of letting it drift low. */
+.lr-body { display: flex; flex-direction: column; }
+.lr-body__inner { flex: 1; justify-content: center; min-height: calc(100dvh - 150px); }
+
+/* The sign-in card is short: keep it compact so nothing dips below the fold. */
+@media (min-width: 768px) {
+  .lr-card--login { max-width: 560px; margin-inline: auto; gap: 20px; padding: 30px 36px 26px; }
+  .lr-card--login .lr-heading h1 { font-size: 30px; }
+  .lr-card--login .lr-heading p:not(.lr-eyebrow) { font-size: 16px; }
+}
