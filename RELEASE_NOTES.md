@@ -165,3 +165,16 @@ Next.js app (the Looply website). Not the Flutter Huroofi project.
 - **Media now ships inside the release zips**: one zip per content pack, each under 20MB so they can travel any chat channel: looply-r36-code.zip (11.2MB, the app without media), looply-r36-ebooks-{adam,omar,tala}.zip, looply-r36-games-{little-baker,scoops}.zip, looply-r36-videos-happy-intro-en.zip, and looply-r36-videos-happy-intro-ar.zip + .z01 (the Arabic intro is 19.2MB zipped, so it ships as a 2-volume split zip - keep both parts in one folder and open the .zip). Unzip everything into the same folder to get the full app; media zips only carry their public/ subfolders.
 - Gates: tsc 0 errors, next build OK, prod server re-verified on :3100.
 
+
+## r39 (2026-11-30)
+
+- **New game: Swimming Girl** (`public/games/swimming/`), from the `swaming_game_modern` Drive delivery. Only the 104 files the game actually loads ship (unused raw art left out), images size-capped at 1280px and recompressed in place (~32MB shipped instead of ~49MB). Added the standard exit button (back to the island room). Wired to the Blue Island room's Games tile, which previously fell back to the story book like every other Blue tile.
+- **Password reset is now truly atomic**: burning the token and setting the new password run in one interactive transaction, matching what the comment always claimed.
+- **Mail hardening**: reset links are never logged outside development, and a missing `SMTP_URL` in production throws instead of silently dropping the reset email. `appBaseUrl()` now reads the documented `NEXT_PUBLIC_SITE_URL` first.
+- **Rate limiting** (in-memory, `server/auth/rate-limit.ts`): 10 sign-in attempts per account per 15 minutes (reset on success), 5 password-reset requests per account per hour, both failing quietly.
+- **Locale-aware auth pages**: NextAuth `pages` now points at a new locale-neutral `/login` route that redirects to `/ar/login` or `/en/login` by `Accept-Language`, query string preserved (verified live for both locales).
+- **Story page order fixed**: Omar's and Tala's `storyPages` are sorted by slide — their school chapters had the outcome pages before the quiz pages they answer (Adam was already in order). The set of pages is unchanged.
+- **Dead code removed**: `ISLAND_ART` pointed at `public/explorer-kidz/landingPage/threeIsland/*.png` files that no longer exist and was not rendered anywhere; the export and its references are gone.
+- **CI added**: `.github/workflows/ci.yml` (lint, tsc, tests, build) — the workflow `readme.md` already referenced.
+- Note: Tala quiz 19 reusing quiz 15's happy/sad reaction pair (image26/image27) was re-checked against the artwork — both are the classroom questions and the pair is a generic classroom reaction, so it stays as delivered.
+- Gates: tsc 0 errors, eslint 0 errors, vitest 49 passed / 4 skipped, next build OK, production server smoke-checked (`/en`, `/ar` 200; unknown paths 404; `/login` redirects verified).

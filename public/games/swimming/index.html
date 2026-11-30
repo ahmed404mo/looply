@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#06142e">
+    <title>Swimming Girl</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main game canvas: its backing store is resized to the real screen resolution by game.js -->
+        <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+        <!-- Exit back to the Looply island room -->
+        <button id="btn-exit" type="button" aria-label="Exit">&#10005;</button>
+
+        <!-- Loading screen -->
+        <div id="loading-overlay">
+            <div class="spinner"></div>
+            <div class="loading-text">Preparing the pool…</div>
+        </div>
+    </div>
+
+    <!-- Audio synthesizer engine -->
+    <script src="audio.js"></script>
+    <!-- Main game logic -->
+    <script src="game.js"></script>
+    <script>
+        // Exit: back to the island room the child came from ('/' fallback
+        // for a direct visit), same pattern as the other Looply games.
+        document.getElementById('btn-exit').addEventListener('click', () => {
+            if (window.history.length > 1) window.history.back();
+            else window.location.href = '/';
+        });
+        // Safety net: never leave the loading screen up forever
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const overlay = document.getElementById('loading-overlay');
+                if (overlay) overlay.classList.add('hidden');
+            }, 4000);
+        });
+    </script>
+</body>
+</html>

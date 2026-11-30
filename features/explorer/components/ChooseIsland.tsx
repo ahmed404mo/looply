@@ -58,7 +58,9 @@ const ISLANDS = {
       "/child-islands/blue-game-2.webp",
       "/child-islands/blue-game-3.webp",
     ],
-    links: [null, null, null],
+    // Tile order is video / game / story: the Games tile now opens the
+    // swimming game; video and story tiles fall back to the island book.
+    links: [null, "/games/swimming/index.html", null],
     ratios: [0.839, 0.8417, 0.6678],
     bottom: "12vh",
     contentIndex: 1,
