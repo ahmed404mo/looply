@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- exported book artwork is served from /public/ebooks */
-import type { EbookData, EbookPage } from "@/features/explorer/ebooks";
+import type { EbookData } from "@/features/explorer/ebooks";
 import {
   getCachedAudio,
   preloadAudio,
@@ -28,9 +28,7 @@ import {
 
 import "@/styles/interactive-book.css";
 
-type BookFace =
-  | { type: "cover" | "end-pic" | "the-end" | "back-cover" | "blank" }
-  | ({ type: "image-page" } & EbookPage);
+import { quizFaces, type BookFace } from "@/features/explorer/book-faces";
 
 type Side = "left" | "right";
 type Pick = "idle" | "right" | "wrong";
@@ -587,8 +585,9 @@ export default function InteractiveBook({
   };
 
   const noBorderTypes = new Set(["personal-data", "book-desc", "memory-game", "video-page", "quiz-part"]);
-  const quizLeft = quizSpread === null ? null : config[quizSpread * 2];
-  const quizRight = quizSpread === null ? null : config[quizSpread * 2 + 1];
+  const quizPair = quizSpread === null ? null : quizFaces(config, quizSpread);
+  const quizLeft = quizPair?.left ?? null;
+  const quizRight = quizPair?.right ?? null;
 
   return (
     <section
