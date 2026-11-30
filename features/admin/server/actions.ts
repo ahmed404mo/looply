@@ -8,6 +8,7 @@ import prisma from "@/lib/prisma";
 import { requireSession } from "@/server/auth/guards";
 import { hashPassword } from "@/server/auth/password";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export type AdminActionState = { ok?: boolean; message?: string };
 
@@ -144,4 +145,58 @@ export async function refillChildEnergyAction(
   );
   revalidatePath(`/${locale}/admin`);
   return { ok: true, message: copy.energyOk };
+}
+
+/**
+ * Delete a whole family: the parent plus every explorer, with island
+ * progress, play sessions and chapter progress removed by the schema's
+ * cascades. The confirm step makes the admin retype the family's email;
+ * admin accounts and the signed-in admin can never be deleted here.
+ */
+export async function deleteFamilyAction(
+  _previous: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const locale = localeOf(formData);
+  const copy = explorerContent[locale].admin.manage;
+  const session = await requireSession(locale, ["ADMIN"]);
+
+  const userId = String(formData.get("userId") ?? "");
+  const confirmEmail = String(formData.get("confirmEmail") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!userId) return { message: copy.genericError };
+
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      children: { select: { id: true } },
+    },
+  });
+  if (!target || target.role === "ADMIN" || target.id === session.user.id) {
+    return { message: copy.protectedAccount };
+  }
+  if (confirmEmail !== target.email.toLowerCase()) {
+    return { message: copy.deleteEmailMismatch };
+  }
+
+  const childIds = target.children.map((child) => child.id);
+  const [islands, sessions, chapters] = await Promise.all([
+    prisma.islandProgress.count({ where: { childId: { in: childIds } } }),
+    prisma.playSession.count({ where: { childId: { in: childIds } } }),
+    prisma.chapterProgress.count({ where: { childId: { in: childIds } } }),
+  ]);
+
+  await prisma.child.deleteMany({ where: { parentId: target.id } });
+  await prisma.user.delete({ where: { id: target.id } });
+  console.info(
+    `[admin] family deleted by ${session.user.email}: ${target.email} ` +
+      `(${childIds.length} explorers, ${islands} island records, ` +
+      `${sessions} play sessions, ${chapters} chapter records)`,
+  );
+  revalidatePath(`/${locale}/admin`);
+  redirect(`/${locale}/admin`);
 }

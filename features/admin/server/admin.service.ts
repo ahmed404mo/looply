@@ -7,7 +7,7 @@ import prisma from "@/lib/prisma";
 import { requireSession } from "@/server/auth/guards";
 
 /** Read-only overview for the admin group. The layout owns the role gate. */
-export async function getAdminOverview(locale: Locale, query = "") {
+export async function getAdminOverview(locale: Locale, query = "", withKids = false) {
   const session = await requireSession(locale, ["ADMIN"]);
   const now = new Date();
   const sevenDaysAgo = new Date(now.getTime() - 7 * 86_400_000);
@@ -41,15 +41,22 @@ export async function getAdminOverview(locale: Locale, query = "") {
     prisma.user.findMany({ select: { createdAt: true } }),
     prisma.child.groupBy({ by: ["path"], _count: { _all: true } }),
     prisma.user.findMany({
-      where: query
-        ? {
-            OR: [
-              { name: { contains: query, mode: "insensitive" } },
-              { email: { contains: query, mode: "insensitive" } },
-            ],
-          }
-        : undefined,
-      orderBy: { createdAt: "desc" },
+      where: {
+        ...(query
+          ? {
+              OR: [
+                { name: { contains: query, mode: "insensitive" as const } },
+                { email: { contains: query, mode: "insensitive" as const } },
+              ],
+            }
+          : {}),
+        // "With explorers" filter: only parents who have at least one child,
+        // sorted by explorer count so the biggest families come first.
+        ...(withKids ? { children: { some: {} } } : {}),
+      },
+      orderBy: withKids
+        ? { children: { _count: "desc" as const } }
+        : { createdAt: "desc" as const },
       take: 20,
       select: {
         id: true,
@@ -167,6 +174,17 @@ export async function getAdminFamily(locale: Locale, userId: string) {
   });
   if (!user) return null;
 
+  // Totals behind the delete-family confirm step: exactly what the cascade
+  // removes when the family goes.
+  const totals = user.children.reduce(
+    (sum, child) => ({
+      islands: sum.islands + child.islandProgress.length,
+      sessions: sum.sessions + child.playSessions.length,
+      chapters: sum.chapters + child.chapterProgress.length,
+    }),
+    { islands: 0, sessions: 0, chapters: 0 },
+  );
+
   const children = user.children.map((child) => {
     const minutes = child.playSessions
       .filter((session) => session.endTime)
@@ -194,5 +212,5 @@ export async function getAdminFamily(locale: Locale, userId: string) {
     };
   });
 
-  return { user, children };
+  return { user, children, totals };
 }

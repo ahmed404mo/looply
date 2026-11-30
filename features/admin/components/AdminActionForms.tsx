@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  deleteFamilyAction,
   refillChildEnergyAction,
   resetUserPasswordAction,
   setUserDisabledAction,
@@ -9,7 +10,7 @@ import {
 } from "@/features/admin/server/actions";
 import { explorerContent } from "@/features/explorer/content";
 import type { Locale } from "@/lib/i18n";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 const INITIAL: AdminActionState = {};
 
@@ -117,6 +118,69 @@ export function RoleForm({ locale }: { locale: Locale }) {
         <span className="relative">{copy.revokeSubmit}</span>
       </button>
       <Message state={state} />
+    </form>
+  );
+}
+
+export function DeleteFamilyForm({
+  locale,
+  userId,
+  email,
+  kids,
+  islands,
+  sessions,
+  chapters,
+}: {
+  locale: Locale;
+  userId: string;
+  email: string;
+  kids: number;
+  islands: number;
+  sessions: number;
+  chapters: number;
+}) {
+  const copy = explorerContent[locale].admin.manage;
+  const [state, action, pending] = useActionState(deleteFamilyAction, INITIAL);
+  const [typed, setTyped] = useState("");
+  const matches = typed.trim().toLowerCase() === email.toLowerCase();
+  const summary = copy.deleteSummary
+    .replace("{kids}", String(kids))
+    .replace("{islands}", String(islands))
+    .replace("{sessions}", String(sessions))
+    .replace("{chapters}", String(chapters));
+  return (
+    <form action={action} style={{ display: "grid", gap: 12, marginTop: 12 }}>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="userId" value={userId} />
+      <p className="sub" style={{ margin: 0 }}>
+        {summary}
+      </p>
+      <label className="sub" style={{ display: "grid", gap: 6 }}>
+        {copy.deleteConfirmLabel}
+        <input
+          type="text"
+          name="confirmEmail"
+          required
+          value={typed}
+          onChange={(event) => setTyped(event.target.value)}
+          placeholder={email}
+          className="search"
+          style={{ width: "min(280px, 100%)" }}
+          autoComplete="off"
+          dir="ltr"
+        />
+      </label>
+      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <button
+          type="submit"
+          disabled={pending || !matches}
+          className="pill"
+          style={matches ? { background: "#91432C" } : undefined}
+        >
+          <span className="relative">{pending ? "…" : copy.deleteSubmit}</span>
+        </button>
+        <Message state={state} />
+      </div>
     </form>
   );
 }
