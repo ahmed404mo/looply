@@ -433,6 +433,7 @@ export default function JourneyMap({
                 className={`jm-station${i === STATIONS.length - 1 ? " is-edge" : ""}`}
                 style={{ left: `${s.pad.x}%`, top: `${s.pad.y}%` }}
               >
+                <span className="jm-name">{s.name[locale]}</span>
                 <button
                   type="button"
                   className={`jm-marker is-${state}${state === "open" && i === currentIndex ? " is-current" : ""}`}
@@ -459,7 +460,6 @@ export default function JourneyMap({
                     <Play className="size-5" fill="currentColor" aria-hidden />
                   )}
                 </button>
-                <span className="jm-name">{s.name[locale]}</span>
                 {lockHint === i && (
                   <span className="jm-lockhint" role="status">
                     <Lock className="size-4" strokeWidth={2.75} />
