@@ -70,9 +70,15 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
   // the card's top back into view so step 2 starts at its heading.
   function goToStep(next: 1 | 2) {
     setStep(next);
-    requestAnimationFrame(() =>
-      cardRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }),
-    );
+    requestAnimationFrame(() => {
+      const card = cardRef.current;
+      if (!card) return;
+      // The site nav is sticky, so land the card just below it.
+      const navH =
+        document.querySelector<HTMLElement>(".site-nav")?.getBoundingClientRect().height ?? 0;
+      const top = card.getBoundingClientRect().top + window.scrollY - navH - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    });
   }
 
   const busy = pending || signingIn;
