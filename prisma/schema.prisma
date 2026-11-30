@@ -24,6 +24,8 @@ model User {
   email     String   @unique
   password  String
   role      Role     @default(PARENT)
+  // Set when an admin disables the account; credentials sign-in refuses it.
+  disabledAt DateTime?
   // Null = "ordinary" path; otherwise the condition(s) chosen at sign-up.
   specialNeeds String?
   children  Child[]

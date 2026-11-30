@@ -39,7 +39,8 @@ export const authOptions: NextAuthOptions = {
         if (!checkRateLimit(limitKey, 10, 15 * 60 * 1000)) return null;
 
         const user = await prisma.user.findUnique({ where: { email } });
-        if (!user || !verifyPassword(credentials.password, user.password)) {
+        if (!user || user.disabledAt) return null;
+        if (!verifyPassword(credentials.password, user.password)) {
           // One generic message for both cases: no account enumeration.
           return null;
         }

@@ -7,7 +7,7 @@ import prisma from "@/lib/prisma";
 import { requireSession } from "@/server/auth/guards";
 
 /** Read-only overview for the admin group. The layout owns the role gate. */
-export async function getAdminOverview(locale: Locale) {
+export async function getAdminOverview(locale: Locale, query = "") {
   const session = await requireSession(locale, ["ADMIN"]);
   const now = new Date();
   const sevenDaysAgo = new Date(now.getTime() - 7 * 86_400_000);
@@ -25,6 +25,7 @@ export async function getAdminOverview(locale: Locale) {
     pathGroups,
     users,
     children,
+    admins,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: "PARENT" } }),
@@ -40,15 +41,24 @@ export async function getAdminOverview(locale: Locale) {
     prisma.user.findMany({ select: { createdAt: true } }),
     prisma.child.groupBy({ by: ["path"], _count: { _all: true } }),
     prisma.user.findMany({
+      where: query
+        ? {
+            OR: [
+              { name: { contains: query, mode: "insensitive" } },
+              { email: { contains: query, mode: "insensitive" } },
+            ],
+          }
+        : undefined,
       orderBy: { createdAt: "desc" },
-      take: 8,
+      take: 20,
       select: {
         id: true,
         name: true,
         email: true,
         role: true,
-        specialNeeds: true,
+        disabledAt: true,
         createdAt: true,
+        _count: { select: { children: true } },
       },
     }),
     prisma.child.findMany({
@@ -63,6 +73,11 @@ export async function getAdminOverview(locale: Locale) {
         createdAt: true,
         parent: { select: { name: true } },
       },
+    }),
+    prisma.user.findMany({
+      where: { role: "ADMIN" },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, email: true, createdAt: true },
     }),
   ]);
 
@@ -111,5 +126,73 @@ export async function getAdminOverview(locale: Locale) {
     paths: { normal, special },
     users,
     children,
+    admins,
   };
+}
+
+/** One family's full picture for the admin detail page. */
+export async function getAdminFamily(locale: Locale, userId: string) {
+  await requireSession(locale, ["ADMIN"]);
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      disabledAt: true,
+      createdAt: true,
+      children: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          name: true,
+          path: true,
+          tokens: true,
+          energy: true,
+          createdAt: true,
+          islandProgress: {
+            select: {
+              islandName: true,
+              isVideoWatched: true,
+              isStoryCompleted: true,
+              isGameUnlocked: true,
+            },
+          },
+          chapterProgress: { select: { completed: true } },
+          playSessions: { select: { startTime: true, endTime: true } },
+        },
+      },
+    },
+  });
+  if (!user) return null;
+
+  const children = user.children.map((child) => {
+    const minutes = child.playSessions
+      .filter((session) => session.endTime)
+      .reduce((sum, session) => {
+        const diff =
+          (session.endTime as Date).getTime() - session.startTime.getTime();
+        return (
+          sum +
+          (diff > 0
+            ? Math.min(DAILY_PLAY_MINUTES, Math.round(diff / 60_000))
+            : 0)
+        );
+      }, 0);
+    return {
+      id: child.id,
+      name: child.name,
+      path: child.path,
+      tokens: child.tokens,
+      energy: child.energy,
+      createdAt: child.createdAt,
+      minutes,
+      sessions: child.playSessions.length,
+      storiesRead: child.chapterProgress.filter((c) => c.completed).length,
+      islands: child.islandProgress,
+    };
+  });
+
+  return { user, children };
 }
