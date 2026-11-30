@@ -14,10 +14,11 @@
   top: 0;
   z-index: 50;
   height: 144px;
-  /* Pin the physical layout to the English arrangement in BOTH locales, so
-     the language toggle and the sign-in button never jump across the nav when
-     EN ⇄ AR. Arabic copy still reads RTL via the rule below. */
-  direction: ltr;
+  /* The layout mirrors with the page direction: in Arabic the logo sits
+     at the right (start) and the language toggle + sign-in at the left
+     (end); in English the reverse. The switcher keeps its own internal
+     LTR order (EN | عربي) via its rule below, so its thumb never flips. */
+  direction: inherit;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -322,6 +323,11 @@
     padding-top: 0;
     line-height: 1;
   }
+  /* The wordmark SVG is 64px tall on desktop (~191px wide); on a phone
+     that crowds the actions off the first row, so it steps down. */
+  .site-nav .nl svg {
+    height: 44px;
+  }
   .site-nav .site-nav__logo small {
     font-size: 0.68rem;
     margin-top: 2px;
@@ -397,6 +403,9 @@
   }
   .site-nav .site-nav__logo {
     font-size: 1.65rem;
+  }
+  .site-nav .nl svg {
+    height: 38px;
   }
   .site-nav .site-nav__tabs-inner { gap: 5px; padding: 4px 8px 8px; }
   .site-nav .tab {
