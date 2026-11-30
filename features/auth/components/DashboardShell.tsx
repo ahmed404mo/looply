@@ -6,6 +6,7 @@ import Link from "next/link";
 import DashboardLanguageSwitcher from "./DashboardLanguageSwitcher";
 import DashboardNav, { type DashboardNavItem } from "./DashboardNav";
 import DashboardSignOut from "./DashboardSignOut";
+import OrientationUnlock from "@/components/layout/OrientationUnlock";
 import { dashboardIcon } from "./dashboard-icons";
 
 /* A faithful, class-for-class port of exporting/style.css. The shell owns
@@ -128,6 +129,7 @@ export default function DashboardShell({
 
   return (
     <div className="dashboard-shell">
+      <OrientationUnlock />
       <section className="screen on">
         <div className="L-bg" />
         <aside className="L-nav" data-layer="sidebar">

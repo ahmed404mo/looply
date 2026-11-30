@@ -1176,3 +1176,10 @@
     --book-w: min(92vw, calc(78vh * 1.5333));
   }
 }
+
+/* Narration buffering spinner on the play button (unified audio, r49). */
+.interactive-book .ib-spin { animation: ib-spin 0.9s linear infinite; }
+@keyframes ib-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .interactive-book .ib-spin { animation-duration: 2.4s; }
+}

@@ -12,6 +12,7 @@ import {
   Check,
   Gem,
   Hand,
+  LoaderCircle,
   Pause,
   Play,
   Volume1,
@@ -120,10 +121,29 @@ export default function InteractiveBook({
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const chrome = CHROME[locale];
+  const rtl = locale === "ar";
 
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const winRef = useRef<HTMLAudioElement>(null);
-  const wrongRef = useRef<HTMLAudioElement>(null);
+  // One unified audio system: every clip in the chapter (narration,
+  // question audio, win/wrong/question sfx) is preloaded into a cache of
+  // Audio elements, so turning a page plays instantly instead of waiting
+  // on the network, and the play button shows a spinner while a clip is
+  // still buffering.
+  const audioCacheRef = useRef<Map<string, HTMLAudioElement>>(new Map());
+  const currentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const mutedRef = useRef(false);
+  const [audioLoading, setAudioLoading] = useState(false);
+
+  const getAudio = useCallback((src: string) => {
+    let el = audioCacheRef.current.get(src);
+    if (!el) {
+      el = new Audio();
+      el.preload = "auto";
+      el.src = src;
+      el.muted = mutedRef.current;
+      audioCacheRef.current.set(src, el);
+    }
+    return el;
+  }, []);
   const timersRef = useRef<number[]>([]);
   const closeTimerRef = useRef<number | null>(null);
   const directionRef = useRef(0);
@@ -137,25 +157,59 @@ export default function InteractiveBook({
     timersRef.current.push(window.setTimeout(fn, delay));
   }, []);
 
-  const playAudio = useCallback((src: string) => {
-    const el = audioRef.current;
-    if (!el || !src) return;
-    el.pause();
-    el.src = src;
-    el.play().catch(() => {});
-  }, []);
+  const playAudio = useCallback(
+    (src: string) => {
+      if (!src) return;
+      const el = getAudio(src);
+      const prev = currentAudioRef.current;
+      if (prev && prev !== el) {
+        prev.pause();
+        prev.currentTime = 0;
+      }
+      currentAudioRef.current = el;
+      el.currentTime = 0;
+      if (el.readyState >= 3) {
+        setAudioLoading(false);
+      } else {
+        setAudioLoading(true);
+        const done = () => {
+          setAudioLoading(false);
+          el.removeEventListener("canplay", done);
+          el.removeEventListener("playing", done);
+          el.removeEventListener("error", done);
+        };
+        el.addEventListener("canplay", done);
+        el.addEventListener("playing", done);
+        el.addEventListener("error", done);
+      }
+      el.play().catch(() => setAudioLoading(false));
+    },
+    [getAudio],
+  );
 
-  const playSfx = useCallback((kind: "win" | "wrong") => {
-    const el = kind === "win" ? winRef.current : wrongRef.current;
-    if (!el) return;
-    el.pause();
-    el.currentTime = 0;
-    el.play().catch(() => {});
-  }, []);
+  const playSfx = useCallback(
+    (kind: "win" | "wrong") => {
+      const el = getAudio(kind === "win" ? book.sfx.win : book.sfx.wrong);
+      el.currentTime = 0;
+      el.play().catch(() => {});
+    },
+    [book.sfx, getAudio],
+  );
+
+  // Preload the whole chapter's audio up front (loading files needs no
+  // user gesture; only playback does), so page turns never wait on audio.
+  useEffect(() => {
+    const srcs = new Set<string>();
+    Object.values(book.narration).forEach((n) => n?.src && srcs.add(n.src));
+    Object.values(book.questionAudio ?? {}).forEach((src) => src && srcs.add(src));
+    Object.values(book.sfx).forEach((src) => src && srcs.add(src));
+    srcs.forEach((src) => getAudio(src).load());
+  }, [book, getAudio]);
 
   const stopPlayback = useCallback(() => {
     clearTimers();
-    audioRef.current?.pause();
+    currentAudioRef.current?.pause();
+    setAudioLoading(false);
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -404,19 +458,21 @@ export default function InteractiveBook({
   }, [flipForward, numSheets, sheet]);
 
   useEffect(() => {
-    for (const el of [audioRef.current, winRef.current, wrongRef.current]) {
-      if (el) el.muted = muted;
-    }
+    mutedRef.current = muted;
+    audioCacheRef.current.forEach((el) => {
+      el.muted = muted;
+    });
   }, [muted]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") nextPage();
-      if (event.key === "ArrowLeft") prevPage();
+      // In Arabic the book reads right-to-left: forward is the LEFT arrow.
+      if (event.key === "ArrowRight") (rtl ? prevPage : nextPage)();
+      if (event.key === "ArrowLeft") (rtl ? nextPage : prevPage)();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [nextPage, prevPage]);
+  }, [nextPage, prevPage, rtl]);
 
   useEffect(
     () => () => {
@@ -627,16 +683,18 @@ export default function InteractiveBook({
         </Link>
       ) : null}
 
-      <audio ref={audioRef} hidden />
-      <audio ref={winRef} src={book.sfx.win} hidden />
-      <audio ref={wrongRef} src={book.sfx.wrong} hidden />
-
       <div className="controls-bar" aria-label="Book controls">
         <button type="button" className="ctrl-btn" onClick={nextPage} aria-label="Next page">
-          <ArrowRight className="ib-icon" aria-hidden size={20} />
+          {rtl ? (
+            <ArrowLeft className="ib-icon" aria-hidden size={20} />
+          ) : (
+            <ArrowRight className="ib-icon" aria-hidden size={20} />
+          )}
         </button>
-        <button type="button" className="ctrl-btn" onClick={togglePlay} aria-label={playing ? "Pause narration" : "Play narration"}>
-          {playing ? (
+        <button type="button" className="ctrl-btn" onClick={togglePlay} aria-label={playing ? "Pause narration" : "Play narration"} aria-busy={audioLoading}>
+          {audioLoading ? (
+            <LoaderCircle className="ib-icon ib-spin" aria-hidden size={20} />
+          ) : playing ? (
             <Pause className="ib-icon" aria-hidden size={20} />
           ) : (
             <Play className="ib-icon" aria-hidden size={20} />
@@ -653,7 +711,11 @@ export default function InteractiveBook({
           {sheet} / {numSheets}
         </span>
         <button type="button" className="ctrl-btn" onClick={prevPage} aria-label="Previous page">
-          <ArrowLeft className="ib-icon" aria-hidden size={20} />
+          {rtl ? (
+            <ArrowRight className="ib-icon" aria-hidden size={20} />
+          ) : (
+            <ArrowLeft className="ib-icon" aria-hidden size={20} />
+          )}
         </button>
       </div>
     </section>

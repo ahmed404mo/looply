@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import OrientationUnlock from "./OrientationUnlock";
 
 /**
  * Client shell for the public site. Every (site) page renders its own navbar:
@@ -14,5 +15,10 @@ export default function SiteMenuShell({
   locale: "en" | "ar";
   children: ReactNode;
 }) {
-  return <main className="relative w-full flex-1">{children}</main>;
+  return (
+    <main className="relative w-full flex-1">
+      <OrientationUnlock />
+      {children}
+    </main>
+  );
 }

@@ -44,6 +44,16 @@ export default function LandscapeFrame({
   const [compact, setCompact] = useState(false);
 
   useEffect(() => {
+    // Ask once per session: if an earlier island screen already fell back
+    // to the CSS rotation, later screens start rotated instead of showing
+    // the "turn your phone" card again on every single screen.
+    try {
+      if (window.sessionStorage.getItem("looply:landscape") === "forced") {
+        setForced(true);
+      }
+    } catch {
+      /* private mode: just ask again */
+    }
     const mq = window.matchMedia(PORTRAIT_PHONE);
     const coarse = window.matchMedia("(pointer: coarse)");
     const update = () => {
@@ -60,18 +70,10 @@ export default function LandscapeFrame({
     };
   }, []);
 
-  // Leaving the scene hands the screen back to the phone.
-  useEffect(
-    () => () => {
-      try {
-        screen.orientation?.unlock?.();
-      } catch {
-        /* not locked */
-      }
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    },
-    [],
-  );
+  // No unlock on unmount: the child journey moves between framed screens
+  // (home, map, room, book), and tearing the lock down on every hop made
+  // the next screen ask for landscape all over again. The dashboard and
+  // the public site release the lock when they mount (OrientationUnlock).
 
   const goLandscape = useCallback(async () => {
     try {
@@ -87,6 +89,11 @@ export default function LandscapeFrame({
       await orientation.lock("landscape");
     } catch {
       setForced(true); // iOS and others: rotate with CSS instead
+      try {
+        window.sessionStorage.setItem("looply:landscape", "forced");
+      } catch {
+        /* private mode */
+      }
     }
   }, []);
 

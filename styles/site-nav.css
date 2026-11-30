@@ -7,9 +7,11 @@
   --orchid: #7b2fe0;
   --nav-font: var(--cairo), ui-sans-serif, system-ui, sans-serif;
 
-  /* Stays in its natural place at the top of the page — no sticky behaviour. */
-  position: relative;
-  top: auto;
+  /* Follows the reader down the page (landing + auth screens asked for a
+     nav that comes along). Sticky keeps its space in the flow, so nothing
+     jumps or hides under it when it sticks. */
+  position: sticky;
+  top: 0;
   z-index: 50;
   height: 144px;
   /* Pin the physical layout to the English arrangement in BOTH locales, so
