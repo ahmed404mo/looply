@@ -294,7 +294,10 @@
 }
 
 .jm-station.is-edge .jm-lockhint {
+  /* The station's layout box is as wide as the label before its transform,
+     so the box itself sticks out past the map edge; anchor inside it and
+     pull the hint left by a stage-relative amount instead. */
   left: auto;
-  right: -4px;
-  transform: none;
+  right: 0;
+  transform: translateX(-6cqw);
 }
