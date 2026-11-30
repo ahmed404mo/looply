@@ -496,3 +496,23 @@
   .site-nav--slim { grid-template-columns: 1fr auto; }
 }
 .site-nav--slim .site-nav__actions { flex-direction: row; align-items: center; gap: 12px; }
+
+/* Phones: tab labels wrap inside the pill instead of running past its edge
+   (e.g. "Watch & learn"), and the pill grows a little to hold two lines. */
+@media (max-width: 767px) {
+  .site-nav .tab { width: 88px; height: 82px; }
+  .site-nav .tab span {
+    max-width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+  }
+  .site-nav .tab > span { padding: 0 4px; }
+  .site-nav .tab > span > span { font-size: 0.72rem; }
+}
+@media (max-width: 480px) {
+  .site-nav .tab { width: 78px; height: 76px; }
+  .site-nav .tab > span > span { font-size: 0.66rem; }
+}
