@@ -104,7 +104,9 @@ async function AdminContent({ locale }: { locale: Locale }) {
                 <span className="tag">{delta >= 0 ? "↑" : "↓"} {Math.abs(delta)}%</span>
               )}
             </div>
-            <small className="sub">{design.stats.last7}</small>
+            {kpi.label === design.stats.signups && (
+              <small className="sub">{design.stats.last7}</small>
+            )}
           </div>
         ))}
       </div>
@@ -136,7 +138,7 @@ async function AdminContent({ locale }: { locale: Locale }) {
           </p>
           <div className="row">
             <div className="donut" style={{ background: `conic-gradient(${donutBackground})` }}>
-              <b>100%</b>
+              <b>{normalPercent}%</b>
             </div>
             <div style={{ fontSize: 12, display: "grid", gap: 8 }}>
               <span>
@@ -156,7 +158,6 @@ async function AdminContent({ locale }: { locale: Locale }) {
       <div className="card" data-layer="explorers" id="dash-explorers">
         <div className="row sp">
           <h2>{design.explorersTitle}</h2>
-          <span className="pill">{design.viewAll}</span>
         </div>
         <p className="sub" style={{ marginBottom: 8 }}>
           {design.explorersHint}
@@ -278,7 +279,6 @@ async function AdminContent({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <span id="dash-settings" aria-hidden="true" style={{ display: "block", height: 1 }} />
     </DashboardShell>
   );
 }

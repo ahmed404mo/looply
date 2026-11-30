@@ -219,3 +219,18 @@ Next.js app (the Looply website). Not the Flutter Huroofi project.
 - **Page reordered, duplication removed**: sections now run hero -> stats -> children -> progress -> plan/energy -> tip -> add-child form. The standalone "ready to play" card (a third copy of the play CTAs) and the badges card (a repeat of the stats row) are gone, and the fake-messages card with them.
 - **Stat notes say something**: the lessons/stars/streak subtexts repeated their own labels or values; they now read "Across all islands", "From finished stories" and "Days in a row" (with Arabic equivalents).
 - **Mobile gets chrome**: below 900px the sidebar and header disappear, which used to strand parents with no navigation, no language switch and no sign-out. There is now a compact top strip (logo, language, sign out) and a bottom tab bar with the main destinations. The decorative header bell (it never did anything) is removed from the parent header.
+
+## r46 (2026-11-30) — dashboards simplified for parents (and the admin one too)
+
+Parent dashboard, rebuilt around three questions — how much did they play, how far did they get, what do I do now:
+- **Explorers first**: big per-child cards with a coloured initial avatar (each child gets a pastel identity colour), stars and energy at a glance, one large Play button, and a Details link that switches the page's data. The selected card is ringed in the child's colour.
+- **One summary strip** replaces the four stat cards: stars · minutes · streak days · energy on a single line.
+- **One next-step card** with the fox mascot replaces the big hero and the duplicate title row: one line ("{name} is ready for the next adventure") and one button.
+- **Everything else folds into a "More details" section**: weekly chart, growth rings, learning plan, screen time and the tip. An all-zero week now shows "No play yet this week 🌱 Start the first adventure!" instead of an empty chart, and an empty growth card says so too.
+- **Add child is a small button** that unfolds the form in place, not a full form on the home screen. Sidebar is four items (Home, Children, Progress, Settings — plan and screen time live under it in More).
+- **Shorter words**: "A healthy play rhythm: 0 of 40 minutes used today" is now "🕒 0 / 40 min"; "a fresh visit opens the next day (24h)" is "🌙 Next visit opens tomorrow" / "🌙 الزيارة الجاية بكره"; the progress footer is "Every step counts 🌱" / "كل خطوة تفرق 🌱". Names get `dir="auto"` so Arabic and Latin names stop breaking each other's reading direction. Eyebrow text is darker, helper text is 14px minimum, card gaps are wider, and the mascot waves / the summary star sparkles (both stop under reduced motion).
+
+Admin dashboard (untouched by the r45 pass — now given the same treatment):
+- Nav matches the page and tells the truth: Overview, Reports, Content, Families, Roles, and the activity card labelled by its real title ("Around Looply") instead of "Support". The "Settings" item pointed at an invisible 1px span; both are gone.
+- The paths donut centre hardcoded "100%" while its legend showed the real split; it now shows the actual normal-path percentage. KPI cards no longer repeat "last 7 days" under totals it does not describe, and the inert "View all" pill is removed.
+- Admins get the mobile top strip and bottom tab bar too.

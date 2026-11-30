@@ -274,3 +274,37 @@
   .dash-mobile-nav a:active{background:var(--lil)}
   .dashboard-shell .L-main{padding-bottom:96px}
 }
+
+/* r46 simplification: next-step card, one-line summary, big explorer cards.
+   The home screen answers three questions only — how much did they play,
+   how far did they get, what do I do now — everything else lives in the
+   "more" section below. */
+.dashboard-shell .L-main{gap:22px}
+.dashboard-shell .eyebrow{color:#5B21B6}
+.dashboard-shell .sub{font-size:14px}
+.dashboard-shell .next-step{display:flex;align-items:center;gap:18px;overflow:hidden}
+.dashboard-shell .dash-mascot{width:92px;height:92px;object-fit:contain;flex:none;animation:dash-wave 3.2s ease-in-out infinite;transform-origin:50% 85%}
+@keyframes dash-wave{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3.5deg) translateY(-3px)}}
+.dashboard-shell .summary-strip{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;
+  font-size:16px;padding:16px 22px;
+}
+.dashboard-shell .summary-strip b{font-size:21px;color:var(--pur)}
+.dashboard-shell .strip-dot{color:var(--mute)}
+.dashboard-shell .strip-star{display:inline-block;animation:dash-sparkle 2.6s ease-in-out infinite}
+@keyframes dash-sparkle{0%,100%{transform:scale(1)}50%{transform:scale(1.25) rotate(12deg)}}
+.dashboard-shell .explorer-card{border-radius:28px}
+.dashboard-shell .explorer-card.is-selected{border-color:var(--kid);box-shadow:0 0 0 2px var(--kid),0 14px 28px -18px rgba(91,31,176,.35)}
+.dashboard-shell .kid-avatar{
+  width:56px;height:56px;border-radius:50%;flex:none;
+  display:grid;place-items:center;font:800 24px var(--font-display);
+}
+.dashboard-shell .kid-nums{font-size:15.5px;font-weight:700;margin:14px 0}
+.dashboard-shell .dash-add-details{margin-top:16px}
+.dashboard-shell .dash-add-details summary{cursor:pointer;list-style:none;display:inline-block}
+.dashboard-shell .dash-add-details summary::-webkit-details-marker{display:none}
+.dashboard-shell .dash-add-details .card{margin-top:14px}
+@media(prefers-reduced-motion:reduce){
+  .dashboard-shell .dash-mascot,
+  .dashboard-shell .strip-star{animation:none}
+}

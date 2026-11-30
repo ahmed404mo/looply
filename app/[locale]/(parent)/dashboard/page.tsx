@@ -70,42 +70,17 @@ async function DashboardContent({
   );
   const minuteLabel = (value: number) =>
     locale === "ar" ? `${value} ${design.stats.min}` : `${value}m`;
-  const kidsLabel =
-    locale === "ar"
-      ? children.length === 1
-        ? "طفل"
-        : children.length === 2
-          ? "طفلان"
-          : "أطفال"
-      : children.length === 1
-        ? "explorer"
-        : "explorers";
 
-  const stats = [
-    {
-      label: design.stats.time,
-      value: minuteLabel(totals.minutes),
-      note: `${children.length} ${kidsLabel}`,
-      background: "var(--lil)",
-    },
-    {
-      label: design.stats.lessons,
-      value: totals.lessons,
-      note: design.stats.lessonsNote,
-      background: "var(--mint)",
-    },
-    {
-      label: design.stats.stars,
-      value: totals.stars,
-      note: design.stats.starsNote,
-      background: "var(--sun)",
-    },
-    {
-      label: design.stats.streak,
-      value: `${totals.streak} ${design.stats.days}`,
-      note: design.stats.streakNote,
-      background: "var(--peach)",
-    },
+  const allZeroWeek = week.length > 0 && week.every((day) => day.minutes === 0);
+
+  // One pastel identity per explorer, cycled by position: the colour shows
+  // up on the avatar and the selected card's ring.
+  const KID_COLORS = [
+    { bg: "#EEE3FC", fg: "#5B21B6" },
+    { bg: "#DFF3E4", fg: "#1E6B41" },
+    { bg: "#FFE8D6", fg: "#9A4A12" },
+    { bg: "#DCEEFF", fg: "#1D4E9E" },
+    { bg: "#FFE0EE", fg: "#9E2A5C" },
   ];
 
   return (
@@ -116,243 +91,260 @@ async function DashboardContent({
       explorers={children.map((child) => ({ id: child.id, name: child.name }))}
       selectedExplorerId={first?.id}
     >
-      <div className="row sp" id="dash-home">
-        <h1 style={{ fontSize: 28 }}>{design.familyTitle}</h1>
-        <span className="sub">{design.week}</span>
-      </div>
-
-      <section className="card hero" data-layer="hero" id="dash-hero">
-        {/* eslint-disable-next-line @next/next/no-img-element -- static design art */}
-        <img src="/dashboard/sky.webp" alt="" />
-        <div>
-          <span className="eyebrow">{design.kicker}</span>
-          <h1>
-            {firstName
-              ? locale === "ar"
-                ? `أسبوع ${firstName}`
-                : `${firstName}'s week`
-              : design.familyTitle}
+      {/* Next step: the home screen answers "what do I do now?" first. */}
+      <section className="card next-step" id="dash-home">
+        {/* eslint-disable-next-line @next/next/no-img-element -- mascot art */}
+        <img className="dash-mascot" src="/dashboard/fox.webp" alt="" />
+        <div className="next-step-body">
+          <h1 style={{ fontSize: 24 }}>
+            {first
+              ? design.nextStepReady.replace("{name}", firstName)
+              : design.nextStepEmpty}
           </h1>
-          <p>{design.heroHint}</p>
-          <p style={{ marginTop: 18 }}>
-            <Link
-              href={first ? `/${locale}/child/${first.id}` : "#dash-add"}
-              className="btn"
-            >
-              <DashboardScribble color="#FFFFFF" />
-              <span className="relative">{design.continue}</span>
-            </Link>
+          <p style={{ marginTop: 14 }}>
+            {first ? (
+              <Link href={`/${locale}/child/${first.id}`} className="btn">
+                <DashboardScribble color="#FFFFFF" />
+                <span className="relative">
+                  {design.playNow.replace("{name}", firstName)}
+                </span>
+              </Link>
+            ) : (
+              <a href="#dash-children" className="btn">
+                <DashboardScribble color="#FFFFFF" />
+                <span className="relative">{design.addChild}</span>
+              </a>
+            )}
           </p>
-          {children.length > 0 && (
-            <p className="row" style={{ flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-              {children.map((child) => (
-                <Link
-                  key={child.id}
-                  href={`/${locale}/child/${child.id}`}
-                  className="btn s g"
-                >
-                  <DashboardScribble color="#7B2FE0" />
-                  <span className="relative">
-                    {design.playNow.replace("{name}", child.name)}
-                  </span>
-                </Link>
-              ))}
-            </p>
-          )}
         </div>
       </section>
 
-      <div className="g4" data-layer="stats">
-        {stats.map((stat) => (
-          <div key={stat.label} className="stat" style={{ background: stat.background }}>
-            {stat.label}
-            <b>{stat.value}</b>
-            <small>{stat.note}</small>
-          </div>
-        ))}
+      {/* One-line family summary instead of four stat cards. */}
+      <div className="card summary-strip" role="status">
+        <span>
+          <span className="strip-star" aria-hidden>⭐</span>{" "}
+          <b>{totals.stars}</b> {design.stats.stars}
+        </span>
+        <span aria-hidden className="strip-dot">·</span>
+        <span>
+          🕒 <b>{minuteLabel(totals.minutes)}</b> {design.stats.time}
+        </span>
+        <span aria-hidden className="strip-dot">·</span>
+        <span>
+          🔥 <b>{totals.streak}</b> {design.stats.days}
+        </span>
+        <span aria-hidden className="strip-dot">·</span>
+        <span>
+          ⚡ <b>{totals.energy}</b> {copy.children.energy}
+        </span>
       </div>
 
-      <div className="card" id="dash-children">
+      {/* Explorers first: one big card per child, one clear action. */}
+      <section id="dash-children">
         <div className="row sp">
-          <h2>{copy.children.title}</h2>
+          <h2 style={{ fontSize: 22 }}>{copy.children.title}</h2>
           <span className="eyebrow">
             {children.length} {copy.stats.children.toLowerCase()}
           </span>
         </div>
         {children.length === 0 ? (
-          <p className="sub">{copy.children.empty}</p>
+          <p className="sub" style={{ marginTop: 12 }}>{copy.children.empty}</p>
         ) : (
-          <div className="child-list">
-            {children.map((child) => (
-              <div key={child.id} className="child-row">
-                <div className="child-who">
-                  <b>{child.name}</b>
-                  <span className="pill">
-                    {child.path === "NORMAL"
-                      ? copy.add.ordinary
-                      : copy.add.unordinary}
-                  </span>
-                  {child.conditions && (
-                    <span className="sub">{child.conditions}</span>
-                  )}
-                </div>
-                <div className="row child-actions" style={{ flexWrap: "wrap" }}>
-                  <span className="sub">
-                    {child.tokens} {copy.children.stars} · {child.energy}/
-                    {MAX_ENERGY} {copy.children.energy}
-                  </span>
-                  <Link
-                    href={`/${locale}/child/${child.id}`}
-                    className="btn s"
-                  >
-                    <DashboardScribble color="#FFFFFF" />
-                    <span className="relative">{copy.children.openChild}</span>
-                  </Link>
-                </div>
-              </div>
-            ))}
+          <div className="g2" style={{ marginTop: 14 }}>
+            {children.map((child, index) => {
+              const color = KID_COLORS[index % KID_COLORS.length];
+              const selected = first?.id === child.id;
+              return (
+                <article
+                  key={child.id}
+                  className={`card explorer-card${selected ? " is-selected" : ""}`}
+                  style={{ "--kid": color.fg } as CSSProperties}
+                >
+                  <div className="row">
+                    <span
+                      className="kid-avatar"
+                      style={{ background: color.bg, color: color.fg }}
+                      aria-hidden
+                    >
+                      {child.name.trim().charAt(0).toUpperCase() || "?"}
+                    </span>
+                    <div>
+                      <b dir="auto" style={{ fontSize: 19 }}>{child.name}</b>
+                      <span className="pill" style={{ marginInlineStart: 8 }}>
+                        {child.path === "NORMAL"
+                          ? copy.add.ordinary
+                          : copy.add.unordinary}
+                      </span>
+                      {child.conditions && (
+                        <p className="sub" dir="auto">{child.conditions}</p>
+                      )}
+                    </div>
+                  </div>
+                  <p className="kid-nums">
+                    ⭐ {child.tokens} {copy.children.stars}
+                    {"  ·  "}
+                    ⚡ {child.energy}/{MAX_ENERGY} {copy.children.energy}
+                  </p>
+                  <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+                    <Link href={`/${locale}/child/${child.id}`} className="btn">
+                      <DashboardScribble color="#FFFFFF" />
+                      <span className="relative">
+                        {design.playNow.replace("{name}", child.name)}
+                      </span>
+                    </Link>
+                    {!selected && (
+                      <Link
+                        href={`/${locale}/dashboard?child=${child.id}`}
+                        className="pill"
+                      >
+                        <DashboardScribble color="#7B2FE0" />
+                        <span className="relative">{design.detailsLabel}</span>
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
-      </div>
+        <details className="dash-add-details">
+          <summary className="btn s g">
+            <span className="relative">{design.addChild}</span>
+          </summary>
+          <AddChildForm locale={locale} resetKey={children.length} />
+        </details>
+      </section>
 
-      <div className="g2" data-layer="progress" id="dash-progress">
-        <div className="card">
-          <div className="row sp">
-            <h2>{design.progressTitle}</h2>
-            <span className="eyebrow">{design.progressHint}</span>
-          </div>
-          <p className="sub">
-            {design.progressHint}: {minuteLabel(totals.minutes)}
-            <br />
-            <b style={{ color: "var(--pur)" }}>{design.dailyLimitDetail}</b>
-          </p>
-          {week.length === 0 ? (
-            <p className="sub" style={{ marginTop: 18 }}>{design.empty}</p>
-          ) : (
-            <div className="bars">
-              {week.map((day) => (
-                <div
-                  key={day.label}
-                  className={day.minutes === maxMinutes && day.minutes > 0 ? "hi" : undefined}
-                >
-                  {day.minutes}
-                  <i style={{ height: `${day.minutes * 3.4}px` }} />
-                  {day.label}
-                </div>
-              ))}
+      {/* Everything else folds into one "more" section below the fold. */}
+      <section id="dash-more">
+        <h2 style={{ fontSize: 22, marginBottom: 4 }}>{design.moreSection}</h2>
+        <div className="g2" data-layer="progress" id="dash-progress">
+          <div className="card">
+            <div className="row sp">
+              <h2>{design.progressTitle}</h2>
+              <span className="eyebrow">{design.progressHint}</span>
             </div>
-          )}
-          <p className="sub">{design.progressFoot}</p>
-        </div>
-
-        <div className="card">
-          <h2>{design.growthTitle}</h2>
-          <p className="sub">{design.growthHint}</p>
-          <div className="dn" style={{ flexWrap: "wrap" }}>
-            {(first?.skills ?? []).map((skill) => (
-              <div key={skill.name}>
-                <div
-                  className="ring"
-                  style={
-                    {
-                      "--p": skill.percent,
-                      "--c": skill.color,
-                    } as CSSProperties
-                  }
-                >
-                  <b>{skill.percent}%</b>
-                </div>
-                {design.skills[skill.name as keyof typeof design.skills] ??
-                  skill.name}
-              </div>
-            ))}
-          </div>
-          <p className="sub" style={{ marginTop: 18 }}>{design.growthFoot}</p>
-        </div>
-      </div>
-
-      <div className="g2" data-layer="plan" id="dash-plan">
-        <div className="card">
-          <div className="row sp">
-            <h2>
-              {design.planTitle} {firstName}
-            </h2>
-            <span className="eyebrow">{design.pathLabel}</span>
-          </div>
-          <p className="sub">{design.planHint}</p>
-          <p className="row" style={{ margin: "12px 0", flexWrap: "wrap" }}>
-            {children.length === 0 ? (
-              <span className="sub">{design.empty}</span>
+            {week.length === 0 || allZeroWeek ? (
+              <p className="sub" style={{ marginTop: 18 }}>{design.emptyWeek}</p>
             ) : (
-              children.map((child) => (
-                <span key={child.id} className="pill">
-                  {child.name}:{" "}
-                  {child.path === "NORMAL" ? copy.add.ordinary : copy.add.unordinary}
-                </span>
-              ))
+              <div className="bars">
+                {week.map((day) => (
+                  <div
+                    key={day.label}
+                    className={day.minutes === maxMinutes && day.minutes > 0 ? "hi" : undefined}
+                  >
+                    {day.minutes}
+                    <i style={{ height: `${day.minutes * 3.4}px` }} />
+                    {day.label}
+                  </div>
+                ))}
+              </div>
             )}
-          </p>
-          {first && (
-            <div className="row sp sub">
-              <span>{copy.children.energy}</span>
-              <b style={{ color: "var(--ink)" }}>{first.energy} / {MAX_ENERGY}</b>
-            </div>
-          )}
-        </div>
-
-        <div className="card" style={{ background: "var(--mint)" }} id="dash-energy">
-          <h2>{design.rhythmTitle}</h2>
-          <p className="big" style={{ fontSize: 20, marginTop: 14 }}>
-            {totals.minutesToday} {design.rhythmUsed}{" "}
-            {DAILY_PLAY_MINUTES * children.length} {design.rhythmUnit}
-          </p>
-          <div className="meter">
-            <i style={{ width: `${minutesPercent}%` }} />
+            <p className="sub">{design.progressFoot}</p>
           </div>
-          {children.length > 0 && (
-            <div className="row" style={{ flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-              {children.map((child) => (
-                <ParentEnergyModal
-                  key={child.id}
-                  locale={locale}
-                  childId={child.id}
-                  childName={child.name}
-                  tokens={child.tokens}
-                  energy={child.energy}
-                />
-              ))}
-            </div>
-          )}
-          <p className="sub">
-            {design.dailyLimit}:{" "}
-            <b style={{ color: "var(--ink)" }}>
-              {DAILY_PLAY_MINUTES * children.length} {design.stats.min}
-            </b>
-          </p>
-          <p className="sub">{design.dailyLimitDetail}</p>
-          <p className="sub">
-            {copy.children.energy}:{" "}
-            <b style={{ color: "var(--ink)" }}>
-              {totals.energy} / {MAX_ENERGY * children.length}
-            </b>
-          </p>
-          <p style={{ margin: "14px 0" }}>
-            <Link href="#dash-children" className="pill">
-              <DashboardScribble color="#7B2FE0" />
-              <span className="relative">{design.manage}</span>
-            </Link>
-          </p>
-        </div>
-      </div>
 
-      <div className="card" style={{ background: "var(--sun)" }} id="dash-states">
+          <div className="card">
+            <h2>{design.growthTitle}</h2>
+            <p className="sub">{design.growthHint}</p>
+            {(first?.skills ?? []).length === 0 ? (
+              <p className="sub" style={{ marginTop: 18 }}>{design.empty}</p>
+            ) : (
+              <div className="dn" style={{ flexWrap: "wrap" }}>
+                {(first?.skills ?? []).map((skill) => (
+                  <div key={skill.name}>
+                    <div
+                      className="ring"
+                      style={
+                        {
+                          "--p": skill.percent,
+                          "--c": skill.color,
+                        } as CSSProperties
+                      }
+                    >
+                      <b>{skill.percent}%</b>
+                    </div>
+                    {design.skills[skill.name as keyof typeof design.skills] ??
+                      skill.name}
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="sub" style={{ marginTop: 18 }}>{design.growthFoot}</p>
+          </div>
+        </div>
+
+        <div className="g2" data-layer="plan" id="dash-plan" style={{ marginTop: 18 }}>
+          <div className="card">
+            <div className="row sp">
+              <h2>
+                {design.planTitle} <span dir="auto">{firstName}</span>
+              </h2>
+              <span className="eyebrow">{design.pathLabel}</span>
+            </div>
+            <p className="sub">{design.planHint}</p>
+            <p className="row" style={{ margin: "12px 0", flexWrap: "wrap" }}>
+              {children.length === 0 ? (
+                <span className="sub">{design.empty}</span>
+              ) : (
+                children.map((child) => (
+                  <span key={child.id} className="pill">
+                    <span dir="auto">{child.name}</span>:{" "}
+                    {child.path === "NORMAL" ? copy.add.ordinary : copy.add.unordinary}
+                  </span>
+                ))
+              )}
+            </p>
+            {first && (
+              <div className="row sp sub">
+                <span>{copy.children.energy}</span>
+                <b style={{ color: "var(--ink)" }}>{first.energy} / {MAX_ENERGY}</b>
+              </div>
+            )}
+          </div>
+
+          <div className="card" style={{ background: "var(--mint)" }} id="dash-energy">
+            <h2>{design.rhythmTitle}</h2>
+            <p className="big" style={{ fontSize: 20, marginTop: 14 }}>
+              🕒 {totals.minutesToday} / {DAILY_PLAY_MINUTES * children.length}{" "}
+              {design.stats.min}
+            </p>
+            <div className="meter">
+              <i style={{ width: `${minutesPercent}%` }} />
+            </div>
+            {children.length > 0 && (
+              <div className="row" style={{ flexWrap: "wrap", gap: 8, marginTop: 14 }}>
+                {children.map((child) => (
+                  <ParentEnergyModal
+                    key={child.id}
+                    locale={locale}
+                    childId={child.id}
+                    childName={child.name}
+                    tokens={child.tokens}
+                    energy={child.energy}
+                  />
+                ))}
+              </div>
+            )}
+            <p className="sub">{design.dailyLimitDetail}</p>
+            <p style={{ margin: "14px 0" }}>
+              <Link href="#dash-children" className="pill">
+                <DashboardScribble color="#7B2FE0" />
+                <span className="relative">{design.manage}</span>
+              </Link>
+            </p>
+          </div>
+        </div>
+
+        <div
+          className="card"
+          style={{ background: "var(--sun)", marginTop: 18 }}
+          id="dash-states"
+        >
           <span className="eyebrow">{design.tipKicker}</span>
           <h2 style={{ margin: "10px 0" }}>{design.tipTitle}</h2>
-          <p>{design.tipText}</p>
+          <p>💡 {design.tipText}</p>
         </div>
-
-      <AddChildForm locale={locale} resetKey={children.length} />
-
+      </section>
     </DashboardShell>
   );
 }

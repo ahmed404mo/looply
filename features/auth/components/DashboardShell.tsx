@@ -43,18 +43,17 @@ export default function DashboardShell({
         { id: "home", label: parentDesign.nav.home, href: `${currentPath}#dash-home`, icon: "home" },
         { id: "children", label: parentDesign.nav.children, href: `${currentPath}#dash-children`, icon: "users" },
         { id: "progress", label: parentDesign.nav.progress, href: `${currentPath}#dash-progress`, icon: "chart" },
-        { id: "plan", label: parentDesign.nav.plan, href: `${currentPath}#dash-plan`, icon: "book" },
-        { id: "energy", label: parentDesign.nav.energy, href: `${currentPath}#dash-energy`, icon: "clock" },
-        { id: "add", label: parentDesign.addChild, href: `${currentPath}#dash-add`, icon: "plus" },
+        { id: "settings", label: parentDesign.nav.settings, href: `${currentPath}#dash-plan`, icon: "gear" },
       ]
     : [
         { id: "overview", label: adminDesign.nav.overview, href: `${currentPath}#dash-home`, icon: "home" },
-        { id: "families", label: adminDesign.nav.families, href: `${currentPath}#dash-families`, icon: "users" },
-        { id: "content", label: adminDesign.nav.content, href: `${currentPath}#dash-explorers`, icon: "book" },
         { id: "reports", label: adminDesign.nav.reports, href: `${currentPath}#dash-stats`, icon: "chart" },
-        { id: "support", label: adminDesign.nav.support, href: `${currentPath}#dash-support`, icon: "chat" },
+        { id: "content", label: adminDesign.nav.content, href: `${currentPath}#dash-explorers`, icon: "book" },
+        { id: "families", label: adminDesign.nav.families, href: `${currentPath}#dash-families`, icon: "users" },
         { id: "roles", label: adminDesign.nav.roles, href: `${currentPath}#dash-roles`, icon: "shield" },
-        { id: "settings", label: adminDesign.nav.settings, href: `${currentPath}#dash-settings`, icon: "gear" },
+        // The #dash-support card is the live activity feed ("Around
+        // Looply"), not a support inbox — label it as what it is.
+        { id: "support", label: adminDesign.statesTitle, href: `${currentPath}#dash-support`, icon: "chat" },
       ];
 
   const activeId = isParent ? "home" : "overview";
@@ -156,7 +155,7 @@ export default function DashboardShell({
 
         {header}
 
-        {isParent && (
+        {(
           <div className="dash-mobile-top">
             <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 34, width: "auto" }} />
             <span className="row" style={{ gap: 8 }}>
@@ -170,7 +169,7 @@ export default function DashboardShell({
           {children}
         </main>
 
-        {isParent && (
+        {(
           <nav className="dash-mobile-nav" aria-label={navLabel}>
             {nav.slice(0, 5).map((item) => (
               <a key={item.id} href={item.href}>
