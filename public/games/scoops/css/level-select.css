@@ -262,3 +262,8 @@ body.leaving .stage { opacity: 0; transition-duration: .2s; }
 
 /* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
 html.lang-ar .level-label span { direction: rtl; }
+
+/* Same tuck on the level-select screen: keep the shared exit pill clear of
+   the game's own back button. */
+body .looply-exit { top: 86px; }
+html.lang-ar .looply-exit { left: 12px; right: auto; }

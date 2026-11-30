@@ -74,7 +74,8 @@ window.GAME_CONFIG = {
       swirls: {
         none: "assets/game/swirl_chocolate.webp",
         marshmallow: "assets/game/swirl_chocolate_marshmallow.webp",
-        choco_chips: "assets/game/swirl_chocolate_choco_chips.webp"
+        choco_chips: "assets/game/swirl_chocolate_choco_chips.webp",
+        sprinkles: "assets/game/swirl_chocolate_sprinkles.webp"
       }
     },
     {
@@ -86,7 +87,8 @@ window.GAME_CONFIG = {
       swirls: {
         none: "assets/game/swirl_vanilla.webp",
         marshmallow: "assets/game/swirl_vanilla_marshmallow.webp",
-        choco_chips: "assets/game/swirl_vanilla_choco_chips.webp"
+        choco_chips: "assets/game/swirl_vanilla_choco_chips.webp",
+        sprinkles: "assets/game/swirl_vanilla_sprinkles.webp"
       }
     },
     {
@@ -98,7 +100,8 @@ window.GAME_CONFIG = {
       swirls: {
         none: "assets/game/swirl_mango.webp",
         marshmallow: "assets/game/swirl_mango_marshmallow.webp",
-        choco_chips: "assets/game/swirl_mango_choco_chips.webp"
+        choco_chips: "assets/game/swirl_mango_choco_chips.webp",
+        sprinkles: "assets/game/swirl_mango_sprinkles.webp"
       }
     }
   ],
@@ -122,9 +125,8 @@ window.GAME_CONFIG = {
       id: "sprinkles",
       label: "Sprinkles",
       bowlImg: "assets/game/bowl_sprinkles.webp",
-      dragImg: "assets/game/bowl_sprinkles.webp",
-      unlocked: false,
-      unlockLevel: 4
+      dragImg: "assets/game/drag_sprinkles.webp",
+      unlockLevel: 2   // available from Level 2 onward (Levels 2 and 3)
     }
   ],
 

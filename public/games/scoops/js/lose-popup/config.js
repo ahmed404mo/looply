@@ -9,7 +9,7 @@
  * they become:  x' = (x*2400 - 226) / 2165     y' = (y*1792 - 45) / 1671
  *   retry 33-67 / 67-86  ->  26.1-63.8 / 69.2-89.5      close 90-99.5 / 18-32 -> 89.3-99.9 / 16.6-31.6
  *   title 31-69 / 27-42  ->  23.9-66.0 / 26.3-42.4
- * If you replace popup_lose.png with a differently-trimmed image, only these numbers change.
+ * If you replace popup_lose.webp with a differently-trimmed image, only these numbers change.
  */
 window.LOSE_POPUP_CONFIG = {
   ASSETS: {
@@ -26,7 +26,7 @@ window.LOSE_POPUP_CONFIG = {
     }
   },
 
-  ASPECT: 2165 / 1671,                 // width / height of popup_lose.png (never stretched)
+  ASPECT: 2165 / 1671,                 // width / height of popup_lose.webp (never stretched)
 
   LAYOUT: {
     heightRatio: 0.62,                 // popup height = 62% of the stage height ...
