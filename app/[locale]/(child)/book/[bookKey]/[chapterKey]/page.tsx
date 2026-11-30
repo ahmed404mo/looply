@@ -1,4 +1,5 @@
 import ChapterReader from "@/features/explorer/components/ChapterReader";
+import LandscapeFrame from "@/features/explorer/components/LandscapeFrame";
 import {
   EBOOKS,
   chapterBook,
@@ -40,12 +41,14 @@ export default async function BookChapterPage({
   }
 
   return (
-    <ChapterReader
-      book={chapterBook(book, chapter)}
-      bookKey={book.key}
-      chapter={chapter}
-      locale={locale}
-      childId={childId}
-    />
+    <LandscapeFrame locale={locale}>
+      <ChapterReader
+        book={chapterBook(book, chapter)}
+        bookKey={book.key}
+        chapter={chapter}
+        locale={locale}
+        childId={childId}
+      />
+    </LandscapeFrame>
   );
 }

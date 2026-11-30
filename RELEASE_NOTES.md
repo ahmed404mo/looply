@@ -234,3 +234,8 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 - Nav matches the page and tells the truth: Overview, Reports, Content, Families, Roles, and the activity card labelled by its real title ("Around Looply") instead of "Support". The "Settings" item pointed at an invisible 1px span; both are gone.
 - The paths donut centre hardcoded "100%" while its legend showed the real split; it now shows the actual normal-path percentage. KPI cards no longer repeat "last 7 days" under totals it does not describe, and the inert "View all" pill is removed.
 - Admins get the mobile top strip and bottom tab bar too.
+
+## r47 (2026-11-30) — stories open in landscape on phones too
+
+- **The book reader never got the landscape treatment**: every other child screen uses `LandscapeFrame`, but the chapter reader rendered its fixed stage raw, so on a portrait phone the 800x550 book shrank to a small strip (92vw wide, 60vw tall) in the middle of a tall screen with no rotate prompt. The reader page is now wrapped in `LandscapeFrame` like the rest of the child journey.
+- **Frame-aware book sizing**: inside the CSS-rotated frame, the book stage now fills the frame instead of the portrait viewport (`width/height: auto` against the frame box) and sizes the book with the frame's swapped units (`--lvw`/`--lvh`), mirroring the existing landscape-phone sizing rules. The chapter select's `100dvh` min-height is likewise capped to the frame when rotated.

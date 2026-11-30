@@ -90,3 +90,15 @@
 .ls-frame.is-compact .sm-arrived { bottom: 8px; }
 .ls-frame.is-compact .ci-back { width: clamp(52px, 8vw, 90px); }
 .ls-frame.is-compact .ci-hud { width: clamp(150px, 24vw, 260px); }
+
+/* Inside the rotated frame, fixed stages must fill the frame — not the
+   portrait viewport — and size themselves with the frame's swapped units
+   (--lvw = landscape width unit, --lvh = landscape height unit). Without
+   this the book kept its portrait sizing: a small strip in a tall screen. */
+.ls-frame.is-forced .interactive-book {
+  width: auto;
+  height: auto;
+  --book-w: min(calc(92 * var(--lvw)), calc(78 * var(--lvh) * 1.5333));
+  --book-h: min(calc(60 * var(--lvw)), calc(78 * var(--lvh)));
+}
+.ls-frame.is-forced .chsel { min-height: 100%; }
