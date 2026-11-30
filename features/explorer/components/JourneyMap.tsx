@@ -61,6 +61,8 @@ type Station = {
   standIdx: number;
   /** Sideways nudge (cqw) for the name pill so it clears the boy's stand. */
   labelDx: number;
+  /** Wrap the name to two short lines (long names that fit nowhere else). */
+  labelWrap?: boolean;
   done: () => boolean;
 };
 
@@ -111,7 +113,8 @@ const STATIONS: Station[] = [
     path: "/games/scoops/index.html",
     pad: { x: 52.47, y: 44.66 },
     standIdx: 12,
-    labelDx: -6,
+    labelDx: -1,
+    labelWrap: true,
     done: scoopsDone,
   },
   {
@@ -439,7 +442,7 @@ export default function JourneyMap({
                 style={{ left: `${s.pad.x}%`, top: `${s.pad.y}%` }}
               >
                 <span
-                  className="jm-name"
+                  className={`jm-name${s.labelWrap ? " is-wrap" : ""}`}
                   style={{
                     transform: `translateX(calc(-50% + ${s.labelDx}cqw))`,
                   }}

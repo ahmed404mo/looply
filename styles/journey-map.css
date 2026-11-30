@@ -170,6 +170,14 @@
   box-shadow: 0 5px 14px rgba(64, 32, 96, 0.25);
 }
 
+.jm-name.is-wrap {
+  white-space: normal;
+  width: 10.5cqw;
+  min-width: 64px;
+  text-align: center;
+  line-height: 1.15;
+}
+
 .jm-lockhint {
   position: absolute;
   bottom: calc(100% + 10px);
@@ -248,7 +256,15 @@
    phone-landscape stages the clamp() floors make its label and lock hint
    wider than the space left, and the stage's overflow:hidden clipped them.
    Shift both left so they always stay inside the map. */
-.jm-station.is-edge .jm-lockhint {
+.jm-station.is-edge .jm-name.is-wrap {
+  white-space: normal;
+  width: 10.5cqw;
+  min-width: 64px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.jm-lockhint {
   /* The station's layout box is as wide as the label before its transform,
      so the box itself sticks out past the map edge; anchor inside it and
      pull the hint left by a stage-relative amount instead. */
