@@ -4,7 +4,13 @@ import { LANDING_HTML } from "@/features/landing/components/landing-html";
 import SiteNav from "@/features/landing/components/SiteNav";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
-import { notFound } from "next/navigation";
+import prisma from "@/lib/prisma";
+import { homeForRole } from "@/features/auth/roles";
+import { authOptions } from "@/server/auth/options";
+import { getServerSession } from "next-auth";
+import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 
 import "@/styles/landing.css";
@@ -37,6 +43,22 @@ function localize(html: string, locale: Locale): string {
 export default async function HomePage({ params }: HomeProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+
+  // Signed-in parents go straight back into the app: to the explorer they
+  // used last when that child is still theirs, otherwise the dashboard.
+  await connection();
+  const session = await getServerSession(authOptions);
+  if (session?.user?.id) {
+    const lastChildId = (await cookies()).get("looply_last_child")?.value;
+    if (lastChildId) {
+      const owned = await prisma.child.findFirst({
+        where: { id: lastChildId, parentId: session.user.id },
+        select: { id: true },
+      });
+      if (owned) redirect(`/${locale}/child/${owned.id}`);
+    }
+    redirect(homeForRole(session.user.role ?? "PARENT", locale));
+  }
 
   return (
     <>

@@ -1276,3 +1276,74 @@ export const EBOOKS = {
   EbookKey,
   EbookData
 >;
+
+/** Chapters inside each story, exactly as split in the Drive originals. */
+export type EbookChapterKey = "home" | "school" | "club";
+
+export type EbookChapter = {
+  key: EbookChapterKey;
+  /** Inclusive original slide range (matches EbookPage.slide). */
+  slides: [number, number];
+  cover: string;
+  title: { en: string; ar: string };
+};
+
+const CHAPTER_TITLES: Record<EbookChapterKey, { en: string; ar: string }> = {
+  home: { en: "At Home", ar: "في البيت" },
+  school: { en: "At School", ar: "في المدرسة" },
+  club: { en: "At the Club", ar: "في النادي" },
+};
+
+function chapter(
+  book: EbookKey,
+  key: EbookChapterKey,
+  from: number,
+  to: number,
+): EbookChapter {
+  return {
+    key,
+    slides: [from, to],
+    cover: `/ebooks/${book}/image/cover_${key}.jpg`,
+    title: CHAPTER_TITLES[key],
+  };
+}
+
+/** Chapter slide ranges come from each original's home/school/club index.html. */
+export const EBOOK_CHAPTERS: Record<EbookKey, EbookChapter[]> = {
+  adam: [chapter("adam", "home", 1, 13), chapter("adam", "school", 14, 22), chapter("adam", "club", 23, 35)],
+  omar: [chapter("omar", "home", 1, 13), chapter("omar", "school", 14, 23), chapter("omar", "club", 24, 33)],
+  tala: [chapter("tala", "home", 1, 10), chapter("tala", "school", 11, 23), chapter("tala", "club", 24, 37)],
+};
+
+export function getChapter(
+  bookKey: EbookKey,
+  chapterKey: string,
+): EbookChapter | undefined {
+  return EBOOK_CHAPTERS[bookKey].find((c) => c.key === chapterKey);
+}
+
+/** A chapter-scoped view of a book: same maps (keyed by slide), fewer pages. */
+export function chapterBook(book: EbookData, ch: EbookChapter): EbookData {
+  const [from, to] = ch.slides;
+  const inRange = (key: string) => {
+    const slide = Number(key);
+    return slide >= from && slide <= to;
+  };
+  const pick = <T>(map: Record<string, T> | undefined): Record<string, T> =>
+    Object.fromEntries(
+      Object.entries(map ?? {}).filter(([key]) => inRange(key)),
+    );
+  return {
+    ...book,
+    cover: ch.cover,
+    storyPages: book.storyPages.filter(
+      (p) => p.slide >= from && p.slide <= to,
+    ),
+    narration: pick(book.narration),
+    questions: pick(book.questions),
+    questionAudio: pick(book.questionAudio),
+    quizCorrect: pick(book.quizCorrect),
+    quizAnswer: pick(book.quizAnswer),
+    quizWrong: pick(book.quizWrong),
+  };
+}

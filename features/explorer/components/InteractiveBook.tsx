@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- exported book artwork is served from /public/ebooks */
 import type { EbookData, EbookPage } from "@/features/explorer/ebooks";
 import type { Locale } from "@/lib/i18n";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -81,9 +82,18 @@ const STAR_PATH =
 export default function InteractiveBook({
   book,
   locale,
+  backHref,
+  finish,
+  onProgress,
 }: {
   book: EbookData;
   locale: Locale;
+  /** Where Back goes; defaults to history back / dashboard. */
+  backHref?: string;
+  /** Call-to-action shown once the book is finished. */
+  finish?: { href: string; label: string };
+  /** Reports (currentSheet, totalSheets) on every page turn. */
+  onProgress?: (sheet: number, numSheets: number) => void;
 }) {
   const router = useRouter();
   const config = useMemo<BookFace[]>(() => {
@@ -249,9 +259,14 @@ export default function InteractiveBook({
   }, [started]);
 
   const exitBook = useCallback(() => {
-    if (window.history.length > 1) router.back();
+    if (backHref) router.push(backHref);
+    else if (window.history.length > 1) router.back();
     else router.push(`/${locale}/dashboard`);
-  }, [locale, router]);
+  }, [backHref, locale, router]);
+
+  useEffect(() => {
+    onProgress?.(sheet, numSheets);
+  }, [sheet, numSheets, onProgress]);
 
   const openQuiz = useCallback(
     (spread: number) => {
@@ -605,6 +620,12 @@ export default function InteractiveBook({
           </button>
         </div>
       </div>
+
+      {finish && sheet >= numSheets ? (
+        <Link className="ib-finish" href={finish.href}>
+          {finish.label}
+        </Link>
+      ) : null}
 
       <audio ref={audioRef} hidden />
       <audio ref={winRef} src={book.sfx.win} hidden />

@@ -47,6 +47,7 @@ model Child {
   mapSeenAt      DateTime?
   islandProgress IslandProgress[]
   playSessions   PlaySession[]
+  chapterProgress ChapterProgress[]
 }
 
 model IslandProgress {
@@ -80,4 +81,17 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+model ChapterProgress {
+  id         String   @id @default(cuid())
+  childId    String
+  child      Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  bookKey    String
+  chapterKey String
+  pagesRead  Int      @default(0)
+  completed  Boolean  @default(false)
+  updatedAt  DateTime @updatedAt
+
+  @@unique([childId, bookKey, chapterKey])
 }

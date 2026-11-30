@@ -2,9 +2,8 @@
 .nl { display: block; line-height: 0; }
 .nl svg { display: block; height: 64px; width: auto; overflow: visible; margin-inline-start: -8px; }
 .nl .lg-inf { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.nl .lg-badge, .nl .lg-inf-w { transform-box: fill-box; transform-origin: center; }
+.nl .lg-inf-w { transform-box: fill-box; transform-origin: center; }
 
-.nl:not(.nl-static) .lg-badge { animation: nl-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 .nl:not(.nl-static) .lg-inf { animation: nl-draw 0.7s cubic-bezier(0.45, 0, 0.2, 1) 0.1s both; }
 .nl:not(.nl-static) .lg-inf-w { animation-delay: 0.22s; }
 .nl:not(.nl-static) .lg-letter {
@@ -22,5 +21,5 @@
 @keyframes nl-breathe { from { transform: scale(1); } to { transform: scale(1.1); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .nl .lg-badge, .nl .lg-inf, .nl .lg-letter, .nl:hover .lg-inf-w { animation: none !important; }
+  .nl .lg-inf, .nl .lg-letter, .nl:hover .lg-inf-w { animation: none !important; }
 }

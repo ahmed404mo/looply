@@ -44,23 +44,14 @@
   function onExit() {
     sfx.exit();
     window.dispatchEvent(new CustomEvent('game:exit'));
-    window.close();
-    // Fallback overlay if the browser prevents window.close()
-    if (!document.getElementById('exit-overlay')) {
-      const overlay = document.createElement('div');
-      overlay.id = 'exit-overlay';
-      overlay.style.cssText =
-        'position:fixed;inset:0;z-index:2000;display:grid;place-items:center;' +
-        'background:rgba(24,10,48,.72);font:700 22px "Fredoka",system-ui,sans-serif;color:#fff;text-align:center;';
-      overlay.innerHTML =
-        '<div style="background:#fff6e8;color:#5a2a86;padding:32px 40px;border-radius:28px;border:5px solid #ff8fcb;box-shadow:0 16px 40px rgba(0,0,0,.35);">' +
-        '<div style="font-size:32px;margin-bottom:10px;">🍦 Thanks for Playing!</div>' +
-        '<p style="font-size:18px;margin-bottom:22px;opacity:.85;">You can close this tab anytime.</p>' +
-        '<button type="button" id="btn-stay" style="font:inherit;padding:10px 28px;border-radius:999px;border:0;background:#7ad628;color:#fff;cursor:pointer;box-shadow:0 4px 0 #4f9415;">Back to Title</button>' +
-        '</div>';
-      document.body.appendChild(overlay);
-      overlay.querySelector('#btn-stay').addEventListener('click', () => overlay.remove());
-    }
+    // Always return to the app screen that opened the game, never leave the site.
+    try {
+      if (document.referrer && new URL(document.referrer).origin === location.origin && window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    window.location.href = '/';
   }
 
   document.getElementById('btn-play').addEventListener('click', onPlay);

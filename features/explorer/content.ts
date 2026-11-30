@@ -7,8 +7,13 @@ export const ISLAND_NAMES = ["ADHD", "Autism", "Down syndrome"] as const;
 export type IslandName = (typeof ISLAND_NAMES)[number];
 
 /** Internal app route for the island's native React story book. */
-export function ebookPath(locale: Locale, island: IslandName): string {
-  return `/${locale}/book/${EBOOK_KEYS[island]}`;
+export function ebookPath(
+  locale: Locale,
+  island: IslandName,
+  childId?: string,
+): string {
+  const base = `/${locale}/book/${EBOOK_KEYS[island]}`;
+  return childId ? `${base}?child=${encodeURIComponent(childId)}` : base;
 }
 
 /** Real island artwork, in the same order as `ISLAND_NAMES` / `islands`. */

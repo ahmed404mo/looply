@@ -125,6 +125,11 @@ export default function ChooseIsland({
   >;
 }) {
   const router = useRouter();
+  useEffect(() => {
+    // Remember the selected explorer so returning parents land straight in.
+    document.cookie = `looply_last_child=${encodeURIComponent(childId)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+  }, [childId]);
+
   const [active, setActive] = useState<IslandKey | null>(
     ORDER.find((key) => key === initialIsland) ?? null,
   );
@@ -437,7 +442,7 @@ export default function ChooseIsland({
                 return (
                   <Link
                     key={game}
-                    href={ebookPath(locale, islandName)}
+                    href={ebookPath(locale, islandName, childId)}
                     className="ci-game"
                     style={style}
                     aria-label={tileLabel}

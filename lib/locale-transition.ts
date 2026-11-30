@@ -71,8 +71,8 @@ export function coverScreen(
   const letters = q(".lg-letter");
   const tagline = overlay.querySelector<HTMLElement>("[data-lobly-mark] > span");
 
-  // Motion-graphic logo: the panel sweeps in, the badge pops, both infinity
-  // loops draw themselves, then the letters rise in. About 1.1s in total,
+  // Motion-graphic logo: the panel sweeps in, the infinity-o draws itself,
+  // then the letters rise in. About 1.1s in total,
   // then the page is swapped underneath; transforms and stroke offsets only.
   gsap.set(letters, { opacity: 0, y: 14 });
   gsap.set(badge, { scale: 0.6, transformOrigin: "50% 50%" });

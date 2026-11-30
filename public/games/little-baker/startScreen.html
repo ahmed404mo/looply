@@ -32,7 +32,14 @@
     });
 
     document.getElementById('exitBtn').addEventListener('click', () => {
-      window.close(); // ممكن المتصفح يمنعها لو الصفحة مش اتفتحت بالسكريبت
+      // Always return to the app screen that opened the game, never leave the site.
+      try {
+        if (document.referrer && new URL(document.referrer).origin === location.origin && window.history.length > 1) {
+          window.history.back();
+          return;
+        }
+      } catch (e) { /* fall through */ }
+      window.location.href = '/';
     });
   </script>
 </body>

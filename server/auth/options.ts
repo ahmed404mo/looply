@@ -13,7 +13,10 @@ import { verifyPassword } from "@/server/auth/password";
  */
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
-  session: { strategy: "jwt" },
+  // Stay signed in for 30 days; the sign-in page only returns after an
+  // explicit sign-out.
+  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 30 },
+  jwt: { maxAge: 60 * 60 * 24 * 30 },
   pages: { signIn: "/en/login", error: "/en/login" },
   providers: [
     CredentialsProvider({

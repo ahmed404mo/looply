@@ -1615,3 +1615,9 @@
   color: var(--navy);
 }
 .lobly-landing .signin small { font-size: 0.8rem; }
+
+/* Chapter chips under each Story time card */
+.ch-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ch-chips a{padding:7px 14px;border-radius:999px;background:#eef4ff;color:var(--navy);font-weight:700;font-size:.85rem;text-decoration:none;border:2px solid rgba(29,53,87,.12);transition:transform .15s ease,background .15s ease}
+.ch-chips a:hover{transform:translateY(-2px);background:#dbe9ff}
+.scard--book .book-cover{display:block}
