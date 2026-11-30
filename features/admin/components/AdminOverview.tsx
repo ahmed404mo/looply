@@ -1,3 +1,4 @@
+import { Zap } from "lucide-react";
 import DashboardShell from "@/features/auth/components/DashboardShell";
 import { RoleForm } from "@/features/admin/components/AdminActionForms";
 import { explorerContent } from "@/features/explorer/content";
@@ -226,7 +227,7 @@ export default function AdminOverview({
                         ★ {fmt.format(child.tokens)} {t.stars}
                       </span>
                       <span className="tag d">
-                        ⚡ {fmt.format(child.energy)} {t.energy}
+                        <Zap className="dash-ico" aria-hidden /> {fmt.format(child.energy)} {t.energy}
                       </span>
                     </span>
                   </div>

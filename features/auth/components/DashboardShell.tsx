@@ -135,7 +135,7 @@ export default function DashboardShell({
             aria-label="Looply"
             style={{ display: "block", textDecoration: "none" }}
           >
-            <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 52, width: "auto", display: "block" }} />
+            <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 60, width: "auto", display: "block" }} />
             <small>PLAY · LEARN · SHINE</small>
           </Link>
           <p

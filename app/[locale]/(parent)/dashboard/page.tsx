@@ -12,6 +12,7 @@ import { explorerContent } from "@/features/explorer/content";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { BookOpen, Check, Clock, Flame, Square, Star, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -124,24 +125,24 @@ async function DashboardContent({
       {/* One-line family summary instead of four stat cards. */}
       <div className="card summary-strip" role="status">
         <span>
-          <span className="strip-star" aria-hidden>⭐</span>{" "}
+          <Star className="dash-ico strip-star" fill="currentColor" aria-hidden />{" "}
           <b>{totals.stars}</b> {design.stats.stars}
         </span>
         <span aria-hidden className="strip-dot">·</span>
         <span>
-          🕒 <b>{minuteLabel(totals.minutes)}</b> {design.stats.time}
+          <Clock className="dash-ico" aria-hidden /> <b>{minuteLabel(totals.minutes)}</b> {design.stats.time}
         </span>
         <span aria-hidden className="strip-dot">·</span>
         <span>
-          📖 <b>{totals.storiesRead}</b> {design.stats.stories}
+          <BookOpen className="dash-ico" aria-hidden /> <b>{totals.storiesRead}</b> {design.stats.stories}
         </span>
         <span aria-hidden className="strip-dot">·</span>
         <span>
-          🔥 <b>{totals.streak}</b> {design.stats.days}
+          <Flame className="dash-ico" aria-hidden /> <b>{totals.streak}</b> {design.stats.days}
         </span>
         <span aria-hidden className="strip-dot">·</span>
         <span>
-          ⚡ <b>{totals.energy}</b> {copy.children.energy}
+          <Zap className="dash-ico" aria-hidden /> <b>{totals.energy}</b> {copy.children.energy}
         </span>
       </div>
 
@@ -194,9 +195,9 @@ async function DashboardContent({
                     </div>
                   </div>
                   <p className="kid-nums">
-                    ⭐ {child.tokens} {copy.children.stars}
+                    <Star className="dash-ico" fill="currentColor" aria-hidden /> {child.tokens} {copy.children.stars}
                     {"  ·  "}
-                    ⚡ {child.energy}/{MAX_ENERGY} {copy.children.energy}
+                    <Zap className="dash-ico" aria-hidden /> {child.energy}/{MAX_ENERGY} {copy.children.energy}
                   </p>
                   <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
                     <Link href={`/${locale}/child/${child.id}`} className="btn">
@@ -325,9 +326,19 @@ async function DashboardContent({
                           skill.name}
                       </b>
                       <span>
-                        {[design.planSteps.video, design.planSteps.story, design.planSteps.game]
-                          .map((label, index) => `${skill.steps[index] ? "✅" : "⬜"} ${label}`)
-                          .join(" · ")}
+                        {[design.planSteps.video, design.planSteps.story, design.planSteps.game].map(
+                          (label, index) => (
+                            <span key={label}>
+                              {index > 0 && " · "}
+                              {skill.steps[index] ? (
+                                <Check className="dash-ico" aria-hidden />
+                              ) : (
+                                <Square className="dash-ico" aria-hidden />
+                              )}
+                              {label}
+                            </span>
+                          ),
+                        )}
                       </span>
                     </div>
                   ))}
@@ -339,7 +350,7 @@ async function DashboardContent({
           <div className="card" style={{ background: "var(--mint)" }} id="dash-energy">
             <h2>{design.rhythmTitle}</h2>
             <p className="big" style={{ fontSize: 20, marginTop: 14 }}>
-              🕒 {totals.minutesToday} / {DAILY_PLAY_MINUTES * children.length}{" "}
+              <Clock className="dash-ico" aria-hidden /> {totals.minutesToday} / {DAILY_PLAY_MINUTES * children.length}{" "}
               {design.stats.min}
             </p>
             <div className="meter">
