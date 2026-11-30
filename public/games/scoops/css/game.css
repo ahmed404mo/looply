@@ -1448,3 +1448,9 @@ html.lang-ar #step-hint-pill,
 html.lang-ar #feedback-toast,
 html.lang-ar .topping-label,
 html.lang-ar .cones-tray-title { direction: rtl; }
+
+/* The shared Looply exit pill sits over the game's own back arrow (EN,
+   top-left) or over the stars bar (AR, top-right): tuck it under the back
+   arrow on the gameplay screen. */
+body .looply-exit { top: 86px; }
+html.lang-ar .looply-exit { left: 12px; right: auto; }
