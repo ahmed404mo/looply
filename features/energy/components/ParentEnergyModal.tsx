@@ -85,7 +85,7 @@ export default function ParentEnergyModal({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={copy.cancel}
-                className="group relative grid size-10 shrink-0 place-items-center rounded-full bg-[#FFFDF7] text-[18px] font-bold text-[#5B1FB0] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#7B2FE0]"
+                className="group relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#FFFDF7] text-[18px] font-bold text-[#5B1FB0] outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#7B2FE0]"
               >
                 <DashboardScribble color="#5B1FB0" />
                 <span className="relative group-hover:text-white">×</span>
@@ -134,7 +134,7 @@ export default function ParentEnergyModal({
               <button
                 type="submit"
                 disabled={pending || energy >= MAX_ENERGY || tokens < ENERGY_COST}
-                className="group relative flex h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#7B2FE0] px-5 text-[14px] font-bold text-white outline-offset-4 transition-colors duration-150 hover:bg-[#5B1FB0] focus-visible:outline-2 focus-visible:outline-[#7B2FE0] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
+                className="group relative flex h-12 w-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-[#7B2FE0] px-5 text-[14px] font-bold text-white outline-offset-4 transition-colors duration-150 hover:bg-[#5B1FB0] focus-visible:outline-2 focus-visible:outline-[#7B2FE0] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
               >
                 <DashboardScribble color="#FFFFFF" />
                 <span className="relative group-hover:text-[#7B2FE0]">
@@ -144,7 +144,7 @@ export default function ParentEnergyModal({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="group relative flex h-11 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#FFFDF7] px-5 text-[13px] font-bold text-[#5B1FB0] outline-offset-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#7B2FE0] motion-reduce:transition-none"
+                className="group relative flex h-11 w-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-[#FFFDF7] px-5 text-[13px] font-bold text-[#5B1FB0] outline-offset-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#7B2FE0] motion-reduce:transition-none"
               >
                 <DashboardScribble color="#5B1FB0" />
                 <span className="relative group-hover:text-white">
