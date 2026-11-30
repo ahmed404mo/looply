@@ -99,13 +99,11 @@ export default function LandscapeFrame({
       {children}
       {portrait && (
         <div className="ls-prompt" role="dialog" aria-live="polite">
-          <div className="ls-scene" aria-hidden>
-            <div className="ls-boy" />
-          </div>
           <div className="ls-card">
-            <div className="ls-phone" aria-hidden>
-              <span />
-            </div>
+            <svg className="ls-phone" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" strokeWidth="2" />
+              <path d="M3.5 15.5a9 9 0 0 0 2 4.5M20.5 8.5a9 9 0 0 0-2-4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
             <h2>{copy.title}</h2>
             <p>{copy.body}</p>
             <button type="button" onClick={goLandscape}>
