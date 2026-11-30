@@ -9,6 +9,11 @@ import DashboardSignOut from "./DashboardSignOut";
 import OrientationUnlock from "@/components/layout/OrientationUnlock";
 import { dashboardIcon } from "./dashboard-icons";
 
+// The shell owns its stylesheet so every state that renders it (page, loading
+// skeleton, Suspense fallback) ships styled. Importing it only in the pages left
+// the fallback unstyled while the page chunk loaded: huge raw SVG icons.
+import "@/styles/dashboards.css";
+
 /* A faithful, class-for-class port of exporting/style.css. The shell owns
    only the three chrome layers: background, sidebar and header.
    Pages render their own content inside <main class="L-main">. */
