@@ -8,7 +8,7 @@ import { homeForRole } from "@/features/auth/roles";
 import { siteCopy } from "@/messages";
 import { useRouter } from "next/navigation";
 import { getSession, signIn } from "next-auth/react";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import AuthShell from "./AuthShell";
 
 const IMG = "/register/img/";
@@ -49,17 +49,25 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
   const errorFor = (field: RegisterField) => regState.fieldErrors?.[field];
   const isInvalid = (field: RegisterField) => Boolean(errorFor(field));
 
+  // Auto sign-in once the account exists, then straight to the role's
+  // home (parents land on their dashboard). The attempt is guarded by a
+  // ref, NOT by the signingIn state: the previous version listed
+  // signingIn among the effect's dependencies and cancelled itself —
+  // setSigningIn(true) re-ran the effect, its cleanup flipped the
+  // cancelled flag, and the redirect after `await signIn(...)` was
+  // silently dropped. The account was created (and even signed in),
+  // but the parent stayed stuck on this screen's "created" message.
+  const signInStartedRef = useRef(false);
   useEffect(() => {
-    if (!regState.ok || signingIn || authError) return;
-    let cancelled = false;
+    if (!regState.ok || authError || signInStartedRef.current) return;
+    signInStartedRef.current = true;
+    setSigningIn(true);
     (async () => {
-      setSigningIn(true);
       const result = await signIn("credentials", {
         email,
         password,
         redirect: false,
       });
-      if (cancelled) return;
       if (result?.error) {
         setAuthError(siteCopy[locale].signup.signInError);
         setSigningIn(false);
@@ -69,10 +77,7 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
       router.push(homeForRole(session?.user?.role ?? "PARENT", locale));
       router.refresh();
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [regState.ok, signingIn, authError, email, password, locale, router]);
+  }, [regState.ok, authError, email, password, locale, router]);
 
   useEffect(() => {
     if (!regState.fieldErrors || Object.keys(regState.fieldErrors).length === 0) return;

@@ -276,3 +276,7 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 
 - The site nav was pinned to the English arrangement in both locales (logo left, language toggle + sign-in right) — on the Arabic site that reads backwards. The nav now follows the page direction: Arabic puts the logo at the right and the toggle + sign-in at the left; English keeps logo left, actions right. The switcher itself keeps its internal EN | عربي order, so its thumb never flips.
 - The wordmark SVG steps down on phones (64px → 44px tall, 38px under 480px), so the logo and the actions always share the first row instead of wrapping onto two rows on narrower phones, and the sticky header takes less of the screen.
+
+## r54 (2026-11-30) — Little Baker: restore the two missing chocolate-bowl images
+
+- The batter ("Let's Mix") stage showed red "Missing asset" errors and a broken bowl in the middle of the table: its asset manifest asks for `chocolate section/Gemini_Generated_Image_ai6djyai6djyai6d (6).png` (bowlChocoAdded) and `chocolate section/WhatsApp Image 2026-11-20 at 1.46.45 AM.png` (bowlChocoReady), but only .webp conversions of those images were in the repo. The original PNGs were recovered from Ahmed's `cupcake_updated.zip` in the Drive "final 12" folder, verified as the same images at the manifest's exact dimensions (2048×2048 and 1254×1254), and added at the referenced paths. No game code changed. A base-aware audit of every asset reference in Little Baker found no other genuinely missing files (the remaining hits were comments and working ../ fallbacks).
