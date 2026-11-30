@@ -169,3 +169,8 @@ img { display: block; max-width: none; pointer-events: none; }
 
 /* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
 html.lang-ar .rotate-hint { direction: rtl; }
+
+/* One control only: the game draws its own back arrow on every screen, so the
+   shared app-exit pill stays hidden here (gameplay -> level select -> start,
+   and the start screen's own Exit returns to the app journey). */
+.looply-exit { display: none !important; }
