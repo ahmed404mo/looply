@@ -127,3 +127,24 @@
   from { transform: translateX(-50%) scale(0.7); opacity: 0; }
   to { transform: translateX(-50%) scale(1); opacity: 1; }
 }
+
+/* Reserve the cover's shape so the grid never shifts when images arrive. */
+.chsel-thumb { aspect-ratio: 1086 / 1448; background: #efe3d0; }
+.chsel-thumb img { height: 100%; object-fit: cover; }
+
+/* Short landscape phones: one row, horizontal cards, no page scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .chsel { padding: 10px 14px 12px; height: 100dvh; min-height: 0; justify-content: flex-start; overflow: hidden; }
+  .chsel-head { margin: 0 0 10px; }
+  .chsel-head h1 { font-size: 1.4rem; margin: 0; }
+  .chsel-back { position: absolute; top: 10px; inset-inline-start: 14px; padding: 6px 14px; font-size: 0.9rem; }
+  .chsel-grid { flex-wrap: nowrap; gap: 12px; align-items: stretch; max-width: 1020px; }
+  .chsel-card { flex: 1 1 0; min-width: 0; max-width: none; display: flex; border-width: 4px; border-radius: 18px; }
+  .chsel-thumb { flex: 0 0 38%; aspect-ratio: auto; }
+  .chsel-meta { padding: 8px 10px; gap: 2px; justify-content: center; min-width: 0; }
+  .chsel-meta strong { font-size: 1rem; }
+  .chsel-kick { font-size: 0.65rem; }
+  .chsel-prog { font-size: 0.78rem; }
+  .chsel-go { margin-top: 4px; padding: 5px 12px; font-size: 0.8rem; }
+  .chsel-flag { width: 24px; height: 24px; top: 6px; }
+}

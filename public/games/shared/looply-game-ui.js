@@ -42,9 +42,14 @@
     ".looply-exit.rtl{left:auto;right:12px}",
     ".looply-exit:active{transform:translateY(2px);box-shadow:0 2px 0 #5c16b6}",
     ".looply-exit svg{width:16px;height:16px;flex:none}",
-    ".looply-rotate{display:none;position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:99997;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;background:rgba(43,16,84,.92);color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:.95rem;white-space:nowrap;pointer-events:none}",
-    ".looply-rotate svg{width:20px;height:20px;flex:none}",
-    "@media (orientation:portrait) and (max-width:760px){.looply-rotate{display:inline-flex}}",
+    ".looply-rotate{display:none;position:fixed;inset:0;z-index:100000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:linear-gradient(rgba(48,33,79,.25),rgba(48,33,79,.1)),url(/child-islands/sky-map.jpg) center/cover no-repeat;font-family:system-ui,sans-serif;color:#30214f}",
+    ".looply-rotate .lr-card{max-width:320px;padding:20px 22px;border-radius:26px;background:rgba(255,249,233,.97);box-shadow:0 24px 48px -18px rgba(18,10,40,.55),0 0 0 4px rgba(255,255,255,.7)}",
+    ".looply-rotate svg{width:44px;height:44px;color:#7b2fe0}",
+    ".looply-rotate h2{margin:6px 0 4px;font-size:1.4rem;line-height:1.2;font-weight:800}",
+    ".looply-rotate p{margin:0;font-size:.95rem;line-height:1.5;color:#625575}",
+    ".looply-rotate .lr-btn{margin-top:14px;min-height:44px;padding:0 24px;border:0;border-radius:999px;background:#7b2fe0;color:#fff;font:800 1rem system-ui,sans-serif;box-shadow:0 5px 0 #5b1fb0}",
+    ".looply-rotate .lr-boy{height:min(32vh,260px);aspect-ratio:150/288;background:url(/landing/img/hero-boy-sprite.webp) 0 0/4800% 100% no-repeat;filter:drop-shadow(0 12px 12px rgba(40,20,80,.3))}",
+    "@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){.looply-rotate{display:flex}}",
   ].join("");
   document.head.appendChild(style);
 
@@ -112,11 +117,25 @@
   // ---- rotate hint ------------------------------------------------------
   var rotate = document.createElement("div");
   rotate.className = "looply-rotate";
+  rotate.setAttribute("role", "alert");
   rotate.innerHTML =
-    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3.5 15.5a9 9 0 0 0 2 4.5M20.5 8.5a9 9 0 0 0-2-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
-    "<span>" +
-    (ar ? "لف موبايلك بالعرض" : "Turn your phone sideways") +
-    "</span>";
+    '<div class="lr-card"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3.5 15.5a9 9 0 0 0 2 4.5M20.5 8.5a9 9 0 0 0-2-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+    "<h2>" + (ar ? "لف موبايلك بالعرض" : "Turn your phone sideways") + "</h2>" +
+    "<p>" + (ar ? "اللعبة أحلى وأوسع لما الموبايل يبقى بالعرض." : "The game looks best and widest in landscape.") + "</p>" +
+    '<button type="button" class="lr-btn">' + (ar ? "كمّل بالعرض" : "Play in landscape") + "</button></div>" +
+    '<div class="lr-boy" aria-hidden="true"></div>';
+  rotate.querySelector(".lr-btn").addEventListener("click", function () {
+    try {
+      var el = document.documentElement;
+      var req = el.requestFullscreen ? el.requestFullscreen() : null;
+      Promise.resolve(req).catch(function () {}).then(function () {
+        if (screen.orientation && screen.orientation.lock) return screen.orientation.lock("landscape");
+      }).catch(function () {});
+    } catch (e) {}
+  });
+  try {
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+  } catch (e) {}
 
   function mount() {
     document.body.appendChild(overlay);

@@ -491,7 +491,17 @@ export default function ChooseIsland({
                 );
                 const tile = (
                   <>
-                    <img src={game} alt="" />
+                    <img
+                      src={game}
+                      alt=""
+                      ref={(img) => {
+                        if (img?.complete && img.naturalWidth > 0)
+                          img.parentElement?.setAttribute("data-ready", "true");
+                      }}
+                      onLoad={(e) =>
+                        e.currentTarget.parentElement?.setAttribute("data-ready", "true")
+                      }
+                    />
                     {tag}
                     {locked && (
                       <span className="ci-lock" aria-hidden>

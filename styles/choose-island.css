@@ -533,3 +533,12 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
 @keyframes ci-rot {
   to { transform: rotate(360deg); }
 }
+
+/* First paint: labels wait for the art they sit on (no floating text). */
+.ci-plate[data-ready="false"] .ci-plate-line { opacity: 0; }
+.ci-plate-line { transition: opacity 0.2s ease; }
+.ci-game:not([data-ready="true"]) .ci-cloud-label,
+.ci-game:not([data-ready="true"]) .ci-tag { opacity: 0; }
+.ci-cloud-label { transition: opacity 0.2s ease; }
+/* Happy "Watch & learn" is wider than its cloud plate: shrink to fit. */
+.ci-cloud-label-happy-0 { font-size: clamp(14px, 2.2vw, 29px); }
