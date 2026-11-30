@@ -82,7 +82,7 @@
   height: 124px;
   padding: 0;
   border: 0;
-  border-radius: 26px;
+  border-radius: 12px;
   background: transparent;
   white-space: nowrap;
   display: flex;
@@ -162,7 +162,7 @@
   height: 50px;
   padding: var(--ll-pad);
   border: 2px solid rgb(123 47 224 / 35%);
-  border-radius: 999px;
+  border-radius: 14px;
   background: #faf6ff;
   box-shadow: 0 4px 0 #5c16b6;
 }
@@ -175,7 +175,7 @@
   bottom: var(--ll-pad);
   left: var(--ll-pad);
   width: calc(50% - var(--ll-pad));
-  border-radius: 999px;
+  border-radius: 11px;
   background: var(--orchid);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
   transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -216,7 +216,7 @@
   width: 100px;
   height: 50px;
   padding: 0;
-  border-radius: 26px;
+  border-radius: 12px;
   font-size: 1.25rem;
   box-shadow: 0 4px 0 #5c16b6;
 }
@@ -271,7 +271,7 @@
   .site-nav .tab {
     width: clamp(92px, 10vw, 110px);
     height: clamp(78px, 8.5vw, 92px);
-    border-radius: 20px;
+    border-radius: 10px;
     font-size: clamp(0.78rem, 1vw, 0.92rem);
   }
   .site-nav .tab img {
@@ -356,7 +356,7 @@
     width: 78px;
     height: 38px;
     padding: 0;
-    border-radius: 20px;
+    border-radius: 10px;
     font-size: 0.85rem;
   }
   [dir="rtl"] .site-nav .site-nav__btn {
@@ -386,7 +386,7 @@
   .site-nav .tab {
     width: 84px;
     height: 76px;
-    border-radius: 18px;
+    border-radius: 9px;
     font-size: 0.78rem;
     flex-shrink: 0;
   }
@@ -411,7 +411,7 @@
   .site-nav .tab {
     width: 66px;
     height: 66px;
-    border-radius: 15px;
+    border-radius: 8px;
     font-size: 0.68rem;
   }
   .site-nav .tab img {
@@ -461,7 +461,7 @@
     min-width: 0;
     aspect-ratio: 1 / 1.12;
     padding: 4px 2px 6px;
-    border-radius: clamp(14px, 3.2vw, 24px);
+    border-radius: clamp(8px, 1.6vw, 12px);
     font-size: clamp(0.7rem, 2.9vw, 1.15rem);
     justify-content: space-between;
   }
@@ -511,7 +511,7 @@
     height: auto;
     aspect-ratio: 1 / 1.3;
     padding: 6px 3px 7px;
-    border-radius: 16px;
+    border-radius: 8px;
   }
   .site-nav .tab img { width: 72%; margin: 0 auto; }
   .site-nav .tab span {
