@@ -78,7 +78,9 @@ const ISLANDS = {
   }
 >;
 
-const ORDER: readonly IslandKey[] = ["happy", "flash", "blue"];
+// The app's island order everywhere (content.ts): ADHD = Flash, Autism = Blue,
+// Down syndrome = Happy.
+const ORDER: readonly IslandKey[] = ["flash", "blue", "happy"];
 
 // Chip labels follow each island's tile ART order (happy's art is video-first).
 const TAGS: Record<IslandKey, readonly [string, string, string]> = {

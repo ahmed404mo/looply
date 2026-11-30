@@ -71,9 +71,15 @@ body:has(.choose-island) [data-child-header] {
   filter: brightness(1.06);
 }
 
-.ci-happy { left: 21.5%; top: 11.5%; width: 32%; }
-.ci-flash { left: 49.5%; top: 40%; width: 36%; }
-.ci-blue { left: 80%; top: 22.5%; width: 31%; }
+/* One even row in the app's island order: Flash (ADHD), Blue (Autism),
+   Happy (Down syndrome). The row mirrors in Arabic so the first island sits
+   where reading starts. Fixed slots: nothing staggers or hides behind the
+   explorer corner. */
+.ci-flash { left: 17%; top: 14%; width: 30%; }
+.ci-blue { left: 50%; top: 14%; width: 30%; }
+.ci-happy { left: 83%; top: 14%; width: 30%; }
+[dir="rtl"] .ci-flash { left: 83%; }
+[dir="rtl"] .ci-happy { left: 17%; }
 
 /* One shared wooden name plate per island: the Manus renders baked in three
    different sign styles, so a single overlay plate covers them for a

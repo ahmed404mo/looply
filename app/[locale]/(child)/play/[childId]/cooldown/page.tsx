@@ -39,7 +39,7 @@ async function CooldownContent({
 }) {
   const { child } = await requireOwnedChild(childId, locale);
   const check = await checkChildSession(childId);
-  if (check.canPlay) redirect(`/${locale}/play/${childId}`);
+  if (check.canPlay) redirect(`/${locale}/child/${childId}`);
 
   const copy = explorerContent[locale].cooldown;
 
@@ -49,7 +49,7 @@ async function CooldownContent({
         locale={locale}
         childName={child.name}
         timeLeftMs={check.timeLeftMs}
-        playHref={`/${locale}/play/${childId}`}
+        playHref={`/${locale}/child/${childId}`}
         backHref={`/${locale}/dashboard`}
         copy={copy}
       />
