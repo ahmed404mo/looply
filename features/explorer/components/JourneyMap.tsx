@@ -77,7 +77,7 @@ const ROUTE: Point[] = [
   { x: 28.71, y: 71.35 }, // 1
   { x: 33.07, y: 65.76 }, // 2
   { x: 35.03, y: 61.33 }, // 3 bakery pad
-  { x: 37.8, y: 59.2 }, // 4 bakery stand
+  { x: 40.1, y: 57.6 }, // 4 bakery stand (clear of the medallion)
   { x: 40.7, y: 57.03 }, // 5
   { x: 47.24, y: 60.55 }, // 6 bottom of the S
   { x: 55.23, y: 63.54 }, // 7
@@ -85,13 +85,13 @@ const ROUTE: Point[] = [
   { x: 67.22, y: 55.34 }, // 9
   { x: 68.31, y: 48.83 }, // 10
   { x: 63.59, y: 43.62 }, // 11
-  { x: 55.5, y: 44.4 }, // 12 ice-cream stand
+  { x: 59.3, y: 44.2 }, // 12 ice-cream stand (clear of the medallion)
   { x: 52.47, y: 44.66 }, // 13 ice-cream pad
   { x: 46.51, y: 37.76 }, // 14 up the hairpin
   { x: 50.87, y: 35.42 }, // 15 joining the top road
   { x: 61.77, y: 32.81 }, // 16
   { x: 72.67, y: 35.42 }, // 17
-  { x: 76.5, y: 35.5 }, // 18 pool stand
+  { x: 73.6, y: 35.45 }, // 18 pool stand (clear of the medallion)
   { x: 79.29, y: 35.55 }, // 19 pool pad
 ];
 
