@@ -1,12 +1,15 @@
 import GateFallback from "@/features/auth/components/GateFallback";
 import ChooseIsland from "@/features/explorer/components/ChooseIsland";
-import { checkChildSession } from "@/features/explorer/server/session.service";
+import {
+  checkChildSession,
+  startChildSession,
+} from "@/features/explorer/server/session.service";
 import { isLocale, type Locale } from "@/lib/i18n";
 import prisma from "@/lib/prisma";
 import { buildMetadata } from "@/lib/seo";
 import { requireOwnedChild } from "@/server/auth/guards";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 type ChildHomeProps = {
@@ -56,6 +59,17 @@ async function ChildHomeContent({
     checkChildSession(child.id),
     prisma.islandProgress.findMany({ where: { childId: child.id } }),
   ]);
+  // The play timer only exists if a session is actually started: this page
+  // is the child's front door, so start the window here (the play hub did
+  // it before, which is why the HUD always showed a full 20 minutes for
+  // children who entered through their island home) and send finished
+  // children to the rest screen.
+  if (!session.canPlay) {
+    redirect(`/${locale}/play/${childId}/cooldown`);
+  }
+  if (session.isNewSession) {
+    await startChildSession(child.id);
+  }
   const progressByIsland = Object.fromEntries(
     progressRows.map((row) => [
       row.islandName,

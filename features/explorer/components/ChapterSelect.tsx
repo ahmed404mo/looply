@@ -71,7 +71,11 @@ export default function ChapterSelect({
         type="button"
         className="chsel-back"
         onClick={() => {
-          if (window.history.length > 1) router.back();
+          // Deterministic exit: the reader pushes this picker, so a
+          // history back would land straight back inside the book and
+          // trap the reader in a loop. Go to the child's island home.
+          if (childId) router.push(`/${locale}/child/${childId}`);
+          else if (window.history.length > 1) router.back();
           else router.push(`/${locale}/dashboard`);
         }}
       >

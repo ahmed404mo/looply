@@ -15,6 +15,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import LandscapeFrame from "@/features/explorer/components/LandscapeFrame";
 import IslandPlate from "@/features/explorer/components/IslandPlate";
 import RoomHud from "@/features/explorer/components/RoomHud";
+import SessionKickout from "@/features/explorer/components/SessionKickout";
 
 import "@/styles/choose-island.css";
 
@@ -559,6 +560,13 @@ export default function ChooseIsland({
           </div>
         );
       })}
+
+      <SessionKickout
+        locale={locale}
+        childId={childId}
+        timeLeftMs={timeLeftMs}
+        message={copy.play.kickout}
+      />
 
       {video && (
         <div

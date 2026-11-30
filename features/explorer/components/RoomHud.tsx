@@ -38,7 +38,7 @@ export default function RoomHud({
     const deadline = Date.now() + timeLeftMs;
     const tick = () => setLeftMs(Math.max(0, deadline - Date.now()));
     tick();
-    const id = window.setInterval(tick, 20000);
+    const id = window.setInterval(tick, 5000);
     return () => window.clearInterval(id);
   }, [timeLeftMs]);
 
@@ -66,7 +66,11 @@ export default function RoomHud({
           alt=""
         />
         <span className="ci-room-hud__minutes">
-          {minutesLabel(locale, minutes)}
+          {leftMs > 0 && leftMs <= 60000
+            ? locale === "ar"
+              ? "أقل من دقيقة"
+              : "< 1 min"
+            : minutesLabel(locale, minutes)}
         </span>
       </div>
       <Link
