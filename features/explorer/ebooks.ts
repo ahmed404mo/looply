@@ -445,13 +445,34 @@ export const EBOOKS = {
     "question": "1. Choose the picture where Omar is brushing his teeth.",
     "sub": "Choose the right picture",
     "questions": {
-      "2": { "title": "Question 1", "sub": "Choose the good behavior." },
-      "6": { "title": "Question 2", "sub": "Choose school clothes." },
-      "10": { "title": "Question 3", "sub": "Choose the good behavior." },
-      "15": { "title": "Question 4", "sub": "Choose the banana." },
-      "19": { "title": "Question 5", "sub": "Choose the good behavior." },
-      "25": { "title": "Question 6", "sub": "Choose the good behavior." },
-      "29": { "title": "Question 7", "sub": "Choose the good behavior." }
+      "2": {
+        "title": "Question 1",
+        "sub": "Choose the good behavior."
+      },
+      "6": {
+        "title": "Question 2",
+        "sub": "Choose school clothes."
+      },
+      "10": {
+        "title": "Question 3",
+        "sub": "Choose the good behavior."
+      },
+      "15": {
+        "title": "Question 4",
+        "sub": "Choose the banana."
+      },
+      "19": {
+        "title": "Question 5",
+        "sub": "Choose the good behavior."
+      },
+      "25": {
+        "title": "Question 6",
+        "sub": "Choose the good behavior."
+      },
+      "29": {
+        "title": "Question 7",
+        "sub": "Choose the good behavior."
+      }
     },
     "questionAudio": {
       "2": "/ebooks/omar/sound/choose_the_good_behavior.mp3",
@@ -643,6 +664,18 @@ export const EBOOKS = {
         "caption": "Omar puts his school bag in its proper place."
       },
       {
+        "slide": 18,
+        "src": "/ebooks/omar/image/omar_s18_0.jpg",
+        "ratio": 1,
+        "caption": "Omar chooses the picture of the banana."
+      },
+      {
+        "slide": 18,
+        "src": "/ebooks/omar/image/omar_s18_1.jpg",
+        "ratio": 1,
+        "caption": "Omar asks his teacher for help."
+      },
+      {
         "slide": 15,
         "src": "/ebooks/omar/image/omar_s15_0.jpg",
         "ratio": 1,
@@ -657,16 +690,16 @@ export const EBOOKS = {
         "q": true
       },
       {
-        "slide": 18,
-        "src": "/ebooks/omar/image/omar_s18_0.jpg",
+        "slide": 22,
+        "src": "/ebooks/omar/image/omar_s22_0.jpg",
         "ratio": 1,
-        "caption": "Omar chooses the picture of the banana."
+        "caption": "Omar waits for his turn until his friend finishes playing."
       },
       {
-        "slide": 18,
-        "src": "/ebooks/omar/image/omar_s18_1.jpg",
+        "slide": 22,
+        "src": "/ebooks/omar/image/omar_s22_1.jpg",
         "ratio": 1,
-        "caption": "Omar asks his teacher for help."
+        "caption": "Omar puts his crayons back in his school bag."
       },
       {
         "slide": 19,
@@ -681,18 +714,6 @@ export const EBOOKS = {
         "ratio": 1,
         "caption": "5. Choose the boy who waits for his turn.",
         "q": true
-      },
-      {
-        "slide": 22,
-        "src": "/ebooks/omar/image/omar_s22_0.jpg",
-        "ratio": 1,
-        "caption": "Omar waits for his turn until his friend finishes playing."
-      },
-      {
-        "slide": 22,
-        "src": "/ebooks/omar/image/omar_s22_1.jpg",
-        "ratio": 1,
-        "caption": "Omar puts his crayons back in his school bag."
       },
       {
         "slide": 23,
@@ -781,8 +802,7 @@ export const EBOOKS = {
         "src": "/ebooks/omar/image/omar_s33_1.jpg",
         "ratio": 1,
         "caption": "Omar says goodbye to his friends after playing."
-      },
-
+      }
     ],
     "quizAnswer": {
       "2": {
@@ -857,13 +877,34 @@ export const EBOOKS = {
     "question": "1. Choose the item we use when washing our hands.",
     "sub": "Choose the right picture",
     "questions": {
-      "2": { "title": "1. Choose the item we use when washing our hands.", "sub": "" },
-      "6": { "title": "2. Choose the school uniform.", "sub": "" },
-      "11": { "title": "3. Choose the red circle.", "sub": "" },
-      "15": { "title": "4. Choose the red apple.", "sub": "" },
-      "19": { "title": "5. Choose the correct curved line.", "sub": "" },
-      "25": { "title": "6. Choose the right sportswear for the club.", "sub": "" },
-      "29": { "title": "7. Choose the right swimming coach.", "sub": "" }
+      "2": {
+        "title": "1. Choose the item we use when washing our hands.",
+        "sub": ""
+      },
+      "6": {
+        "title": "2. Choose the school uniform.",
+        "sub": ""
+      },
+      "11": {
+        "title": "3. Choose the red circle.",
+        "sub": ""
+      },
+      "15": {
+        "title": "4. Choose the red apple.",
+        "sub": ""
+      },
+      "19": {
+        "title": "5. Choose the correct curved line.",
+        "sub": ""
+      },
+      "25": {
+        "title": "6. Choose the right sportswear for the club.",
+        "sub": ""
+      },
+      "29": {
+        "title": "7. Choose the right swimming coach.",
+        "sub": ""
+      }
     },
     "questionAudio": {
       "2": "/ebooks/tala/sound/qetion1.mp3",
@@ -1034,6 +1075,18 @@ export const EBOOKS = {
         "caption": "She arrives at the school gate and walks inside."
       },
       {
+        "slide": 14,
+        "src": "/ebooks/tala/image/image23.jpg",
+        "ratio": 1,
+        "caption": "Good morning, teacher!"
+      },
+      {
+        "slide": 14,
+        "src": "/ebooks/tala/image/image22.jpg",
+        "ratio": 1,
+        "caption": "This is a circle!"
+      },
+      {
         "slide": 11,
         "src": "/ebooks/tala/image/image18.jpg",
         "ratio": 1,
@@ -1048,16 +1101,16 @@ export const EBOOKS = {
         "q": true
       },
       {
-        "slide": 14,
-        "src": "/ebooks/tala/image/image23.jpg",
+        "slide": 18,
+        "src": "/ebooks/tala/image/image28.jpg",
         "ratio": 1,
-        "caption": "Good morning, teacher!"
+        "caption": "This is an apple!"
       },
       {
-        "slide": 14,
-        "src": "/ebooks/tala/image/image22.jpg",
+        "slide": 18,
+        "src": "/ebooks/tala/image/image29.jpg",
         "ratio": 1,
-        "caption": "This is a circle!"
+        "caption": "Build a big tower with colorful blocks."
       },
       {
         "slide": 15,
@@ -1074,16 +1127,16 @@ export const EBOOKS = {
         "q": true
       },
       {
-        "slide": 18,
-        "src": "/ebooks/tala/image/image28.jpg",
+        "slide": 22,
+        "src": "/ebooks/tala/image/image32.jpg",
         "ratio": 1,
-        "caption": "This is an apple!"
+        "caption": "Excellent work, Tala!"
       },
       {
-        "slide": 18,
-        "src": "/ebooks/tala/image/image29.jpg",
+        "slide": 22,
+        "src": "/ebooks/tala/image/image33.jpg",
         "ratio": 1,
-        "caption": "Build a big tower with colorful blocks."
+        "caption": "She puts her things back in her bag."
       },
       {
         "slide": 19,
@@ -1098,18 +1151,6 @@ export const EBOOKS = {
         "ratio": 1,
         "caption": "5. Choose the correct curved line.",
         "q": true
-      },
-      {
-        "slide": 22,
-        "src": "/ebooks/tala/image/image32.jpg",
-        "ratio": 1,
-        "caption": "Excellent work, Tala!"
-      },
-      {
-        "slide": 22,
-        "src": "/ebooks/tala/image/image33.jpg",
-        "ratio": 1,
-        "caption": "She puts her things back in her bag."
       },
       {
         "slide": 23,
@@ -1210,8 +1251,7 @@ export const EBOOKS = {
         "src": "/ebooks/tala/image/image57.jpg",
         "ratio": 1,
         "caption": "Tala went back home with her mother."
-      },
-
+      }
     ],
     "quizAnswer": {
       "2": {
