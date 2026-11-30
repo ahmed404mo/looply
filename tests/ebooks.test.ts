@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ebookPath } from "@/features/explorer/content";
-import { EBOOK_KEYS, EBOOKS, type EbookData } from "@/features/explorer/ebooks";
+import {
+  chapterBook,
+  EBOOK_CHAPTERS,
+  EBOOK_KEYS,
+  EBOOKS,
+  type EbookData,
+  type EbookKey,
+} from "@/features/explorer/ebooks";
 
 describe("native interactive e-books", () => {
   it("maps each island to its exported book", () => {
@@ -40,4 +47,31 @@ describe("native interactive e-books", () => {
       }
     }
   });
+});
+
+describe("spread triggers (narration / quiz) resolve to the visible spread", () => {
+  // Regression: the reader once read config[spread * 2] for a spread's
+  // left face, but config[0] is the cover — every trigger landed one
+  // spread late and the first spread's narration never played. The
+  // export keys narration and quizzes by the spread's LEFT page, which
+  // is config[spread * 2 + 1]. These checks pin that mapping at the data
+  // level: every narration key must be the left face of some spread.
+  for (const key of Object.keys(EBOOKS) as EbookKey[]) {
+    for (const ch of EBOOK_CHAPTERS[key]) {
+      it(`${key}/${ch.key}: narration keys sit on spread left faces`, () => {
+        const book = chapterBook(EBOOKS[key], ch);
+        // The reader's face list is [cover, ...storyPages, end faces], so
+        // a spread's left face (config[spread * 2 + 1]) is exactly
+        // storyPages[spread * 2]. Narration must be keyed by those slides.
+        const leftSlides = new Set<number>();
+        for (let i = 0; i < book.storyPages.length; i += 2) {
+          leftSlides.add(book.storyPages[i].slide);
+        }
+        for (const slideKey of Object.keys(book.narration)) {
+          expect(leftSlides.has(Number(slideKey))).toBe(true);
+        }
+        expect(book.storyPages.length).toBeGreaterThan(0);
+      });
+    }
+  }
 });

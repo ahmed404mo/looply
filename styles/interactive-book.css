@@ -1183,3 +1183,28 @@
 @media (prefers-reduced-motion: reduce) {
   .interactive-book .ib-spin { animation-duration: 2.4s; }
 }
+
+/* Stage loading chip: while the visible spread's pictures or its
+   narration are still loading, the child sees a spinner over the book —
+   never empty pages or silent waiting. */
+.interactive-book .stage { position: relative; }
+.interactive-book .ib-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.interactive-book .ib-loading-spin {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 6px solid rgb(123 47 224 / 22%);
+  border-top-color: #7b2fe0;
+  animation: ib-rot 0.8s linear infinite;
+}
+@keyframes ib-rot {
+  to { transform: rotate(360deg); }
+}

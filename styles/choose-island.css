@@ -507,3 +507,25 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
   backdrop-filter: blur(2px);
 }
 .ci-lock svg { color: #ffd23f; flex: none; }
+
+/* Loading indicator over the island video until it can play (and whenever
+   it stalls buffering): the child sees a spinner, never a black box. */
+.ci-video-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.ci-spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 6px solid rgb(255 255 255 / 35%);
+  border-top-color: #fff;
+  animation: ci-rot 0.8s linear infinite;
+}
+@keyframes ci-rot {
+  to { transform: rotate(360deg); }
+}

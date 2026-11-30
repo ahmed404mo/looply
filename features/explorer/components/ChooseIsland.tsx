@@ -135,6 +135,7 @@ export default function ChooseIsland({
     ORDER.find((key) => key === initialIsland) ?? null,
   );
   const [video, setVideo] = useState<string | null>(null);
+  const [videoLoading, setVideoLoading] = useState(false);
   const [videoIsland, setVideoIsland] = useState<IslandKey | null>(null);
   // Live copy of the milestone flags: finishing the room video unlocks the
   // story tile immediately, without waiting for a page reload.
@@ -525,6 +526,7 @@ export default function ChooseIsland({
                       aria-label={tileLabel}
                       onClick={() => {
                         setVideoIsland(key);
+                        setVideoLoading(true);
                         setVideo(`/videos/happy-intro-${locale}.mp4`);
                       }}
                     >
@@ -535,7 +537,7 @@ export default function ChooseIsland({
                   return (
                     <a
                       key={game}
-                      href={`${island.gamePath}?lang=${locale}`}
+                      href={`${island.gamePath}?lang=${locale}&returnTo=${encodeURIComponent(`/${locale}/child/${childId}`)}`}
                       className="ci-game"
                       style={style}
                       aria-label={tileLabel}
@@ -581,8 +583,16 @@ export default function ChooseIsland({
             autoPlay
             playsInline
             onEnded={handleVideoEnded}
+            onCanPlay={() => setVideoLoading(false)}
+            onPlaying={() => setVideoLoading(false)}
+            onWaiting={() => setVideoLoading(true)}
             onClick={(e) => e.stopPropagation()}
           />
+          {videoLoading && (
+            <div className="ci-video-loading" role="status" aria-label={locale === "ar" ? "جاري التحميل" : "Loading"}>
+              <span className="ci-spinner" aria-hidden />
+            </div>
+          )}
           <button
             type="button"
             className="ci-video-close"

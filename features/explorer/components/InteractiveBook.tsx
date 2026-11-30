@@ -136,6 +136,40 @@ export default function InteractiveBook({
   // a clip is still buffering.
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const [audioLoading, setAudioLoading] = useState(false);
+
+  // The visible spread's pictures: the stage shows a spinner until they
+  // are ready (instant when cached), so a slow connection never leaves
+  // the child looking at empty pages. Tracked as the src list that has
+  // finished loading; anything else counts as still loading.
+  const spreadSrcs = [config[sheet * 2 - 1], config[sheet * 2]]
+    .map((face) => (face && "src" in face ? face.src : undefined))
+    .filter((src): src is string => Boolean(src));
+  const spreadKey = spreadSrcs.join("|");
+  const [readySpread, setReadySpread] = useState("");
+  const imgLoading = spreadSrcs.length > 0 && readySpread !== spreadKey;
+  useEffect(() => {
+    if (spreadSrcs.length === 0) return;
+    let cancelled = false;
+    let pending = 0;
+    const done = () => {
+      if (!cancelled && pending === 0) setReadySpread(spreadKey);
+    };
+    spreadSrcs.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+      if (img.complete && img.naturalWidth > 0) return;
+      pending += 1;
+      img.onload = () => { pending -= 1; done(); };
+      img.onerror = () => { pending -= 1; done(); };
+    });
+    // Cached images complete synchronously; still report via a tick so
+    // the state update never lands inside the effect body itself.
+    const timer = pending === 0 ? window.setTimeout(done, 0) : null;
+    return () => {
+      cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [spreadKey, spreadSrcs]);
   const getAudio = getCachedAudio;
   const timersRef = useRef<number[]>([]);
   const closeTimerRef = useRef<number | null>(null);
@@ -208,9 +242,16 @@ export default function InteractiveBook({
     }
   }, [clearTimers]);
 
+  // A spread's LEFT face is config[spread * 2 + 1]: config[0] is the
+  // cover, so the visible spread at flip-count k shows the back of sheet
+  // k-1 (config[2k-1]) and the front of sheet k (config[2k]). Reading
+  // config[spread * 2] instead pointed every narration/quiz trigger at
+  // the previous spread's right face — one spread late, and the first
+  // spread never triggered at all (it read the cover). The export keys
+  // narration and quizzes by the spread's left page, as done here.
   const slideOf = useCallback(
     (spread: number) => {
-      const face = config[spread * 2];
+      const face = config[spread * 2 + 1];
       return face?.type === "image-page" ? face.slide : null;
     },
     [config],
@@ -218,7 +259,7 @@ export default function InteractiveBook({
 
   const isQuestion = useCallback(
     (spread: number) => {
-      const face = config[spread * 2];
+      const face = config[spread * 2 + 1];
       return (
         face?.type === "image-page" &&
         (Boolean(face.q) || face.caption === book.question)
@@ -303,7 +344,10 @@ export default function InteractiveBook({
     if (started) return;
     setStarted(true);
     setPlaying(true);
-  }, [started]);
+    // Opening the book means turning onto the first spread, so its
+    // narration starts with the tap — not after another button press.
+    if (sheet === 0) flipForward();
+  }, [started, sheet, flipForward]);
 
   const exitBook = useCallback(() => {
     if (backHref) router.push(backHref);
@@ -381,10 +425,14 @@ export default function InteractiveBook({
 
   const nextPage = useCallback(() => {
     if (quizSpread !== null) return;
-    beginStory();
+    if (!started) {
+      // First tap on the cover: beginStory already turns onto spread one.
+      beginStory();
+      return;
+    }
     if (sheet < numSheets && isUnsolvedQuestion(sheet - 1)) return;
     flipForward();
-  }, [beginStory, flipForward, isUnsolvedQuestion, numSheets, quizSpread, sheet]);
+  }, [beginStory, flipForward, isUnsolvedQuestion, numSheets, quizSpread, sheet, started]);
 
   const prevPage = useCallback(() => {
     if (quizSpread !== null) return;
@@ -393,12 +441,11 @@ export default function InteractiveBook({
 
   const togglePlay = useCallback(() => {
     if (!started) {
-      setStarted(true);
-      setPlaying(true);
+      beginStory();
       return;
     }
     setPlaying((current) => !current);
-  }, [started]);
+  }, [started, beginStory]);
 
   const toggleMute = useCallback(() => {
     setMuted((current) => !current);
@@ -420,7 +467,7 @@ export default function InteractiveBook({
 
     const slide = slideOf(spread);
     const narration = slide === null ? undefined : book.narration[String(slide)];
-    if (narration && playing) later(() => playAudio(narration.src), 700);
+    if (narration && playing) later(() => playAudio(narration.src), 150);
   }, [
     book.narration,
     isUnsolvedQuestion,
@@ -550,6 +597,11 @@ export default function InteractiveBook({
       </button>
 
       <div className="stage">
+        {(imgLoading || audioLoading) && (
+          <div className="ib-loading" role="status" aria-label={locale === "ar" ? "جاري التحميل" : "Loading"}>
+            <span className="ib-loading-spin" aria-hidden />
+          </div>
+        )}
         <div
           className={`book${sheet <= 0 ? " on-front" : ""}${sheet >= numSheets ? " on-back" : ""}${sheet > 0 && sheet < numSheets ? " reading" : ""}`}
         >

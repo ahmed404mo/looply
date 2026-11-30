@@ -72,11 +72,41 @@ function sign(params, apiSecret) {
   return createHash("sha1").update(toSign + apiSecret).digest("hex");
 }
 
+function publicIdFor(file) {
+  // Always forward slashes: on Windows path.relative() yields backslashes,
+  // which would mint different public_ids for the same file per OS.
+  const rel = path
+    .relative(path.join(ROOT, "public"), file)
+    .split(path.sep)
+    .join("/");
+  return "looply/" + rel.slice(0, rel.length - path.posix.extname(rel).length);
+}
+
+function deliveryUrl(creds, type, publicId, file) {
+  return `https://res.cloudinary.com/${creds.cloudName}/${type}/upload/${publicId}${path.extname(file)}`;
+}
+
+async function alreadyOnCloudinary(creds, type, publicId, file) {
+  // Existence is checked against the delivery URL BEFORE uploading: the
+  // upload API alone is not a reliable skip — with overwrite=false it can
+  // still accept the file bytes and answer 200 (existing:true), so a
+  // re-run "uploads" everything again instead of skipping it.
+  try {
+    const res = await fetch(deliveryUrl(creds, type, publicId, file), {
+      method: "HEAD",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function upload(file, creds) {
-  const rel = path.relative(path.join(ROOT, "public"), file); // ebooks/adam/...
   const type = resourceType(file);
-  const publicId =
-    "looply/" + rel.slice(0, rel.length - path.extname(rel).length);
+  const publicId = publicIdFor(file);
+  if (await alreadyOnCloudinary(creds, type, publicId, file)) {
+    return { status: "skipped", publicId, type };
+  }
   const timestamp = Math.floor(Date.now() / 1000);
   const params = { overwrite: "false", public_id: publicId, timestamp };
   const form = new FormData();
@@ -91,7 +121,11 @@ async function upload(file, creds) {
     { method: "POST", body: form },
   );
   const body = await res.json();
-  if (res.ok) return { status: "uploaded", publicId, type };
+  if (res.ok) {
+    // Byte-identical re-upload: Cloudinary kept the stored asset.
+    if (body?.existing === true) return { status: "skipped", publicId, type };
+    return { status: "uploaded", publicId, type };
+  }
   const message = body?.error?.message ?? `HTTP ${res.status}`;
   if (/already exists/i.test(message)) return { status: "skipped", publicId, type };
   return { status: "FAILED", publicId, type, message };
