@@ -172,8 +172,8 @@
 
 .jm-name.is-wrap {
   white-space: normal;
-  width: 10.5cqw;
-  min-width: 66px;
+  width: 12cqw;
+  min-width: 84px;
   text-align: center;
   line-height: 1.15;
   font-size: 10.5px;
@@ -259,8 +259,8 @@
    Shift both left so they always stay inside the map. */
 .jm-station.is-edge .jm-name.is-wrap {
   white-space: normal;
-  width: 10.5cqw;
-  min-width: 66px;
+  width: 12cqw;
+  min-width: 84px;
   text-align: center;
   line-height: 1.15;
   font-size: 10.5px;
