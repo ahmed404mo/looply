@@ -75,9 +75,11 @@ body:has(.choose-island) [data-child-header] {
    Happy (Down syndrome). The row mirrors in Arabic so the first island sits
    where reading starts. Fixed slots: nothing staggers or hides behind the
    explorer corner. */
-.ci-flash { left: 17%; top: 14%; width: 30%; }
-.ci-blue { left: 50%; top: 14%; width: 30%; }
-.ci-happy { left: 83%; top: 14%; width: 30%; }
+.ci-flash { left: 17%; top: 22.5%; width: 32%; }
+.ci-blue { left: 50%; top: 13%; width: 32%; }
+.ci-happy { left: 83%; top: 15%; width: 32%; }
+/* The three art files have different heights; the tops above line the name
+   plates up on one baseline. */
 [dir="rtl"] .ci-flash { left: 83%; }
 [dir="rtl"] .ci-happy { left: 17%; }
 
