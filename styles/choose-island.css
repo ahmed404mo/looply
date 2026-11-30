@@ -197,6 +197,10 @@ body:has(.choose-island) [data-child-header] {
   .ci-flash { left: 36%; top: 53%; width: 72%; }
 
   .ci-corner { width: 70%; right: 0; }
+  /* The flash art tapers to a narrow rock tip, so at this size its name
+     plate (bottom: 1.5%) dangles past the tip into the clouds, detached
+     from the island. Raise it onto the island's wide lower body. */
+  .ci-flash .ci-plate { bottom: 13%; }
   .ci-fox { left: 34.3%; width: 21.4%; bottom: 7svh; }
   .ci-boy { left: 60%; width: 28.6%; bottom: 5svh; }
 }

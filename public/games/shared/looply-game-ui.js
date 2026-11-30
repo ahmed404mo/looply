@@ -7,9 +7,16 @@
  * 2. An exit/back button that returns to the app. The app passes
  *    ?returnTo=<app path> when it launches a game; the value is kept in
  *    sessionStorage so the button works on every later stage page too.
- *    Fallbacks: history back, then the locale home.
+ *    Fallbacks: history back, then the locale home. On pages that have
+ *    their OWN exit button (the three games' start screens), the shared
+ *    button hides itself and lets the game's own button lead.
+ * 3. A rotate hint on portrait phones, where the games squeeze into a
+ *    thin strip: the same "turn your phone sideways" message the app
+ *    itself shows.
  *
  * Language comes from ?lang= (persisted the same way), default "en".
+ * The button side and arrow follow the language: Arabic is RTL, so the
+ * button sits on the right and its arrow points right.
  */
 (function () {
   var params = new URLSearchParams(location.search);
@@ -31,9 +38,13 @@
     ".looply-spin{width:54px;height:54px;border-radius:50%;border:6px solid #e7dcfb;border-top-color:#7b2fe0;animation:looply-rot .8s linear infinite}",
     "@keyframes looply-rot{to{transform:rotate(360deg)}}",
     ".looply-load p{margin:0;font-weight:700;font-size:1.05rem;color:#5b21b6}",
-    ".looply-exit{position:fixed;top:12px;inset-inline-start:12px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:0;border-radius:999px;background:#7b2fe0;color:#fff;font-family:system-ui,sans-serif;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 4px 0 #5c16b6,0 8px 18px rgba(30,10,60,.35)}",
+    ".looply-exit{position:fixed;top:12px;left:12px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:0;border-radius:999px;background:#7b2fe0;color:#fff;font-family:system-ui,sans-serif;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 4px 0 #5c16b6,0 8px 18px rgba(30,10,60,.35)}",
+    ".looply-exit.rtl{left:auto;right:12px}",
     ".looply-exit:active{transform:translateY(2px);box-shadow:0 2px 0 #5c16b6}",
     ".looply-exit svg{width:16px;height:16px;flex:none}",
+    ".looply-rotate{display:none;position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:99997;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;background:rgba(43,16,84,.92);color:#fff;font-family:system-ui,sans-serif;font-weight:700;font-size:.95rem;white-space:nowrap;pointer-events:none}",
+    ".looply-rotate svg{width:20px;height:20px;flex:none}",
+    "@media (orientation:portrait) and (max-width:760px){.looply-rotate{display:inline-flex}}",
   ].join("");
   document.head.appendChild(style);
 
@@ -46,7 +57,10 @@
     (ar ? "جاري التحميل…" : "Loading…") +
     "</p>";
   var shownAt = Date.now();
+  var overlayGone = false;
   function hideOverlay() {
+    if (overlayGone) return;
+    overlayGone = true;
     var wait = Math.max(0, 350 - (Date.now() - shownAt));
     setTimeout(function () {
       overlay.classList.add("done");
@@ -60,10 +74,10 @@
   // ---- exit button ------------------------------------------------------
   var btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "looply-exit";
+  btn.className = "looply-exit" + (ar ? " rtl" : "");
   btn.setAttribute("aria-label", ar ? "خروج" : "Exit");
   var arrow = ar
-    ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="scale(-1,1) translate(-24,0)"/></svg>'
+    ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   btn.innerHTML = arrow + "<span>" + (ar ? "خروج" : "Exit") + "</span>";
   btn.addEventListener("click", function () {
@@ -72,9 +86,52 @@
     else location.href = "/" + lang + "/";
   });
 
+  // The three games' start screens draw their own exit button (#btn-exit,
+  // #exitBtn, an exit image, ...). When one is visible, the shared button
+  // steps aside so the child never sees two exits; when the game hides
+  // its own (later stages), the shared one comes back.
+  var NATIVE_EXIT =
+    '#btn-exit, #exitBtn, [id*="exit" i], img[src*="exit" i], [aria-label*="exit" i], [aria-label*="خروج"]';
+  function nativeExitVisible() {
+    var nodes = document.querySelectorAll(NATIVE_EXIT);
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el === btn || el.closest(".looply-exit")) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      var cs = window.getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      return true;
+    }
+    return false;
+  }
+  function syncExitVisibility() {
+    btn.style.display = nativeExitVisible() ? "none" : "";
+  }
+
+  // ---- rotate hint ------------------------------------------------------
+  var rotate = document.createElement("div");
+  rotate.className = "looply-rotate";
+  rotate.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M3.5 15.5a9 9 0 0 0 2 4.5M20.5 8.5a9 9 0 0 0-2-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+    "<span>" +
+    (ar ? "لف موبايلك بالعرض" : "Turn your phone sideways") +
+    "</span>";
+
   function mount() {
     document.body.appendChild(overlay);
     document.body.appendChild(btn);
+    document.body.appendChild(rotate);
+    syncExitVisibility();
+    var observer = new MutationObserver(function () {
+      window.requestAnimationFrame(syncExitVisibility);
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style", "class", "hidden"],
+    });
   }
   if (document.body) mount();
   else document.addEventListener("DOMContentLoaded", mount);

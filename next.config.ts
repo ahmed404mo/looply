@@ -30,9 +30,18 @@ const CACHE_HEADER = {
   key: "Cache-Control",
   value: "public, max-age=2592000, stale-while-revalidate=604800",
 };
+/* Game pages are code, not media: their HTML/JS/CSS must revalidate on
+   every visit, or players stay stuck on last month's build (this bit us
+   when the r57 exit buttons shipped — browsers were holding the old game
+   pages for 30 days). Only game MEDIA files get the long cache below. */
+const REVALIDATE_HEADER = {
+  key: "Cache-Control",
+  value: "public, max-age=0, must-revalidate",
+};
+const GAME_MEDIA_SOURCE =
+  "/games/:path(.*\\.(?:png|jpe?g|webp|svg|gif|mp3|wav|ogg|mp4|webm|woff2))";
 const MEDIA_SOURCES = [
   "/ebooks/:path*",
-  "/games/:path*",
   "/videos/:path*",
   "/child-islands/:path*",
   "/explorer-kidz/:path*",
@@ -69,6 +78,10 @@ const nextConfig: NextConfig = {
         source,
         headers: [CACHE_HEADER],
       })),
+      // Games: code revalidates, media keeps the month-long cache. The
+      // media rule comes last so it wins for asset URLs.
+      { source: "/games/:path*", headers: [REVALIDATE_HEADER] },
+      { source: GAME_MEDIA_SOURCE, headers: [CACHE_HEADER] },
     ];
   },
   async redirects() {
