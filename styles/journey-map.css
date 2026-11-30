@@ -18,7 +18,7 @@
   content: "";
   position: absolute;
   inset: -24px;
-  background: url("/child-islands/journey-map.webp") center / cover no-repeat;
+  background: url("/child-islands/journey-map-2.webp") center / cover no-repeat;
   filter: blur(18px) brightness(1.06) saturate(1.05);
 }
 

@@ -81,8 +81,8 @@ const STATIONS: Station[] = [
     name: { en: "Scoops & Smiles", ar: "Scoops & Smiles" },
     icon: "/games/scoops/assets/boy.webp",
     path: "/games/scoops/index.html",
-    pad: { x: 61, y: 34 },
-    stand: { x: 52, y: 39.5 },
+    pad: { x: 62, y: 35 },
+    stand: { x: 53, y: 40.5 },
     done: scoopsDone,
   },
   {
@@ -92,8 +92,8 @@ const STATIONS: Station[] = [
     // The frame is a wide action shot; the round crop centres her face.
     iconPos: "78% 32%",
     path: "/games/swimming/index.html",
-    pad: { x: 93, y: 48 },
-    stand: { x: 83.5, y: 53.5 },
+    pad: { x: 93.5, y: 49.5 },
+    stand: { x: 84, y: 55 },
     done: swimDone,
   },
 ];
@@ -346,7 +346,7 @@ export default function JourneyMap({
         <div ref={stage} className="jm-stage">
           <img
             className="jm-map"
-            src="/child-islands/journey-map.webp"
+            src="/child-islands/journey-map-2.webp"
             alt=""
             draggable={false}
           />
