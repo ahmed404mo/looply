@@ -24,6 +24,22 @@ const CONDITIONS = [
 
 const INITIAL_STATE: RegisterState = {};
 
+/** Stepper star: a real SVG icon (brand sun yellow) instead of a ★ glyph. */
+function StarGlyph() {
+  return (
+    <svg
+      width="1em"
+      height="1em"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      style={{ display: "inline-block", verticalAlign: "-0.08em" }}
+    >
+      <path d="M12 2.6l2.9 6.24 6.87.72-5.1 4.66 1.36 6.76L12 17.77l-6.03 3.21 1.36-6.76-5.1-4.66 6.87-.72z" />
+    </svg>
+  );
+}
+
 /** The Figma "Create account" screen: the shared illustrated auth shell plus
  *  the registration card. Typical and special-need states share one page. */
 export default function CreateAccount({ locale }: { locale: Locale }) {
@@ -116,13 +132,13 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
                 <span className="lr-stone">
                   {/* eslint-disable-next-line @next/next/no-img-element -- existing map art */}
                   <img src={`/explorer-kidz/map/stone-${n}.png`} alt="" />
-                  <b>{stage > n ? "★" : n}</b>
+                  <b>{stage > n ? <StarGlyph /> : n}</b>
                 </span>
                 <span className="lr-path__label">{n === 1 ? copy.step1Title : copy.step2Title}</span>
               </li>
             ))}
             <li className={stage === 3 ? "is-now lr-path__goal" : "lr-path__goal"}>
-              <span className="lr-stone"><b>★</b></span>
+              <span className="lr-stone"><b><StarGlyph /></b></span>
               <span className="lr-path__label">{copy.goal}</span>
             </li>
           </ol>
