@@ -471,9 +471,15 @@ export default function InteractiveBook({
 
   // Narration and quiz triggers follow the visible spread, as in the export.
   useEffect(() => {
+    // While the quiz overlay is open it owns the audio: opening it starts
+    // the question clip on its own (openQuiz -> speakQuestion), and this
+    // effect must not stopPlayback() over it. Its re-run when quizSpread
+    // changed used to pause the question clip the instant it started, so
+    // a question only ever spoke after pressing the sound button.
+    if (quizSpread !== null) return;
     stopPlayback();
     later(() => setAudioLoading(false), 0);
-    if (!started || quizSpread !== null) return;
+    if (!started) return;
     const onCover = sheet <= 0 || sheet >= numSheets;
     if (onCover) return;
 
