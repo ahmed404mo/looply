@@ -161,10 +161,10 @@ window.GAME_CONFIG = {
   ui: {
     bgShop: "assets/game/bg_shop.webp",
     machinePanel: "assets/game/machine_panel_blank.webp",
-    btnBack: "assets/game/btn_back.png",
+    btnBack: "assets/game/btn_back.webp",
     hudTimer: "assets/game/hud_timer.webp",
-    starFilled: "assets/game/star_filled.png",
-    starEmpty: "assets/game/star_empty.png",
+    starFilled: "assets/game/star_filled.webp",
+    starEmpty: "assets/game/star_empty.webp",
     trashBin: "assets/game/trash_bin.webp",
     speechBubble: "assets/game/speech_bubble.webp",
     patienceFrame: "assets/game/patience_frame.webp",

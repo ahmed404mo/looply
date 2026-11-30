@@ -31,8 +31,8 @@
       closeBtn:  'assets/win/win_btn_close.webp',
       nextBtn:   'assets/win/win_btn_next.webp',
       levelWord: 'assets/win/win_level_word.webp',   // the word "level" (number is rendered as text)
-      starFull:  'assets/star_filled.png',
-      starEmpty: 'assets/star_empty.png'
+      starFull:  'assets/star_filled.webp',
+      starEmpty: 'assets/star_empty.webp'
     },
     /* Levels that have a ready-made label image. Add e.g. 2: 'assets/win/win_level_label_2.png'
        to swap in artwork for any level; every other level uses word image + text number. */

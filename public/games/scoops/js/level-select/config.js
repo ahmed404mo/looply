@@ -14,8 +14,8 @@ Scoops.CONFIG = {
   ASSETS: {
     iconUnlocked: 'assets/level_icon.webp',
     iconLocked:   'assets/level_icon_locked.webp',
-    starFilled:   'assets/star_filled.png',
-    starEmpty:    'assets/star_empty.png',
+    starFilled:   'assets/star_filled.webp',
+    starEmpty:    'assets/star_empty.webp',
     soundOn:      'assets/btn_sound_on.webp',
     soundOff:     'assets/btn_sound_off.webp'
   }

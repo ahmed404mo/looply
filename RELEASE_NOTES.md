@@ -316,3 +316,7 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 - Little Baker: the intro and ending chats with Mama (9 + 8 lines), batter step instructions and toasts, the wrong-ingredient dialog, level-select toasts, the Done button and all aria/alt text translated. The microwave stage was already bilingual — it now actually receives the language, because the batter stage forwards it (and forwards it on to the frosting stage).
 - Text baked into artwork (logos, level-label images, the win ribbon) stays as-is — that is art, not code. Little Baker's recorded English voiceover is unchanged, as agreed; only on-screen text is translated.
 - Verified locally in a real browser: full Arabic flow for both games (title -> levels -> gameplay), Arabic persists without the URL param via sessionStorage, and English mode is byte-for-byte the old behaviour.
+
+## r61 (2026-11-30) — Scoops: broken star images fixed
+
+- Found by the live Arabic check (it affects English too — a leftover from the original PNG-to-WebP conversion): the star icons were referenced as star_filled.png / star_empty.png in three configs (game HUD, level select, win popup) but only .webp files exist, so the HUD stars broke as soon as the engine reset them and the level/win stars never loaded. All six references now point at the .webp files; the unused btn_back.png reference was corrected the same way. Verified locally: HUD and level-select stars load, no 404s.
