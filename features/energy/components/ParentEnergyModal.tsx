@@ -49,7 +49,7 @@ export default function ParentEnergyModal({
         className="group relative inline-flex min-h-10 items-center justify-center rounded-full bg-[#FFF0B3] px-4 text-[12px] font-bold text-[#5B1FB0] outline-offset-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#7B2FE0] motion-reduce:transition-none sm:text-[13px]"
       >
         <DashboardScribble color="#5B1FB0" />
-        <span className="relative group-hover:text-white">{copy.title}</span>
+        <span className="relative group-hover:text-white">{copy.title} · <span dir="auto">{childName}</span></span>
       </button>
 
       {open &&

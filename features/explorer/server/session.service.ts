@@ -53,10 +53,20 @@ export async function startChildSession(childId: string) {
   const now = new Date();
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Child" WHERE id = ${childId} FOR UPDATE`;
-    await tx.playSession.updateMany({
+    // Close any open window at its honest end: a window left open since a
+    // previous day ended when its daily limit ran out, not "now" — closing
+    // it at now would store days of phantom play time.
+    const open = await tx.playSession.findMany({
       where: { childId, endTime: null },
-      data: { endTime: now },
+      select: { id: true, startTime: true },
     });
+    for (const stale of open) {
+      const honestEnd = stale.startTime.getTime() + DAILY_PLAY_LIMIT_MS;
+      await tx.playSession.update({
+        where: { id: stale.id },
+        data: { endTime: new Date(Math.min(now.getTime(), honestEnd)) },
+      });
+    }
     return tx.playSession.create({
       data: { childId, startTime: now },
     });

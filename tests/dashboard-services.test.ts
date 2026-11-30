@@ -116,8 +116,10 @@ describe("getDashboardData — بيانات ولي الأمر", () => {
       stars: 20,
       energy: 3,
       lessons: 1,
-      minutes: 30,
-      minutesToday: 30,
+      // The fixture's sitting spans 30 minutes, but one sitting counts
+      // at most the daily limit (20) — see minutesPlayed in the service.
+      minutes: 20,
+      minutesToday: 20,
       streak: 1,
     });
     expect(data.children[0].week).toHaveLength(7);
@@ -173,7 +175,8 @@ describe("getAdminOverview — بوابة الإدارة", () => {
       stories: 7,
       newSignups: 3,
       previousSignups: 1,
-      avgMinutes: 30,
+      // Same sitting cap as the parent dashboard: 30 raw minutes count 20.
+      avgMinutes: 20,
     });
     expect(data.paths).toEqual({ normal: 7, special: 2 });
     expect(data.weeklySignups).toHaveLength(7);

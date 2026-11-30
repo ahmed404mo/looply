@@ -2,6 +2,7 @@ import "server-only";
 
 import prisma from "@/lib/prisma";
 import type { Locale } from "@/lib/i18n";
+import { DAILY_PLAY_MINUTES } from "@/features/explorer/constants";
 import { requireSession } from "@/server/auth/guards";
 
 /**
@@ -28,7 +29,13 @@ const SKILL_COLORS = ["#7B2FE0", "#27846D", "#C97725"] as const;
 function minutesPlayed(session: PlayRow) {
   if (!session.endTime) return 0;
   const diff = session.endTime.getTime() - session.startTime.getTime();
-  return diff > 0 ? Math.round(diff / 60_000) : 0;
+  if (diff <= 0) return 0;
+  // One play window is a single sitting of at most the daily limit.
+  // Sessions close lazily — when the child's next visit starts — so a
+  // forgotten open window can span days on paper. Never let it count as
+  // more than one sitting, or a stale window floods "today" with weeks
+  // of phantom minutes (and stretches the week chart off the page).
+  return Math.min(DAILY_PLAY_MINUTES, Math.round(diff / 60_000));
 }
 
 function utcDay(value: Date) {
@@ -43,7 +50,7 @@ function dayStreak(sessions: PlayRow[], now: Date) {
     ...new Set(
       sessions
         .filter((session) => session.endTime)
-        .map((session) => utcDay(session.endTime as Date)),
+        .map((session) => utcDay(session.startTime)),
     ),
   ].sort((a, b) => b - a);
 
@@ -78,8 +85,8 @@ function weekMinutes(sessions: PlayRow[], now: Date, locale: Locale) {
       .filter(
         (session) =>
           session.endTime &&
-          session.endTime >= from &&
-          session.endTime < to,
+          session.startTime >= from &&
+          session.startTime < to,
       )
       .reduce((sum, session) => sum + minutesPlayed(session), 0);
 
@@ -134,13 +141,13 @@ export async function getDashboardData(locale: Locale) {
       .filter(
         (play) =>
           play.endTime &&
-          play.endTime >= new Date(now.getTime() - 7 * DAY_MS),
+          play.startTime >= new Date(now.getTime() - 7 * DAY_MS),
       )
       .reduce((sum, play) => sum + minutesPlayed(play), 0);
 
     const minutesToday = child.playSessions
       .filter(
-        (play) => play.endTime && utcDay(play.endTime as Date) === utcDay(now),
+        (play) => play.endTime && utcDay(play.startTime) === utcDay(now),
       )
       .reduce((sum, play) => sum + minutesPlayed(play), 0);
 

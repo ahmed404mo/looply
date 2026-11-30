@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const findMany = vi.fn();
-const updateMany = vi.fn();
+const txFindMany = vi.fn();
+const txUpdate = vi.fn();
 const create = vi.fn();
 const queryRaw = vi.fn();
 const transaction = vi.fn((callback: (tx: unknown) => unknown) =>
   callback({
     $queryRaw: (...args: unknown[]) => queryRaw(...args),
     playSession: {
-      updateMany: (...args: unknown[]) => updateMany(...args),
+      findMany: (...args: unknown[]) => txFindMany(...args),
+      update: (...args: unknown[]) => txUpdate(...args),
       create: (...args: unknown[]) => create(...args),
     },
   }),
@@ -38,7 +40,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
   findMany.mockReset();
-  updateMany.mockReset();
+  txFindMany.mockReset();
+  txUpdate.mockReset();
   create.mockReset();
   queryRaw.mockReset();
   transaction.mockClear();
@@ -101,16 +104,25 @@ describe("checkChildSession — نافذة اللعب والراحة", () => {
 
 describe("startChildSession — ذرّي ضد التزامن", () => {
   it("يقفل صف الطفل ويقفل أي نافذة مفتوحة قبل ما يفتح جلسة جديدة", async () => {
-    updateMany.mockResolvedValue({ count: 1 });
+    // A window left open since three days ago closes at its honest end
+    // (start + the daily limit), not at "now" — otherwise it would store
+    // three days of phantom play time.
+    const staleStart = new Date(NOW - 3 * 86_400_000);
+    txFindMany.mockResolvedValue([{ id: "stale-1", startTime: staleStart }]);
+    txUpdate.mockResolvedValue({});
     create.mockResolvedValue({ id: "s1" });
 
     await startChildSession("c1");
 
     expect(transaction).toHaveBeenCalledTimes(1);
     expect(queryRaw).toHaveBeenCalledTimes(1);
-    expect(updateMany.mock.calls[0][0]).toEqual({
+    expect(txFindMany.mock.calls[0][0]).toEqual({
       where: { childId: "c1", endTime: null },
-      data: { endTime: new Date(NOW) },
+      select: { id: true, startTime: true },
+    });
+    expect(txUpdate.mock.calls[0][0]).toEqual({
+      where: { id: "stale-1" },
+      data: { endTime: new Date(staleStart.getTime() + DAILY_PLAY_LIMIT_MS) },
     });
     expect(create.mock.calls[0][0]).toEqual({
       data: { childId: "c1", startTime: new Date(NOW) },
@@ -118,13 +130,14 @@ describe("startChildSession — ذرّي ضد التزامن", () => {
   });
 
   it("كل العمليات جوّه نفس الـ transaction — مفيش create برّه", async () => {
-    updateMany.mockResolvedValue({ count: 0 });
+    txFindMany.mockResolvedValue([]);
     create.mockResolvedValue({ id: "s1" });
 
     await startChildSession("c1");
 
     expect(create).toHaveBeenCalledTimes(1);
     expect(queryRaw).toHaveBeenCalledTimes(1);
+    expect(txUpdate).not.toHaveBeenCalled();
     expect(findMany).not.toHaveBeenCalled();
   });
 });

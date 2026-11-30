@@ -234,7 +234,7 @@ async function DashboardContent({
                     className={day.minutes === maxMinutes && day.minutes > 0 ? "hi" : undefined}
                   >
                     {day.minutes}
-                    <i style={{ height: `${day.minutes * 3.4}px` }} />
+                    <i style={{ height: `${Math.min(day.minutes * 3.4, 110)}px` }} />
                     {day.label}
                   </div>
                 ))}

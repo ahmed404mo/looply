@@ -1,5 +1,7 @@
 import "server-only";
 
+import { DAILY_PLAY_MINUTES } from "@/features/explorer/constants";
+
 import type { Locale } from "@/lib/i18n";
 import prisma from "@/lib/prisma";
 import { requireSession } from "@/server/auth/guards";
@@ -67,7 +69,9 @@ export async function getAdminOverview(locale: Locale) {
   const completed = sessions.filter((item) => item.endTime);
   const totalMinutes = completed.reduce((sum, item) => {
     const diff = (item.endTime as Date).getTime() - item.startTime.getTime();
-    return sum + (diff > 0 ? Math.round(diff / 60_000) : 0);
+    // Same rule as the parent dashboard: one sitting never counts for
+    // more than the daily limit, however long its window stayed open.
+    return sum + (diff > 0 ? Math.min(DAILY_PLAY_MINUTES, Math.round(diff / 60_000)) : 0);
   }, 0);
 
   const weeklySignups = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"].map(
