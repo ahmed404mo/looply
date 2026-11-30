@@ -106,7 +106,7 @@ const COPY = {
     title: "The Game Journey",
     back: "Back",
     locked: "Locked",
-    finishFirst: "Finish the game before it first!",
+    finishFirst: "Finish the previous game first!",
     play: "Play",
     done: "Done",
   },
