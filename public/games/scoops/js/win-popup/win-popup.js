@@ -16,7 +16,7 @@
    It also saves progress (best star count only, next level unlocked) through
    Scoops.Progress, if that module is loaded.
 
-   Needs: css/win-popup.css and the images in assets/win/ (+ assets/star_*.png).
+   Needs: css/win-popup.css and the images in assets/win/ (+ assets/star_*.webp).
    ========================================================================== */
 (function (S) {
   'use strict';
@@ -34,7 +34,7 @@
       starFull:  'assets/star_filled.webp',
       starEmpty: 'assets/star_empty.webp'
     },
-    /* Levels that have a ready-made label image. Add e.g. 2: 'assets/win/win_level_label_2.png'
+    /* Levels that have a ready-made label image. Add e.g. 2: 'assets/win/win_level_label_2.webp'
        to swap in artwork for any level; every other level uses word image + text number. */
     bakedLabels: { 1: 'assets/win/win_level_label.webp' },
     saveProgress: true,                 // store best stars + unlock next level

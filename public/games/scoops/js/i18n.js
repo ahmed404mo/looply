@@ -66,7 +66,8 @@
     'This ice cream already has a topping! Toss it in the trash if wrong 🗑️': 'الآيس كريم عليه إضافة خلاص! ارميه في الزبالة لو غلط 🗑️',
     "Your ice cream isn't ready yet! 🍦": 'الآيس كريم لسه مش جاهز! 🍦',
     'Wrong order! Toss it in the trash bin and try again 🗑️': 'طلب غلط! ارميه في سلة الزبالة وحاول تاني 🗑️',
-    'Customer ran out of patience and left angry! Be faster next time 😠': 'الزبون صبره خلص ومشي زعلان! خلّيك أسرع المرة الجاية 😠'
+    'Customer ran out of patience and left angry! Be faster next time 😠': 'الزبون صبره خلص ومشي زعلان! خلّيك أسرع المرة الجاية 😠',
+    '3. Drag the requested topping (Marshmallow, Chocolate Chips or Sprinkles) onto the ice cream': 'اسحب الإضافة المطلوبة (مارشميلو أو قطع شوكولاتة أو رشّات ملوّنة) وحطّها على الآيس كريم ✨'
   };
 
   function T(en) {
@@ -80,6 +81,8 @@
     if (key === 'orders') return lang === 'ar' ? ('الطلبات: ' + v.done + ' / ' + v.total) : ('Orders: ' + v.done + ' / ' + v.total);
     if (key === 'greatJob') return lang === 'ar' ? ('برافو! الطلب اكتمل (' + v.done + ' / ' + v.total + ') ⭐') : ('Great job! Order complete (' + v.done + ' / ' + v.total + ') ⭐');
     if (key === 'locked') return lang === 'ar' ? (T(v.label) + ' مقفول دلوقتي — جاي قريب! 🔒') : (v.label + ' is locked for now — coming soon!');
+    if (key === 'levelBadge') return lang === 'ar' ? ('المستوى ' + v.n) : ('Level ' + v.n);
+    if (key === 'unlocksAt') return lang === 'ar' ? (T(v.label) + ' بتتفتح في المستوى ' + v.n + '!') : (v.label + ' unlocks at Level ' + v.n + '!');
     if (key === 'gameTitle') return lang === 'ar' ? ('Scoops & Smiles — ' + T(v.level)) : ('Scoops & Smiles — ' + v.level);
     return key;
   }

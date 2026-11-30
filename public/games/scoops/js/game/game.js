@@ -5,18 +5,21 @@
 (function () {
   'use strict';
 
-  const I18N = window.ScoopsI18n || { T: (x) => x, S: (k, v) => k, withLang: (u) => u, isAr: false };
-  const T = I18N.T;
-
   const CFG = window.GAME_CONFIG;
   const SFX = window.gameAudio;
   const Scoops = window.Scoops || {};
 
   // Read ?level=N from URL (defaults to Level 1)
+  const I18N = window.ScoopsI18n || { T: (x) => x, S: (k, v) => k, withLang: (u) => u, isAr: false };
+  const T = I18N.T;
+
   const urlParams = new URLSearchParams(window.location.search);
   const requestedLevel = parseInt(urlParams.get("level") || "1", 10);
   const activeLevelId = CFG.levelSettings[requestedLevel] ? requestedLevel : 1;
   const LVL = CFG.levelSettings[activeLevelId];
+
+  // A topping is unlocked when it has no unlockLevel, or the current level has reached it.
+  CFG.toppings.forEach(t => { t.unlocked = !t.unlockLevel || activeLevelId >= t.unlockLevel; });
 
   document.title = I18N.S('gameTitle', { level: LVL.levelTitle });
 
@@ -293,7 +296,7 @@
       bowl.innerHTML = `
         <img src="${top.bowlImg}" alt="${T(top.label)}" draggable="false">
         <div class="topping-label">${T(top.label)}</div>
-        ${top.unlocked ? "" : `<div class="lock-badge">${T('Soon')}</div>`}
+        ${top.unlocked ? "" : `<div class="lock-badge">${I18N.S('levelBadge', { n: top.unlockLevel || "?" })}</div>`}
       `;
       if (top.unlocked) {
         bowl.title = `${T(top.label)} ${T('(Drag onto ice cream or tap)')}`;
@@ -301,7 +304,7 @@
       } else {
         bowl.addEventListener("click", () => {
           SFX.wrong();
-          showToast(I18N.S('locked', { label: top.label }), "error");
+          showToast(I18N.S('unlocksAt', { label: top.label, n: top.unlockLevel || "?" }), "error");
         });
       }
       toppingsStation.appendChild(bowl);
@@ -355,7 +358,7 @@
       stepHintPill.textContent = T("Pouring ice cream...");
     } else if (state.machineState === "READY") {
       if (state.order && state.order.topping !== "none" && state.currentIceCream.topping === "none") {
-        stepHintPill.textContent = T("3. Drag the requested topping (Marshmallow or Chocolate Chips) onto the ice cream");
+        stepHintPill.textContent = T("3. Drag the requested topping (Marshmallow, Chocolate Chips or Sprinkles) onto the ice cream");
       } else {
         stepHintPill.textContent = T("4. Drag the ice cream to serve the customer! (Or toss it in the trash if wrong)");
       }
@@ -424,7 +427,7 @@
     SFX.topping();
     renderActiveIceCream("topping-bounce");
     const pt = getStageCoords(machinePadZone);
-    spawnParticles(pt.x, pt.y - 45, toppingId === "marshmallow" ? ["#ffffff", "#ffb3d9", "#ffe0f0"] : ["#7a4a2e", "#a9714d", "#5b3420"], 8);
+    spawnParticles(pt.x, pt.y - 45, toppingId === "marshmallow" ? ["#ffffff", "#ffb3d9", "#ffe0f0"] : toppingId === "sprinkles" ? ["#ff5c8a", "#ffc83c", "#5ac8ff", "#82dc6e", "#be78ff"] : ["#7a4a2e", "#a9714d", "#5b3420"], 8);
   }
 
   function trashCurrentIceCream() {
@@ -527,12 +530,13 @@
     }
     const bases = CFG.bases.map(b => b.id);
     const flavors = CFG.flavors.filter(f => f.unlocked).map(f => f.id);
-    const r = Math.random();
     const plainChance = activeLevelId === 1 ? 0.28 : 0.16;
-    const midSplit = plainChance + (1 - plainChance) / 2;
+    const pool = CFG.toppings.filter(t => t.unlocked).map(t => t.id);
     let topping = "none";
-    if (r >= plainChance && r < midSplit) topping = "marshmallow";
-    else if (r >= midSplit) topping = "choco_chips";
+    const r = Math.random();
+    if (r >= plainChance && pool.length) {
+      topping = pool[Math.floor(((r - plainChance) / (1 - plainChance)) * pool.length) % pool.length];
+    }
 
     return {
       base: bases[Math.floor(Math.random() * bases.length)],
