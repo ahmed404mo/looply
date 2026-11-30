@@ -39,7 +39,7 @@
     "@keyframes looply-rot{to{transform:rotate(360deg)}}",
     ".looply-load p{margin:0;font-weight:700;font-size:1.05rem;color:#5b21b6}",
     ".looply-exit{position:fixed;top:12px;left:12px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:0;border-radius:999px;background:#7b2fe0;color:#fff;font-family:system-ui,sans-serif;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 4px 0 #5c16b6,0 8px 18px rgba(30,10,60,.35)}",
-    ".looply-exit.rtl{left:auto;right:12px}",
+    ".looply-exit.rtl{left:12px;right:auto}",
     ".looply-exit:active{transform:translateY(2px);box-shadow:0 2px 0 #5c16b6}",
     ".looply-exit svg{width:16px;height:16px;flex:none}",
     ".looply-rotate{display:none;position:fixed;inset:0;z-index:100000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:linear-gradient(rgba(48,33,79,.25),rgba(48,33,79,.1)),url(/child-islands/sky-map.jpg) center/cover no-repeat;font-family:system-ui,sans-serif;color:#30214f}",
@@ -114,7 +114,33 @@
   }
   function syncExitVisibility() {
     btn.style.display = nativeExitVisible() ? "none" : "";
+    placeExit();
   }
+
+  /* The child side keeps one exit in the top-left corner in both languages.
+     A game's own back arrow lives there too, so the pill drops just below it
+     instead of covering it. */
+  var TOP_LEFT = '#btn-back, [id*="back" i], [aria-label*="back" i], [aria-label*="رجوع"], [aria-label*="الرجوع"]';
+  function placeExit() {
+    btn.style.top = "12px";
+    var nodes = document.querySelectorAll(TOP_LEFT);
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el === btn || el.closest(".looply-exit")) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      var cs = window.getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") continue;
+      // only a control that really sits in the top-left corner
+      if (rect.left > 240 || rect.top > 140) continue;
+      btn.style.top = Math.round(rect.bottom + 8) + "px";
+      return;
+    }
+  }
+
+  window.addEventListener("resize", placeExit);
+  window.addEventListener("load", placeExit);
+  setTimeout(placeExit, 400);
 
   // ---- rotate hint ------------------------------------------------------
   var rotate = document.createElement("div");
