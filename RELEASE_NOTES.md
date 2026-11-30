@@ -194,3 +194,9 @@ Next.js app (the Looply website). Not the Flutter Huroofi project.
 - **Landing dead links removed**: the seven `href="#"` teaser links (six game cards for games that do not exist in the app, plus "Let's Watch") now point at the register gate (`#register-required`), consistent with the plan cards.
 - **Parent/admin dashboard professional theme**: an appended theme layer over the export in `dashboards.css` — cool neutral ground, white cards/sidebar with hairline borders and soft shadows, professional type weights (display font kept for the logo only), calmer buttons without the hard offset shadow, table row hovers, and visible focus outlines.
 - Gates: tsc 0 errors, eslint 0 errors, vitest 49 passed / 4 skipped, next build OK; smoke-tested sprite 200, 404 page, swimming strings, /ar.
+
+## r42 (2026-11-30) — room order display, lock badge, dashboard tone
+
+- **Tiles now display in step order**: island rooms render video -> story -> game left-to-right in English and right-to-left in Arabic, whatever order each island's art files use (previously the art order leaked through, so one room read video/game/story and another game/video/story).
+- **Lock badge redesigned**: the tiny corner dot was easy to miss; locked tiles now dim their art and carry a large centered pill (lock icon + "Locked" / "مقفل") with a gold ring.
+- **Parent dashboard is playful again**: the r41 professional layer is replaced with a playful-clarity layer — the warm candy palette and display headings stay, with a bigger base size, darker helper text, chunkier bordered cards, the classic hard-shadow buttons, and visible focus outlines for clarity.

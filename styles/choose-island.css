@@ -479,21 +479,31 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
 .ci-cloud-label-flash-1 { --lbl-bottom: 5%; }
 .ci-cloud-label-flash-2 { --lbl-bottom: 6%; }
 
-/* Locked tiles (r41): the next step in the island order has not been
-   reached yet, so the tile is visible but cannot be opened. */
+/* Locked tiles (r41, badge redesigned r42): the next step in the island
+   order has not been reached yet, so the tile is visible but cannot be
+   opened. The state reads at a glance: dimmed art plus a big friendly
+   pill in the middle of the tile — a small corner dot was too easy to
+   miss (and to mistake for decoration). */
 .ci-game.is-locked { cursor: not-allowed; }
-.ci-game.is-locked img { filter: grayscale(0.55) brightness(0.82); }
+.ci-game.is-locked img { filter: grayscale(0.45) brightness(0.78); }
 .ci-lock {
   position: absolute;
-  top: 8%;
-  inset-inline-end: 8%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgba(48, 33, 79, 0.82);
-  color: #ffd23f;
-  box-shadow: 0 2px 8px rgba(48, 33, 79, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(48, 33, 79, 0.88);
+  border: 2px solid rgba(255, 210, 63, 0.9);
+  color: #fff;
+  font: 800 15px var(--font-poppins);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(48, 33, 79, 0.45);
+  backdrop-filter: blur(2px);
 }
+.ci-lock svg { color: #ffd23f; flex: none; }

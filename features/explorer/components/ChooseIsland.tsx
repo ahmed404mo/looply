@@ -441,7 +441,22 @@ export default function ChooseIsland({
             </button>
 
             <div className="ci-row" style={{ bottom: island.bottom }}>
-              {island.games.map((game, index) => {
+              {island.games
+                .map((game, index) => ({ game, index }))
+                .sort((a, b) => {
+                  // Display order is always the step order — video, story,
+                  // game — whatever order the island's art files use. In
+                  // RTL the first tile sits at the right, where reading
+                  // starts, so the sequence reads correctly in both locales.
+                  const rank = (i: number) =>
+                    i === TAGS[key].indexOf("Watch & learn")
+                      ? 0
+                      : i === TAGS[key].indexOf("Stories")
+                        ? 1
+                        : 2;
+                  return rank(a.index) - rank(b.index);
+                })
+                .map(({ game, index }) => {
                 // Island order is video -> story -> game, keyed by each
                 // tile's own label so the art order can differ per island:
                 // the story stays locked until the video is finished, and
@@ -478,7 +493,8 @@ export default function ChooseIsland({
                     {tag}
                     {locked && (
                       <span className="ci-lock" aria-hidden>
-                        <Lock className="size-4" strokeWidth={2.5} />
+                        <Lock className="size-5" strokeWidth={2.5} />
+                        {locale === "ar" ? "مقفل" : "Locked"}
                       </span>
                     )}
                   </>
@@ -537,7 +553,7 @@ export default function ChooseIsland({
                     {tile}
                   </Link>
                 );
-              })}
+                })}
             </div>
           </section>
           </div>
