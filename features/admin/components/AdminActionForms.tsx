@@ -131,10 +131,27 @@ export function RefillEnergyForm({
   const copy = explorerContent[locale].admin.manage;
   const [state, action, pending] = useActionState(refillChildEnergyAction, INITIAL);
   return (
-    <form action={action} className="row" style={{ gap: 8, alignItems: "center" }}>
+    <form action={action} className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="childId" value={childId} />
-      <button type="submit" disabled={pending} className="pill">
+      <input
+        type="number"
+        name="amount"
+        min={0}
+        max={99}
+        defaultValue={1}
+        aria-label={copy.energyAmount}
+        title={copy.energyAmount}
+        className="search"
+        style={{ width: 76 }}
+      />
+      <button type="submit" name="mode" value="add" disabled={pending} className="pill">
+        <span className="relative">{copy.addSubmit}</span>
+      </button>
+      <button type="submit" name="mode" value="set" disabled={pending} className="pill">
+        <span className="relative">{copy.setSubmit}</span>
+      </button>
+      <button type="submit" name="mode" value="full" disabled={pending} className="pill">
         <span className="relative">{pending ? "…" : copy.refillSubmit}</span>
       </button>
       <Message state={state} />
