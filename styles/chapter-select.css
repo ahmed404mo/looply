@@ -55,7 +55,7 @@
   overflow: hidden;
   text-decoration: none;
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
-  transition: transform 0.2s;
+  transition: transform var(--dur-fast);
   display: block;
 }
 .chsel-card:hover { transform: translateY(-6px) scale(1.02); }

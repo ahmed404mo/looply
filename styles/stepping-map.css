@@ -107,7 +107,7 @@
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 0.25s ease, filter 0.25s ease;
+  transition: transform var(--dur-med) ease, filter var(--dur-med) ease;
   filter: drop-shadow(0 10px 14px rgba(48, 33, 79, 0.28));
 }
 .sm-stone.is-active img {

@@ -178,3 +178,10 @@ Next.js app (the Looply website). Not the Flutter Huroofi project.
 - **CI added**: `.github/workflows/ci.yml` (lint, tsc, tests, build) — the workflow `readme.md` already referenced.
 - Note: Tala quiz 19 reusing quiz 15's happy/sad reaction pair (image26/image27) was re-checked against the artwork — both are the classroom questions and the pair is a generic classroom reaction, so it stays as delivered.
 - Gates: tsc 0 errors, eslint 0 errors, vitest 49 passed / 4 skipped, next build OK, production server smoke-checked (`/en`, `/ar` 200; unknown paths 404; `/login` redirects verified).
+
+## r40 (2026-11-30) — design-system quick wins
+
+- **Fonts: seven families down to five.** Nunito and Fredoka are no longer loaded. Dashboard and book headings now use Baloo 2 / Baloo Bhaijaan 2 (already shipped for the landing), and dashboard/register body text uses Poppins / Cairo. This also fixes the book's six literal `"Fredoka"` font stacks, which only ever rendered for visitors who happened to have Fredoka installed locally. Kept: Poppins, Cairo, Baloo 2, Baloo Bhaijaan 2, Corben (the HUD chip's Cooper-style face is a deliberate design choice).
+- **Motion tokens**: `--dur-fast` (200ms), `--dur-med` (250ms), `--dur-slow` (400ms), `--ease-out`, `--ease-inout`, `--ease-playful` now live in `styles/globals.css`, and the app-native stylesheets (island rooms, map, nav, book, chapter select) use them in place of the dominant ad-hoc values — a pure refactor, no timing changes. The exported landing/dashboard/register styles keep their own scoped values for now. Also documented that `--color-play-coral` is a legacy name for the brand purple.
+- **Calmer character idle**: the boy/fox WAAPI bursts in the island rooms now space out 4x after 12 seconds without interaction and never fire while the tab is hidden, so constant background motion stops competing with reading and play. `prefers-reduced-motion` behaviour is unchanged.
+- Gates: tsc 0 errors, eslint 0 errors, vitest 49 passed / 4 skipped, next build OK.

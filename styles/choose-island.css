@@ -62,7 +62,7 @@ body:has(.choose-island) [data-child-header] {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 0.25s, filter 0.25s;
+  transition: transform var(--dur-med), filter var(--dur-med);
 }
 
 .ci-isle:hover .ci-art,
@@ -241,7 +241,7 @@ body:has(.choose-island) [data-child-header] {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 0.2s;
+  transition: transform var(--dur-fast);
 }
 
 .ci-back:hover img,
@@ -347,7 +347,7 @@ body:has(.choose-island) [data-child-header] {
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 0.25s, filter 0.25s;
+  transition: transform var(--dur-med), filter var(--dur-med);
 }
 
 .ci-game:hover img,

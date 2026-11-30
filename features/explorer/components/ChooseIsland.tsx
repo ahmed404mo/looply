@@ -158,8 +158,28 @@ export default function ChooseIsland({
     const fox = foxRef.current;
     if (!boy || !fox) return;
     const timers: number[] = [];
+    // Calm-down (r40): the idle life is delightful on arrival but constant
+    // motion competes with reading and play, especially for ADHD explorers.
+    // After 12s without any interaction the bursts space out 4x, and they
+    // never fire while the tab is hidden.
+    let lastInteract = performance.now();
+    const markInteract = () => {
+      lastInteract = performance.now();
+    };
+    window.addEventListener("pointerdown", markInteract, { passive: true });
+    window.addEventListener("keydown", markInteract);
+    window.addEventListener("touchstart", markInteract, { passive: true });
+    const calmFactor = () => (performance.now() - lastInteract > 12000 ? 4 : 1);
     const later = (fn: () => void, ms: number) => {
-      timers.push(window.setTimeout(fn, ms));
+      timers.push(
+        window.setTimeout(() => {
+          if (document.hidden) {
+            later(fn, 3000);
+            return;
+          }
+          fn();
+        }, ms * calmFactor()),
+      );
     };
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
     let alive = true;
@@ -271,6 +291,9 @@ export default function ChooseIsland({
     return () => {
       alive = false;
       timers.forEach((t) => window.clearTimeout(t));
+      window.removeEventListener("pointerdown", markInteract);
+      window.removeEventListener("keydown", markInteract);
+      window.removeEventListener("touchstart", markInteract);
     };
   }, []);
 

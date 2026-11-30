@@ -8,8 +8,6 @@ import {
   Baloo_Bhaijaan_2,
   Cairo,
   Corben,
-  Fredoka,
-  Nunito,
   Poppins,
 } from "next/font/google";
 import { locale as getLocale } from "next/root-params";
@@ -45,13 +43,6 @@ const balooArabic = Baloo_Bhaijaan_2({
   weight: ["700", "800"],
 });
 
-const nunito = Nunito({
-  subsets: ["latin"],
-  variable: "--nunito",
-  display: "swap",
-  weight: ["500", "700", "800"],
-});
-
 // The room HUD chip uses a Cooper-Black-style rounded serif (OFL-licensed
 // Corben); Arabic glyphs fall back to Baloo Bhaijaan 2, which harmonizes.
 const corben = Corben({
@@ -61,14 +52,10 @@ const corben = Corben({
   weight: ["400", "700"],
 });
 
-// Dashboard headings follow the exporting/ style guide; Arabic falls back to
-// Cairo in styles/dashboards.css because Fredoka is Latin-only.
-const fredoka = Fredoka({
-  subsets: ["latin"],
-  variable: "--fredoka",
-  display: "swap",
-  weight: ["500", "600", "700"],
-});
+// Font consolidation (r40): Nunito and Fredoka were dropped. Dashboard and
+// book headings now use Baloo 2 / Baloo Bhaijaan 2 (already loaded for the
+// landing), and dashboard/register body text uses Poppins / Cairo, so the
+// whole app ships five families instead of seven.
 
 type LocaleLayoutProps = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -96,7 +83,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${poppins.variable} ${cairo.variable} ${baloo.variable} ${balooArabic.variable} ${nunito.variable} ${fredoka.variable} ${corben.variable}`}
+      className={`${poppins.variable} ${cairo.variable} ${baloo.variable} ${balooArabic.variable} ${corben.variable}`}
     >
       {/* The locale font comes from `html[lang]` in globals.css — no inline
           style, so the server and client trees always agree. */}

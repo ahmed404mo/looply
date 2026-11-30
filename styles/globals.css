@@ -18,6 +18,21 @@
   --font-cairo: var(--cairo), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Motion system (r40): three durations and three easings cover the whole
+   app. New transitions/animations should use these tokens instead of
+   ad-hoc values so every screen moves with the same rhythm.
+   --color-play-coral above is a legacy name: the value is the brand
+   purple (#7B2FE0), not a coral. It is kept because utilities may be
+   generated from it; rename only with a full class sweep. */
+:root {
+  --dur-fast: 200ms;
+  --dur-med: 250ms;
+  --dur-slow: 400ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-inout: var(--ease-inout);
+  --ease-playful: var(--ease-playful);
+}
+
 /* GSAP animates the dropdown; this only keeps the pop origin at the trigger. */
 .menu-content {
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);

@@ -13,7 +13,7 @@
   --lr-line: #d8ccea;
   --lr-error: #b3263f;
   --lr-ok: #2f7d5b;
-  --lr-font: var(--nunito), var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  --lr-font: var(--poppins), var(--cairo), ui-sans-serif, system-ui, sans-serif;
 
   min-height: 100vh;
   background: var(--lr-cream);

@@ -4,8 +4,8 @@
    adapted for the app. */
 
 .dashboard-shell{
-  --font-display: var(--fredoka), var(--cairo), ui-rounded, sans-serif;
-  --font-body: var(--nunito), var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--baloo), var(--baloo-arabic), var(--cairo), ui-rounded, sans-serif;
+  --font-body: var(--poppins), var(--cairo), ui-sans-serif, system-ui, sans-serif;
 --bg:#FFF6E5;--side:#FFFAF2;--card:#FFFDF8;--line:#EADFCC;--ink:#12315C;--mute:#625975;--pur:#7B2FE0;--lil:#EEE3FC;--sand:#F5F0E9;--mint:#E4F1E7;--sun:#FFF0C9;--peach:#FBE3DB;--grn:#28674D;--sky:#E3F4FF}
 
 /* The export also ships a prefers-color-scheme:dark palette, but the rest of
