@@ -1,5 +1,6 @@
 import DashboardShell from "@/features/auth/components/DashboardShell";
 import {
+  DeleteFamilyForm,
   DisableAccountForm,
   RefillEnergyForm,
   ResetPasswordForm,
@@ -32,7 +33,7 @@ export default async function AdminFamilyPage({ params }: FamilyProps) {
   const data = await getAdminFamily(locale, id);
   if (!data) notFound();
 
-  const { user, children } = data;
+  const { user, children, totals } = data;
   const copy = explorerContent[locale].admin;
   const manage = copy.manage;
   const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
@@ -82,6 +83,22 @@ export default async function AdminFamilyPage({ params }: FamilyProps) {
             </>
           )}
         </div>
+
+        {user.role === "ADMIN" ? null : (
+          <div className="card">
+            <h2>{manage.deleteTitle}</h2>
+            <p className="sub">{manage.deleteHint}</p>
+            <DeleteFamilyForm
+              locale={locale}
+              userId={user.id}
+              email={user.email}
+              kids={children.length}
+              islands={totals.islands}
+              sessions={totals.sessions}
+              chapters={totals.chapters}
+            />
+          </div>
+        )}
 
         <div className="card">
           <h2>{copy.design.explorersTitle}</h2>

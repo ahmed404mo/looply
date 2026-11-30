@@ -14,7 +14,7 @@ import "@/styles/dashboards.css";
 
 type AdminProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; kids?: string }>;
 };
 
 export async function generateMetadata({ params }: AdminProps): Promise<Metadata> {
@@ -27,11 +27,15 @@ export async function generateMetadata({ params }: AdminProps): Promise<Metadata
 export default async function AdminPage({ params, searchParams }: AdminProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const { q } = await searchParams;
+  const { q, kids } = await searchParams;
 
   return (
     <Suspense fallback={<DashboardLoading section="admin" locale={locale} />}>
-      <AdminContent locale={locale} query={(q ?? "").trim()} />
+      <AdminContent
+        locale={locale}
+        query={(q ?? "").trim()}
+        withKids={kids === "1"}
+      />
     </Suspense>
   );
 }
@@ -43,11 +47,11 @@ const THUMBS = [
   "/dashboard/toy.webp",
 ];
 
-async function AdminContent({ locale, query }: { locale: Locale; query: string }) {
+async function AdminContent({ locale, query, withKids }: { locale: Locale; query: string; withKids: boolean }) {
   // The (admin) layout gates the group; the service re-checks on purpose and
   // owns the queries so this page stays a pure renderer.
   const { userName, stats, weeklySignups, paths, users, children, admins } =
-    await getAdminOverview(locale, query);
+    await getAdminOverview(locale, query, withKids);
   const copy = explorerContent[locale].admin;
   const design = copy.design;
   const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
@@ -228,10 +232,25 @@ async function AdminContent({ locale, query }: { locale: Locale; query: string }
               className="search"
               style={{ flex: 1, minWidth: 180 }}
             />
+            {withKids ? <input type="hidden" name="kids" value="1" /> : null}
             <button type="submit" className="pill">
               <span className="relative">{copy.manage.searchSubmit}</span>
             </button>
           </form>
+          <div className="row" style={{ gap: 6, marginTop: 10 }}>
+            <Link
+              className={`pill${withKids ? "" : " on"}`}
+              href={`/${locale}/admin${query ? `?q=${encodeURIComponent(query)}` : ""}`}
+            >
+              {copy.manage.allFamilies}
+            </Link>
+            <Link
+              className={`pill${withKids ? " on" : ""}`}
+              href={`/${locale}/admin?kids=1${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+            >
+              {copy.manage.withKidsOnly}
+            </Link>
+          </div>
           {users.length === 0 ? (
             <p className="sub" style={{ marginTop: 12 }}>
               {design.empty}
