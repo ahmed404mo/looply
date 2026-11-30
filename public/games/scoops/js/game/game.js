@@ -6,6 +6,8 @@
   'use strict';
 
   const CFG = window.GAME_CONFIG;
+  const I18N = window.ScoopsI18n || { T: (x) => x, S: (k, v) => k, withLang: (u) => u, isAr: false };
+  const T = I18N.T;
   const SFX = window.gameAudio;
   const Scoops = window.Scoops || {};
 
@@ -15,7 +17,7 @@
   const activeLevelId = CFG.levelSettings[requestedLevel] ? requestedLevel : 1;
   const LVL = CFG.levelSettings[activeLevelId];
 
-  document.title = `Scoops & Smiles — ${LVL.levelTitle}`;
+  document.title = I18N.S('gameTitle', { level: LVL.levelTitle });
 
   // Sync mute state with global Scoops.Audio (shared across Level Select & Popups)
   if (Scoops.Audio) {
@@ -177,7 +179,7 @@
   function goToLevelSelect(extraQuery = "") {
     SFX.click();
     cancelAnimationFrame(state.rafId);
-    window.location.href = "level-select.html" + extraQuery;
+    window.location.href = I18N.withLang("level-select.html" + extraQuery);
   }
 
   function showToast(text, kind = "info") {
@@ -230,7 +232,7 @@
     const baseImg = document.createElement("img");
     baseImg.className = "ic-base";
     baseImg.src = baseCfg.img;
-    baseImg.alt = baseCfg.label;
+    baseImg.alt = T(baseCfg.label);
     wrap.appendChild(baseImg);
 
     if (ic.flavor) {
@@ -239,7 +241,7 @@
       const swirlImg = document.createElement("img");
       swirlImg.className = `ic-swirl ${animClass}`.trim();
       swirlImg.src = flavorCfg.swirls[toppingKey];
-      swirlImg.alt = `${flavorCfg.label} ${toppingKey}`;
+      swirlImg.alt = `${T(flavorCfg.label)} ${toppingKey}`;
       wrap.appendChild(swirlImg);
     }
     return wrap;
@@ -253,8 +255,8 @@
       btn.type = "button";
       btn.className = "flavor-btn";
       btn.dataset.flavor = fl.id;
-      btn.title = fl.label;
-      btn.innerHTML = `<img src="${fl.btnImg}" alt="${fl.label}" draggable="false">`;
+      btn.title = T(fl.label);
+      btn.innerHTML = `<img src="${fl.btnImg}" alt="${T(fl.label)}" draggable="false">`;
       btn.addEventListener("click", () => handleFlavorSelect(fl.id));
       flavorButtonsRow.appendChild(btn);
     });
@@ -264,10 +266,10 @@
       const item = document.createElement("div");
       item.className = "cone-item";
       item.dataset.base = base.id;
-      item.title = `${base.label} (Drag to machine or tap)`;
+      item.title = `${T(base.label)} ${T('(Drag to machine or tap)')}`;
       item.innerHTML = `
-        <img src="${base.img}" alt="${base.label}" draggable="false">
-        <span>${base.label}</span>
+        <img src="${base.img}" alt="${T(base.label)}" draggable="false">
+        <span>${T(base.label)}</span>
       `;
       item.addEventListener("pointerdown", e => startDrag(e, "cone", base.id, base.img));
       conesRow.appendChild(item);
@@ -279,17 +281,17 @@
       bowl.className = `topping-bowl ${top.unlocked ? "" : "locked"}`;
       bowl.dataset.topping = top.id;
       bowl.innerHTML = `
-        <img src="${top.bowlImg}" alt="${top.label}" draggable="false">
-        <div class="topping-label">${top.label}</div>
-        ${top.unlocked ? "" : `<div class="lock-badge">🔒 Soon</div>`}
+        <img src="${top.bowlImg}" alt="${T(top.label)}" draggable="false">
+        <div class="topping-label">${T(top.label)}</div>
+        ${top.unlocked ? "" : `<div class="lock-badge">${T('🔒 Soon')}</div>`}
       `;
       if (top.unlocked) {
-        bowl.title = `${top.label} (Drag onto ice cream or tap)`;
+        bowl.title = `${T(top.label)} ${T('(Drag onto ice cream or tap)')}`;
         bowl.addEventListener("pointerdown", e => startDrag(e, "topping", top.id, top.dragImg));
       } else {
         bowl.addEventListener("click", () => {
           SFX.wrong();
-          showToast(`${top.label} is locked for now — coming soon! 🔒`, "error");
+          showToast(I18N.S('locked', { label: top.label }), "error");
         });
       }
       toppingsStation.appendChild(bowl);
@@ -336,16 +338,16 @@
     });
 
     if (state.machineState === "EMPTY") {
-      stepHintPill.textContent = "1. Drag the requested cone to the ice cream machine 🍦";
+      stepHintPill.textContent = T("1. Drag the requested cone to the ice cream machine 🍦");
     } else if (state.machineState === "HAS_CONE") {
-      stepHintPill.textContent = "2. Tap the requested flavor on the machine (Chocolate / Vanilla / Mango)";
+      stepHintPill.textContent = T("2. Tap the requested flavor on the machine (Chocolate / Vanilla / Mango)");
     } else if (state.machineState === "POURING") {
-      stepHintPill.textContent = "Pouring ice cream...";
+      stepHintPill.textContent = T("Pouring ice cream...");
     } else if (state.machineState === "READY") {
       if (state.order && state.order.topping !== "none" && state.currentIceCream.topping === "none") {
-        stepHintPill.textContent = "3. Drag the requested topping (Marshmallow or Chocolate Chips) onto the ice cream ✨";
+        stepHintPill.textContent = T("3. Drag the requested topping (Marshmallow or Chocolate Chips) onto the ice cream ✨");
       } else {
-        stepHintPill.textContent = "4. Drag the ice cream to serve the customer! (Or toss it in the trash if wrong) 😋";
+        stepHintPill.textContent = T("4. Drag the ice cream to serve the customer! (Or toss it in the trash if wrong) 😋");
       }
     }
   }
@@ -355,7 +357,7 @@
     if (state.mode !== "PLAYING") return;
     if (state.machineState !== "EMPTY") {
       SFX.wrong();
-      showToast("There's already a cone in the machine! Finish it or toss it in the trash 🗑️", "error");
+      showToast(T("There's already a cone in the machine! Finish it or toss it in the trash 🗑️"), "error");
       return;
     }
     state.currentIceCream = { base: baseId, flavor: null, topping: "none" };
@@ -399,12 +401,12 @@
 
     if (state.machineState !== "READY") {
       SFX.wrong();
-      showToast("Place a cone and pour a flavor first! 🍦", "error");
+      showToast(T("Place a cone and pour a flavor first! 🍦"), "error");
       return;
     }
     if (state.currentIceCream.topping !== "none") {
       SFX.wrong();
-      showToast("This ice cream already has a topping! Toss it in the trash if wrong 🗑️", "error");
+      showToast(T("This ice cream already has a topping! Toss it in the trash if wrong 🗑️"), "error");
       return;
     }
 
@@ -432,7 +434,7 @@
     if (state.mode !== "PLAYING" || state.customerBusy || !state.order) return;
     if (state.machineState !== "READY") {
       SFX.wrong();
-      showToast("Your ice cream isn't ready yet! 🍦", "error");
+      showToast(T("Your ice cream isn't ready yet! 🍦"), "error");
       return;
     }
 
@@ -456,7 +458,7 @@
       customerActor.classList.remove("mood-angry");
       const custPt = getStageCoords(customerActor);
       spawnParticles(custPt.x, custPt.y - 30, ["⭐", "💖", "✨", "🍦", "🎉"], 14);
-      showToast(`Great job! Order complete (${state.completedOrders} / ${LVL.maxOrdersForThreeStars}) ⭐`, "success");
+      showToast(I18N.S('greatJob', { done: state.completedOrders, total: LVL.maxOrdersForThreeStars }), "success");
 
       updateStarProgress();
 
@@ -477,7 +479,7 @@
       orderUiGroup.classList.remove("shake-error");
       void orderUiGroup.offsetWidth;
       orderUiGroup.classList.add("shake-error");
-      showToast("Wrong order! Toss it in the trash bin and try again 🗑️", "error");
+      showToast(T("Wrong order! Toss it in the trash bin and try again 🗑️"), "error");
     }
   }
 
@@ -485,7 +487,7 @@
   function updateStarProgress() {
     const pct = Math.min(100, (state.completedOrders / LVL.maxOrdersForThreeStars) * 100);
     starBarFill.style.width = `${pct}%`;
-    ordersCountBadge.textContent = `Orders: ${state.completedOrders} / ${LVL.maxOrdersForThreeStars}`;
+    ordersCountBadge.textContent = I18N.S('orders', { done: state.completedOrders, total: LVL.maxOrdersForThreeStars });
 
     let newStars = 0;
     LVL.starThresholds.forEach((threshold, idx) => {
@@ -595,7 +597,7 @@
     SFX.customerAngryLeave();
     orderUiGroup.classList.add("hidden-bubble");
     customerActor.classList.add("leaving-angry");
-    showToast("Customer ran out of patience and left angry! Be faster next time 😠", "error");
+    showToast(T("Customer ran out of patience and left angry! Be faster next time 😠"), "error");
 
     if (LVL.loseOnAngryCustomer) {
       // Level lost: stop the game and show the Game Over screen once the customer has stormed off
@@ -794,7 +796,7 @@
     levelTimerText.textContent = formatMMSS(LVL.levelDurationSeconds);
     levelTimerBox.classList.remove("urgent");
     starBarFill.style.width = "0%";
-    ordersCountBadge.textContent = `Orders: 0 / ${LVL.maxOrdersForThreeStars}`;
+    ordersCountBadge.textContent = I18N.S('orders', { done: 0, total: LVL.maxOrdersForThreeStars });
     starSlotEls.forEach(slot => {
       slot.classList.remove("unlocked");
       slot.querySelector("img").src = CFG.ui.starEmpty;
@@ -822,7 +824,7 @@
             if (info.isLast || info.nextLevel == null) {
               goToLevelSelect(`?completed=${activeLevelId}&stars=${earned}`);
             } else {
-              window.location.href = "game.html?level=" + encodeURIComponent(info.nextLevel);
+              window.location.href = I18N.withLang("game.html?level=" + encodeURIComponent(info.nextLevel));
             }
           },
           function onClose() {

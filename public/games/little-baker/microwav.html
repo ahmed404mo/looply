@@ -958,7 +958,7 @@ Promise.all(keys.map((key) => new Promise((resolve, reject) => {
   const audio = new AudioManager();
   try { audio.muted = !!JSON.parse(localStorage.getItem('cupcake.levelselect.v1') || '{}').muted; } catch (e) {}
   scene = new MicrowaveScene(canvas, audio);
-  scene.on('complete', () => { window.location.href = 'game3.html'; });   // Next -> شاشة تزيين الكيك
+  scene.on('complete', () => { window.location.href = 'game3.html' + (lang === 'ar' ? '?lang=ar' : ''); });   // Next -> شاشة تزيين الكيك
   window.__game = scene; // handy for QA: __game.debugSkipToDone(), __game.flow.state ...
   loaded = true;
 }).catch((err) => console.error(err));

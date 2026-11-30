@@ -34,7 +34,8 @@
 
   // ---------- كلام الشات (عدّليه براحتك) ----------
   // from: 'me' = البنت | 'mom' = الماما   |   photo: true = تبعت صورة الكيكة اللي عملتها
-  const MOM_NAME = 'Mama';
+  const I18N = window.BakerI18n || { T: (x) => x, S: (k) => k, withLang: (u) => u };
+  const MOM_NAME = I18N.T('Mama');
   const SAVE_KEY = 'cupcake.levelselect.v1';          // نفس مفتاح شاشة الليفل
   const LEVEL_SELECT_PAGE = 'level_select/index.html';
   const RETRY_PAGE = 'batter/index.html';
@@ -86,7 +87,7 @@
     d.className = 'ec-msg ' + m.from;
     if (m.photo && cake) d.appendChild(photo(cake));
     const p = document.createElement('span');
-    p.textContent = m.text;
+    p.textContent = I18N.T(m.text);
     d.appendChild(p);
     const t = document.createElement('span');
     t.className = 't';
@@ -115,7 +116,7 @@
     messageSound(m.from);                 // ← صوت الرسالة
     if (window.CVoice && m.voice) window.CVoice.play('audio/voice/' + m.voice + '.mp3');   // ← صوت ماما / البنت
     await sleep(250);
-    nextBtn.textContent = i >= lines.length ? (win ? 'Next ▶' : 'Try Again ↻') : 'Next ▶';
+    nextBtn.textContent = i >= lines.length ? (win ? I18N.T('Next ▶') : I18N.T('Try Again ↻')) : I18N.T('Next ▶');
     nextBtn.disabled = false; busy = false;
   }
 
@@ -131,9 +132,9 @@
         s.unlocked = Math.max(Number.isInteger(s.unlocked) ? s.unlocked : 1, 2);
         localStorage.setItem(SAVE_KEY, JSON.stringify(s));
       } catch (e) {}
-      location.href = LEVEL_SELECT_PAGE + '?unlocked=2';
+      location.href = I18N.withLang(LEVEL_SELECT_PAGE + '?unlocked=2');
     } else {
-      location.href = RETRY_PAGE;               // الخسارة: يعيد الليفل من التحضير
+      location.href = I18N.withLang(RETRY_PAGE);               // الخسارة: يعيد الليفل من التحضير
     }
   }
 
@@ -142,7 +143,7 @@
     win = !!w; theCake = cake; lines = SCRIPTS[win ? 'win' : 'lose']; i = 0;
     $('ecName').textContent = MOM_NAME;
 
-    banner.textContent = win ? 'Winner!' : 'You lose';
+    banner.textContent = win ? I18N.T('Winner!') : I18N.T('You lose');
     banner.className = 'ending__banner ' + (win ? 'win' : 'lose');
     box.hidden = false;
     void box.offsetWidth;

@@ -384,3 +384,8 @@ img {
   background-position: 50.4% 50%;
   filter: drop-shadow(0 0.2cqw 0.3cqw rgba(80, 40, 0, 0.35));
 }
+
+/* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
+html.lang-ar .ec-msg span,
+html.lang-ar .ec__status,
+html.lang-ar .ending__banner { direction: rtl; }

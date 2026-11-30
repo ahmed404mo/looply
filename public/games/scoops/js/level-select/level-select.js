@@ -17,14 +17,14 @@
     window.dispatchEvent(new CustomEvent('level:start', { detail: { levelId } }));
     document.body.classList.add('leaving');
     setTimeout(() => {
-      window.location.href = 'game.html?level=' + encodeURIComponent(levelId);
+      window.location.href = (window.ScoopsI18n ? ScoopsI18n.withLang('game.html?level=' + encodeURIComponent(levelId)) : 'game.html?level=' + encodeURIComponent(levelId));
     }, 220);
   };
 
   /** Back button: return to the Start screen. */
   S.goToStart = S.goToStart || function () {
     document.body.classList.add('leaving');
-    setTimeout(() => { window.location.href = CONFIG.START_SCREEN_URL; }, 220);
+    setTimeout(() => { window.location.href = window.ScoopsI18n ? ScoopsI18n.withLang(CONFIG.START_SCREEN_URL) : CONFIG.START_SCREEN_URL; }, 220);
   };
 
   /* ---------- Build ---------- */
@@ -42,7 +42,7 @@
         '<i class="twinkle t1"></i><i class="twinkle t2"></i><i class="twinkle t3"></i>' +
         '<button class="level-btn" type="button"><img class="level-icon" alt="" draggable="false"></button>' +
         '<div class="level-stars"></div>' +
-        '<div class="level-label"><span>' + l.label + '</span></div>';
+        '<div class="level-label"><span>' + (window.ScoopsI18n ? ScoopsI18n.T(l.label) : l.label) + '</span></div>';
 
       const starsEl = root.querySelector('.level-stars');
       const starImgs = [];
@@ -104,7 +104,9 @@
       n.root.classList.toggle('is-current', !locked && current === l.id);
       n.icon.src = locked ? A.iconLocked : A.iconUnlocked;
       n.btn.setAttribute('aria-disabled', String(locked));
-      n.btn.setAttribute('aria-label', l.label + (locked ? ' (locked)' : played ? ', ' + st.stars + ' of ' + CONFIG.MAX_STARS + ' stars' : ''));
+      n.btn.setAttribute('aria-label', window.ScoopsI18n && ScoopsI18n.isAr
+        ? ScoopsI18n.T(l.label) + (locked ? ScoopsI18n.T(' (locked)') : played ? '، ' + st.stars + ScoopsI18n.T(' of ') + CONFIG.MAX_STARS + ScoopsI18n.T(' stars') : '')
+        : l.label + (locked ? ' (locked)' : played ? ', ' + st.stars + ' of ' + CONFIG.MAX_STARS + ' stars' : ''));
 
       // Level just unlocked -> little pop + sparkle
       if (animate && prevStatus[l.id] === 'locked' && !locked) {
@@ -132,7 +134,7 @@
     const m = Audio.isMuted();
     $('sound-img').src = m ? A.soundOff : A.soundOn;
     $('btn-sound').setAttribute('aria-pressed', String(m));
-    $('btn-sound').setAttribute('aria-label', m ? 'Sound off' : 'Sound on');
+    $('btn-sound').setAttribute('aria-label', window.ScoopsI18n ? ScoopsI18n.T(m ? 'Sound off' : 'Sound on') : (m ? 'Sound off' : 'Sound on'));
   }
   $('btn-sound').addEventListener('click', () => { Audio.toggle(); syncSound(); Audio.play('click'); });
   $('btn-back').addEventListener('click', () => { Audio.play('click'); S.goToStart(); });

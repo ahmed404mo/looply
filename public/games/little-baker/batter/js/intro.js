@@ -2,7 +2,8 @@
 'use strict';
 /* ====== عدّل المحادثة من هنا ======
    from: 'mom' أو 'me'   |   text: الكلام   |   img: صورة (اختياري)  */
-const MOM_NAME='Mama';
+const I18N=window.BakerI18n||{T:x=>x,S:(k)=>k,withLang:u=>u};
+const MOM_NAME=I18N.T('Mama');
 const CUPCAKE_IMG='WhatsApp Image 2026-11-21 at 4.03.01 AM.webp';   // صورة الكيكة المطلوبة
 const MSGS=[
   {voice:'intro_1',from:'mom',text:"Hi sweetie! 💜"},
@@ -27,12 +28,12 @@ const scroll=()=>{body.scrollTop=body.scrollHeight;};
 function bubble(m){
   const d=document.createElement('div');d.className='msg '+m.from;
   if(m.img){
-    const im=new Image();im.alt='cupcake';im.src=enc(m.img);
+    const im=new Image();im.alt=I18N.T('cupcake');im.src=enc(m.img);
     im.onload=scroll;
     im.onerror=()=>{const f=document.createElement('div');f.className='noimg';f.textContent='🧁';im.replaceWith(f);scroll();};
     d.appendChild(im);
   }
-  const p=document.createElement('span');p.textContent=m.text;d.appendChild(p);
+  const p=document.createElement('span');p.textContent=I18N.T(m.text);d.appendChild(p);
   const t=document.createElement('span');t.className='t';t.textContent=clock();d.appendChild(t);
   return d;
 }
@@ -49,7 +50,7 @@ async function showNext(){
   if(window.CAudio)CAudio.msg(m.from);   // صوت الرسالة
   if(window.CVoice&&m.voice)CVoice.play('../audio/voice/'+m.voice+'.mp3');   // صوت ماما / البنت
   await sleep(250);
-  btn.textContent=i>=MSGS.length?"Let's Cook! ▶":'Next ▶';
+  btn.textContent=i>=MSGS.length?I18N.T("Let's Cook! ▶"):I18N.T('Next ▶');
   btn.disabled=false;busy=false;
 }
 function finish(){

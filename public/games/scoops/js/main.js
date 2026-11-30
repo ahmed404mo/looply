@@ -37,7 +37,7 @@
     stage.style.transition = 'opacity 0.3s ease-in';
     stage.style.opacity = '0';
     setTimeout(() => {
-      window.location.href = 'level-select.html';
+      window.location.href = window.ScoopsI18n ? ScoopsI18n.withLang('level-select.html') : 'level-select.html';
     }, 300);
   }
 

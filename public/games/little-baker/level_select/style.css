@@ -96,3 +96,6 @@ html,body{height:100%;overflow:hidden;touch-action:manipulation;
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+
+/* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
+html.lang-ar #toast { direction: rtl; }

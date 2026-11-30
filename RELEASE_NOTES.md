@@ -308,3 +308,11 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 ## r59 (2026-11-30) — Tapping the book opens it
 
 - Live QA found the story narration order fixed (spread 1 plays page 1's clip) but a tap on the book cover did nothing: the pages had no click handler at all, so only the small Next/Play control buttons could start the story. The book now responds to taps: on the cover any tap opens the story onto spread one with narration; while reading, tapping the right half turns forward and the left half turns back (the sheets physically flip from the right edge in both languages). Quiz overlays and the unsolved-question guard are unaffected (the overlay sits above the stage; next/prev already refuse during a quiz).
+
+## r60 (2026-11-30) — Scoops and Little Baker speak Arabic
+
+- Both games now honour ?lang=ar end to end, following the Swimming Girl pattern: a small i18n module per game (scoops/js/i18n.js, little-baker/shared/i18n.js) resolves the language from the URL, keeps it in sessionStorage across stage changes, and carries it through every in-game navigation (withLang). English remains the default and the canonical string — translation happens at display time, so game logic/ids never change.
+- Scoops: level names, cone/flavour/topping labels, customer names, step hints, all feedback toasts, orders badge, win/lose popup labels and every aria label translated; static HTML swapped via data-i18n attributes.
+- Little Baker: the intro and ending chats with Mama (9 + 8 lines), batter step instructions and toasts, the wrong-ingredient dialog, level-select toasts, the Done button and all aria/alt text translated. The microwave stage was already bilingual — it now actually receives the language, because the batter stage forwards it (and forwards it on to the frosting stage).
+- Text baked into artwork (logos, level-label images, the win ribbon) stays as-is — that is art, not code. Little Baker's recorded English voiceover is unchanged, as agreed; only on-screen text is translated.
+- Verified locally in a real browser: full Arabic flow for both games (title -> levels -> gameplay), Arabic persists without the URL param via sessionStorage, and English mode is byte-for-byte the old behaviour.

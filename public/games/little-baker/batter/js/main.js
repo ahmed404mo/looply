@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 const A=window.ASSETS, game=new Game(), $=id=>document.getElementById(id);
+const I18N=window.BakerI18n||{T:x=>x,S:(k)=>k,withLang:u=>u};const T=I18N.T;
 const stage=$('stage'),objectsEl=$('objects'),fxEl=$('effects');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const enc=p=>encodeURI(p).replace(/#/g,'%23');
@@ -18,8 +19,8 @@ const LAYOUTS={
 };
 let L=LAYOUTS.land;
 const ITEM_ASSET={milk:'jug',flour:'flourCup',eggs:'eggPlate',sugar:'sugarCup',butter:'butterPlate',mixer:'mixer',choco:'chocoPlate'};
-const STEP_TEXT={milk:'Step 1: Add the Milk!',flour:'Step 2: Add the Flour!',eggs:'Step 3: Add the Eggs!',sugar:'Step 4: Add the Sugar!',butter:'Step 5: Add the Butter!'};
-const OK_TEXT={milk:'Great Job! Milk Added!',flour:'Perfect! Flour Added!',eggs:'Wonderful! Eggs Added!',sugar:'Awesome! Sugar Added!',butter:'Excellent! Butter Added!'};
+const STEP_TEXT={milk:T('Step 1: Add the Milk!'),flour:T('Step 2: Add the Flour!'),eggs:T('Step 3: Add the Eggs!'),sugar:T('Step 4: Add the Sugar!'),butter:T('Step 5: Add the Butter!')};
+const OK_TEXT={milk:T('Great Job! Milk Added!'),flour:T('Perfect! Flour Added!'),eggs:T('Wonderful! Eggs Added!'),sugar:T('Awesome! Sugar Added!'),butter:T('Excellent! Butter Added!')};
 const NICE={milk:'milk',flour:'flour',eggs:'eggs',sugar:'sugar',butter:'butter'};
 
 /* ---------- Image helpers: place an asset so its VISIBLE bbox fits a given width ---------- */
@@ -27,7 +28,7 @@ function mkImg(key,cls){const a=A[key],i=new Image();i.draggable=false;i.src=enc
 function fit(img,key,visW){const a=A[key],bw=a.bb[2]-a.bb[0],bh=a.bb[3]-a.bb[1],k=visW/bw;
   img.style.width=a.w*k+'px';img.style.height=a.h*k+'px';img.style.left=-a.bb[0]*k+'px';img.style.top=-a.bb[1]*k+'px';return{w:visW,h:bh*k,k};}
 function visH(key,w){const a=A[key];return w*(a.bb[3]-a.bb[1])/(a.bb[2]-a.bb[0]);}
-function reportMissing(src){const e=$('assetError');e.classList.remove('hidden');e.textContent+='Missing asset: '+src+'  ';console.error('Missing asset:',src);}
+function reportMissing(src){const e=$('assetError');e.classList.remove('hidden');e.textContent+=T('Missing asset: ')+src+'  ';console.error('Missing asset:',src);}
 
 /* ---------- Background ---------- */
 $('bg').style.backgroundImage='url("'+enc(A.bg.src)+'")';
@@ -189,7 +190,7 @@ async function addIngredient(id){
 function onProgress(id){
   const bc=bowlCentre();SFX.success();sparkles(bc.x,bc.y-30,12);
   if(id==='choco'){
-    toast('Chocolate Added!');instr("Let's Mix!",'Tap the mixer to make the batter');
+    toast(T('Chocolate Added!'));instr(T("Let's Mix!"),T('Tap the mixer to make the batter'));
     markCurrent('mixer');hint('mixer');return;
   }
   toast(OK_TEXT[id]);setTick(id,true);
@@ -202,8 +203,8 @@ function onProgress(id){
 function unlockMixer(){
   const m=objs.mixer,c=L.mixer;lockEl.classList.add('gone');m.el.classList.remove('locked');
   setTimeout(()=>lockEl.classList.add('hidden'),600);SFX.unlockFx();sparkles(c.cx,c.cy,22,160);
-  toast('All Ingredients Added! Your Mixer Is Ready!');
-  instr('Your Turn!','Tap the mixer, or add the chocolate first');
+  toast(T('All Ingredients Added! Your Mixer Is Ready!'));
+  instr(T('Your Turn!'),T('Tap the mixer, or add the chocolate first'));
   m.el.classList.add('glow');objs.choco.el.classList.add('glow');markCurrent('mixer');   // اختيارين: من غير إيد بتشاور
 }
 /* ---------- Mixing ---------- */
@@ -211,8 +212,8 @@ async function startMix(){
   if(!game.beginMix())return;clearHint();SFX.unlock();
   const m=objs.mixer,c=L.mixer,bc=bowlCentre();
   const choco=game.chocoAdded;
-  toast(choco?'Chocolate Cupcakes!':'Vanilla Cupcakes!');
-  instr('Mixing Your Ingredients...');
+  toast(choco?T('Chocolate Cupcakes!'):T('Vanilla Cupcakes!'));
+  instr(T('Mixing Your Ingredients...'));
   /* put the beaters (lower-left of the mixer image) over the bowl */
   const bx=c.cx-m.w*.5+m.w*.24,by=c.cy-m.h*.5+m.h*.86;
   m.el.classList.add('anim');setT(m,bc.x-bx,bc.y-60-by,-8);await sleep(750);
@@ -230,8 +231,8 @@ async function startMix(){
 }
 function onBatterReady(){
   const bc=bowlCentre();setTick('mixer',true);markCurrent(null);setStars(4);SFX.done();sparkles(bc.x,bc.y,26,220);
-  instr('Your Batter Is Ready!',game.chocoAdded?'Chocolate Cupcakes!':'Vanilla Cupcakes!');
-  toast('Your Batter Is Ready!');
+  instr(T('Your Batter Is Ready!'),game.chocoAdded?T('Chocolate Cupcakes!'):T('Vanilla Cupcakes!'));
+  toast(T('Your Batter Is Ready!'));
   if(game.showNext){nextBtn.classList.remove('hidden');}
 }
 
@@ -269,17 +270,17 @@ function attempt(id){
   if(id==='mixer'){
     const c=game.canMix();
     if(c.ok){startMix();return;}
-    if(c.reason==='locked'){SFX.wrong();shake('mixer');toast('Add all 5 ingredients first!','warn');}
+    if(c.reason==='locked'){SFX.wrong();shake('mixer');toast(T('Add all 5 ingredients first!'),'warn');}
     return;
   }
   const c=game.canAdd(id);
   if(c.ok){addIngredient(id);return;}
   if(c.reason==='busy')return;
   SFX.wrong();shake(id);
-  if(c.reason==='locked')toast('Add all 5 ingredients first!','warn');
-  else if(c.reason==='mixed')toast('The batter is already mixed!','warn');
-  else if(c.reason==='order'){const n=game.nextIngredient;toast("Let's add the "+NICE[n]+" first!",'warn');}
-  else toast('Already added!','warn');
+  if(c.reason==='locked')toast(T('Add all 5 ingredients first!'),'warn');
+  else if(c.reason==='mixed')toast(T('The batter is already mixed!'),'warn');
+  else if(c.reason==='order'){const n=game.nextIngredient;toast(I18N.S('addFirst',{name:NICE[n]}),'warn');}
+  else toast(T('Already added!'),'warn');
 }
 
 /* ---------- NEXT: يروح لمرحلة التزيين ---------- */
@@ -289,7 +290,7 @@ nextBtn.addEventListener('click',()=>{
   const detail={flavor:game.selectedFlavor};
   window.dispatchEvent(new CustomEvent('cupcake:next',{detail}));
   if(typeof window.onNextStage==='function'){window.onNextStage(detail);return;}
-  location.href=NEXT_PAGE;
+  location.href=I18N.withLang(NEXT_PAGE);
 });
 
 /* ---------- مكون غلط ---------- */
@@ -299,7 +300,7 @@ function showWrong(){
   if(window.CAudio)CAudio.lose();
   $('wrongBtn').focus();
 }
-$('wrongBtn').addEventListener('click',()=>{location.href=LEVELS_PAGE;});
+$('wrongBtn').addEventListener('click',()=>{location.href=I18N.withLang(LEVELS_PAGE);});
 
 function resetGame(){
   game.reset();clearHint();fxEl.innerHTML='';
@@ -307,7 +308,7 @@ function resetGame(){
   objs.mixer.el.classList.add('locked');lockEl.classList.remove('gone','hidden');
   nextBtn.classList.add('hidden');$('toast').classList.remove('show');
   bowlEl.classList.remove('mixing');setBowl('bowlEmpty');setStars(0);LIST_ORDER.forEach(k=>setTick(k,false));markCurrent('milk');
-  instr(STEP_TEXT.milk,"Let's Make Cupcakes!");hint('milk');
+  instr(STEP_TEXT.milk,T("Let's Make Cupcakes!"));hint('milk');
 }
 
 /* ---------- Layout / scaling: مقاس الديسكتوب (16:9) على أي شاشة ---------- */
@@ -325,12 +326,12 @@ addEventListener('resize',relayout);addEventListener('orientationchange',relayou
 /* ---------- Boot: preload every asset, then start ---------- */
 function preload(){
   const keys=Object.keys(A);let n=0;
-  return Promise.all(keys.map(k=>new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>{if(!i.naturalWidth)reportMissing(A[k].src);$('loadingSub').textContent='Loading… '+Math.round(++n/keys.length*100)+'%';res();};i.src=enc(A[k].src);})));
+  return Promise.all(keys.map(k=>new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>{if(!i.naturalWidth)reportMissing(A[k].src);$('loadingSub').textContent=I18N.S('loading',{pct:Math.round(++n/keys.length*100)});res();};i.src=enc(A[k].src);})));
 }
 relayout();setBowl('bowlEmpty');setStars(0);markCurrent('milk');
 preload().then(()=>{
   relayout();$('loading').style.opacity=0;setTimeout(()=>$('loading').classList.add('hidden'),500);
-  instr(STEP_TEXT.milk,"Let's Make Cupcakes!");hint('milk');
+  instr(STEP_TEXT.milk,T("Let's Make Cupcakes!"));hint('milk');
 });
 window.__cupcake={game,attempt,objs,get L(){return L;}};
 })();

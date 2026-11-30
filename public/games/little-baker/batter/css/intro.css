@@ -39,3 +39,7 @@
   padding:12px 38px;cursor:pointer;box-shadow:0 7px 0 #6a3fc4,0 12px 18px rgba(60,20,110,.3);animation:float 1.6s ease-in-out infinite;transition:opacity .2s,filter .2s}
 #introNext:active{transform:translateY(5px);box-shadow:0 2px 0 #6a3fc4}
 #introNext:disabled{opacity:.45;filter:grayscale(.4);animation:none;cursor:default}
+
+/* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
+html.lang-ar .msg span,
+html.lang-ar .chat-status { direction: rtl; }

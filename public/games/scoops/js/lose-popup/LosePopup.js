@@ -107,7 +107,7 @@
     var self = this, A = C.ASSETS, P = C.PIECES, H = C.HIT_AREAS;
     var root = this.root = el('div', 'lp-root');
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', 'You lose');
+    root.setAttribute('aria-label', window.ScoopsI18n ? ScoopsI18n.T('You lose') : 'You lose');
     this.dim = el('div', 'lp-dim', root);
     var pop = this.popup = el('div', 'lp-popup', root);
 

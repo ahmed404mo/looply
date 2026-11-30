@@ -46,6 +46,7 @@ try {
   save.muted = !!s.muted;
 } catch (_) {}
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} };
+const I18N = window.BakerI18n || { T: (x) => x, S: (k) => k, withLang: (u) => u };
 const qp = new URLSearchParams(location.search).get('unlocked');   // e.g. ?unlocked=3 for testing
 if (qp) { save.unlocked = Math.max(save.unlocked, Math.min(Math.max(parseInt(qp, 10) || 1, 1), LEVELS.length)); persist(); }
 
@@ -131,7 +132,7 @@ LEVELS.forEach((L, i) => {
   const b = el('button', 'node level', $('#levels'));
   b.type = 'button';
   b.dataset.id = L.id;
-  b.setAttribute('aria-label', `Level ${L.id}`);
+  b.setAttribute('aria-label', I18N.S('level', { n: L.id }));
   b.style.cssText = `left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${cupH}px;animation-delay:${0.15 + i * 0.12}s`;
 
   if (L.glow) {
@@ -179,20 +180,20 @@ function onLevelClick(L, b) {
   if (L.id > save.unlocked) {
     b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
     sfx.locked();
-    toast(`Finish Level ${L.id - 1} to unlock Level ${L.id}`);
+    toast(I18N.S('finishToUnlock', { a: L.id - 1, b: L.id }));
     return;
   }
   b.classList.add('chosen'); sfx.start();
-  toast(`Starting Level ${L.id}…`);
+  toast(I18N.S('startingLevel', { n: L.id }));
   setTimeout(() => {
     b.classList.remove('chosen');
     emit('levelselect', { id: L.id });
-    if (LEVEL_PAGES[L.id]) location.href = LEVEL_PAGES[L.id];
-    else toast('Coming soon!');
+    if (LEVEL_PAGES[L.id]) location.href = I18N.withLang(LEVEL_PAGES[L.id]);
+    else toast(I18N.T('Coming soon!'));
   }, 550);
 }
 
-$('#btnBack').addEventListener('click', () => { sfx.back(); emit('back'); setTimeout(() => { location.href = BACK_PAGE; }, 180); });
+$('#btnBack').addEventListener('click', () => { sfx.back(); emit('back'); setTimeout(() => { location.href = I18N.withLang(BACK_PAGE); }, 180); });
 
 const sndBtn = $('#btnSound');
 function applyMute() {

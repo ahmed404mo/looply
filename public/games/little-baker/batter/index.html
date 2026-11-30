@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/intro.css">
 <script src="/games/shared/looply-game-ui.js"></script>
+<script src="../shared/i18n.js"></script>
 </head>
 <body>
 <div id="viewport">
@@ -18,38 +19,38 @@
     <div id="effects"></div>
 
     <!-- قايمة المكونات (list.png) + علامة صح لكل مكون -->
-    <div id="steps" aria-label="Ingredients list"></div>
+    <div id="steps" data-i18n-aria="Ingredients list" aria-label="Ingredients list"></div>
 
     <!-- النجوم (بتترسم بالكود) -->
-    <div id="stars" aria-label="Progress"></div>
+    <div id="stars" data-i18n-aria="Progress" aria-label="Progress"></div>
 
     <div id="instruction"><div id="instrTitle"></div><div id="instrSub"></div></div>
     <div id="toast"></div>
 
     <!-- زرار Next: نفس زرار الشات مع ماما -->
-    <button id="nextBtn" class="hidden" type="button">Next ▶</button>
+    <button id="nextBtn" class="hidden" type="button" data-i18n="Next ▶">Next ▶</button>
 
     <!-- بتظهر لو داس Next والشيكولاتة متضافة -->
     <div id="wrong" class="hidden" role="alertdialog" aria-labelledby="wrongTitle">
       <div class="card">
         <div class="face">🙈</div>
-        <h1 id="wrongTitle">Oops! Wrong Ingredient!</h1>
-        <p>Mama asked for <b>vanilla</b> cupcakes, not chocolate.</p>
-        <button id="wrongBtn" type="button">Back to Levels ▶</button>
+        <h1 id="wrongTitle" data-i18n="Oops! Wrong Ingredient!">Oops! Wrong Ingredient!</h1>
+        <p data-i18n="Mama asked for vanilla cupcakes, not chocolate.">Mama asked for <b>vanilla</b> cupcakes, not chocolate.</p>
+        <button id="wrongBtn" type="button" data-i18n="Back to Levels ▶">Back to Levels ▶</button>
       </div>
     </div>
 
     <div id="intro">
       <div class="chat">
         <div class="chat-head">
-          <div class="chat-ava"><img src="../shared/mom_avatar.webp" alt="Mama" draggable="false"></div>
-          <div><div class="chat-name" id="chatName">Mama</div><div class="chat-status">online</div></div>
+          <div class="chat-ava"><img src="../shared/mom_avatar.webp" data-i18n-alt="Mama" alt="Mama" draggable="false"></div>
+          <div><div class="chat-name" id="chatName" data-i18n="Mama">Mama</div><div class="chat-status" data-i18n="online">online</div></div>
         </div>
         <div class="chat-body" id="chatBody"></div>
       </div>
-      <button id="introNext" type="button">Next ▶</button>
+      <button id="introNext" type="button" data-i18n="Next ▶">Next ▶</button>
     </div>
-    <div id="loading">Let's Make Cupcakes!<small id="loadingSub">Loading…</small></div>
+    <div id="loading"><span data-i18n="Let's Make Cupcakes!">Let's Make Cupcakes!</span><small id="loadingSub">Loading…</small></div>
     <div id="assetError" class="hidden"></div>
   </div>
   </div>

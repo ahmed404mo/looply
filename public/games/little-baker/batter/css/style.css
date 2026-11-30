@@ -109,3 +109,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:"Trebuchet MS","Segoe
 #wrong p{margin:0 0 30px;font-size:30px;font-weight:700;color:#d1569b}
 #wrongBtn{border:5px solid #fff;border-radius:36px;background:linear-gradient(#b995ff,#8a5fe6);color:#fff;font:800 32px "Trebuchet MS",Arial,sans-serif;padding:12px 40px;cursor:pointer;box-shadow:0 7px 0 #6a3fc4,0 12px 18px rgba(60,20,110,.3)}
 #wrongBtn:active{transform:translateY(5px);box-shadow:0 2px 0 #6a3fc4}
+
+/* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
+html.lang-ar #instruction,
+html.lang-ar #toast,
+html.lang-ar #wrong .card { direction: rtl; }

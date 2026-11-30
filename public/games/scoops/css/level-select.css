@@ -252,3 +252,6 @@ body.leaving .stage { opacity: 0; transition-duration: .2s; }
   .star.pop, .level-icon.unlock-pop { animation-duration: .01s; }
   .stage { transition-duration: .01s; }
 }
+
+/* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
+html.lang-ar .level-label span { direction: rtl; }

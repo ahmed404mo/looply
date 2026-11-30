@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/level-select.css" />
   <link rel="stylesheet" href="css/win-popup.css" />
 <script src="/games/shared/looply-game-ui.js"></script>
+<script src="js/i18n.js"></script>
 </head>
 <body>
   <!-- 16:9 stage. Everything inside is positioned in % / cqw so the art never stretches. -->
@@ -25,17 +26,17 @@
     <div class="fx" id="fx" aria-hidden="true"></div>
 
     <header class="hud">
-      <img class="banner" src="assets/title_banner.webp" alt="Level Select" draggable="false" />
-      <button class="icon-btn btn-back" id="btn-back" type="button" aria-label="Back to start screen">
+      <img class="banner" src="assets/title_banner.webp" data-i18n-alt="Level Select" alt="Level Select" draggable="false" />
+      <button class="icon-btn btn-back" id="btn-back" type="button" data-i18n-aria="Back to start screen" aria-label="Back to start screen">
         <img src="assets/btn_back.webp" alt="" draggable="false" />
       </button>
-      <button class="icon-btn btn-sound" id="btn-sound" type="button" aria-label="Sound" aria-pressed="false">
+      <button class="icon-btn btn-sound" id="btn-sound" type="button" data-i18n-aria="Sound" aria-label="Sound" aria-pressed="false">
         <img id="sound-img" src="assets/btn_sound_on.webp" alt="" draggable="false" />
       </button>
     </header>
   </main>
 
-  <p class="rotate-hint">Please rotate your device to landscape</p>
+  <p class="rotate-hint" data-i18n="Please rotate your device to landscape">Please rotate your device to landscape</p>
 
   <script src="js/fit-stage.js"></script>
   <script src="js/level-select/config.js"></script>

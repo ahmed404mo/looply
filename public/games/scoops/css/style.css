@@ -161,3 +161,6 @@ img { display: block; max-width: none; pointer-events: none; }
   .sparkle { opacity: 1; }
   .stage { transition-duration: .01s; }
 }
+
+/* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
+html.lang-ar .rotate-hint { direction: rtl; }

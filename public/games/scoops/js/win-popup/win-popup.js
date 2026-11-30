@@ -112,7 +112,7 @@
     root.hidden = true;
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', 'Level complete');
+    root.setAttribute('aria-label', window.ScoopsI18n ? ScoopsI18n.T('Level complete') : 'Level complete');
 
     const box = document.createElement('div'); box.className = 'win-box'; box.tabIndex = -1;
     const pop = document.createElement('div'); pop.className = 'win-pop';
@@ -138,13 +138,13 @@
     });
 
     const next = document.createElement('button');
-    next.type = 'button'; next.className = 'win-el win-btn win-next'; next.setAttribute('aria-label', 'Next');
+    next.type = 'button'; next.className = 'win-el win-btn win-next'; next.setAttribute('aria-label', window.ScoopsI18n ? ScoopsI18n.T('Next') : 'Next');
     next.disabled = true; placeTL(next, LAYOUT.next); next.appendChild(img(config.assets.nextBtn));
 
-    const ribbon = img(config.assets.ribbon, 'win-el win-ribbon'); ribbon.alt = 'You win'; placeTL(ribbon, LAYOUT.ribbon);
+    const ribbon = img(config.assets.ribbon, 'win-el win-ribbon'); ribbon.alt = window.ScoopsI18n ? ScoopsI18n.T('You win') : 'You win'; placeTL(ribbon, LAYOUT.ribbon);
 
     const close = document.createElement('button');
-    close.type = 'button'; close.className = 'win-el win-btn win-close'; close.setAttribute('aria-label', 'Close');
+    close.type = 'button'; close.className = 'win-el win-btn win-close'; close.setAttribute('aria-label', window.ScoopsI18n ? ScoopsI18n.T('Close') : 'Close');
     placeTL(close, LAYOUT.close); close.appendChild(img(config.assets.closeBtn));
 
     pop.append(panel, label, stars, next, ribbon, close);
@@ -165,7 +165,7 @@
   /* ---------- "level N" label: baked image if available, else word image + text number ---------- */
   function renderLabel(level) {
     const L = els.label; L.textContent = '';
-    L.setAttribute('role', 'img'); L.setAttribute('aria-label', 'level ' + level);
+    L.setAttribute('role', 'img'); L.setAttribute('aria-label', (window.ScoopsI18n ? ScoopsI18n.T('level ') : 'level ') + level);
     const baked = config.bakedLabels[level];
     if (baked) {
       L.appendChild(img(baked, 'win-label-baked'));
@@ -207,7 +207,7 @@
   /* ---------- Default navigation ---------- */
   function goToLevels() {
     if (S.goToLevels) return S.goToLevels();
-    if (!/level-select\.html$/.test(location.pathname)) location.href = config.levelsScreenUrl;
+    if (!/level-select\.html$/.test(location.pathname)) location.href = window.ScoopsI18n ? ScoopsI18n.withLang(config.levelsScreenUrl) : config.levelsScreenUrl;
   }
   function defaultNext(info) {
     if (info.isLast || info.nextLevel == null) return goToLevels();
