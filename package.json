@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "verify:http": "node scripts/verify-http.mjs",
     "postinstall": "prisma generate",
-    "admin:make": "node scripts/make-admin.mjs"
+    "admin:make": "node scripts/make-admin.mjs",
+    "media:upload": "node scripts/upload-media.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

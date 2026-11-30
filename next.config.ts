@@ -6,6 +6,20 @@ import type { NextConfig } from "next";
    there instead - no code changes needed for the Cloudinary cutover. */
 const mediaBase = process.env.MEDIA_BASE_URL?.replace(/\/$/, "");
 
+/* Cloudinary cutover (see docs/cloudinary-media.md): when the media has
+   been uploaded (scripts/upload-media.mjs) and CLOUDINARY_MEDIA_ENABLED
+   is "true", /ebooks and /videos are served from Cloudinary instead of
+   this deployment. Cloudinary stores audio as the "video" resource type,
+   so .mp3 requests route to the video base and everything else in
+   /ebooks to the image base. The flag keeps this inert until the upload
+   is verified — the app serves media locally until then. */
+const cloudinaryCloud = process.env.CLOUDINARY_CLOUD_NAME;
+const cloudinaryLive =
+  cloudinaryCloud && process.env.CLOUDINARY_MEDIA_ENABLED === "true";
+const cloudinaryBase = cloudinaryLive
+  ? `https://res.cloudinary.com/${cloudinaryCloud}`
+  : null;
+
 /* Static media and artwork never change under a given URL in practice
    (a new export ships new files), so browsers may keep them for a month
    and revalidate in the background for a week after that. This is what
@@ -61,12 +75,36 @@ const nextConfig: NextConfig = {
     return [{ source: "/", destination: "/en", permanent: false }];
   },
   async rewrites() {
+    // beforeFiles, not the default afterFiles: files that exist under
+    // public/ are served by the filesystem BEFORE afterFiles rewrites
+    // run, so an afterFiles media redirect would never fire while the
+    // local copies are still in the repo.
+    if (cloudinaryBase) {
+      return {
+        beforeFiles: [
+          {
+            source: "/ebooks/:path(.*\\.mp3)",
+            destination: `${cloudinaryBase}/video/upload/looply/ebooks/:path`,
+          },
+          {
+            source: "/videos/:path*",
+            destination: `${cloudinaryBase}/video/upload/looply/videos/:path*`,
+          },
+          {
+            source: "/ebooks/:path*",
+            destination: `${cloudinaryBase}/image/upload/looply/ebooks/:path*`,
+          },
+        ],
+      };
+    }
     if (!mediaBase) return [];
-    return [
-      { source: "/ebooks/:path*", destination: `${mediaBase}/ebooks/:path*` },
-      { source: "/videos/:path*", destination: `${mediaBase}/videos/:path*` },
-      { source: "/games/:path*", destination: `${mediaBase}/games/:path*` },
-    ];
+    return {
+      beforeFiles: [
+        { source: "/ebooks/:path*", destination: `${mediaBase}/ebooks/:path*` },
+        { source: "/videos/:path*", destination: `${mediaBase}/videos/:path*` },
+        { source: "/games/:path*", destination: `${mediaBase}/games/:path*` },
+      ],
+    };
   },
   cacheComponents: true,
   partialPrefetching: true,
