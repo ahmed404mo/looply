@@ -46,7 +46,7 @@ export default function LoginForm({ locale }: { locale: Locale }) {
 
   return (
     <AuthShell locale={locale}>
-      <form onSubmit={handleSubmit} className="lr-card" noValidate>
+      <form onSubmit={handleSubmit} className="lr-card lr-card--login" noValidate>
         <div className="lr-heading">
           <p className="lr-eyebrow">{copy.eyebrow}</p>
           <h1>{copy.title}</h1>

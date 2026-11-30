@@ -60,10 +60,37 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
   const [conditions, setConditions] = useState<string[]>([]);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  // The form is one <form> (one submit, one server action) shown as two
+  // screens: step 1 = parent details, step 2 = the child. Sections are hidden
+  // with the `hidden` attribute, so every input stays mounted and keeps its
+  // value for the single submit.
+  const [step, setStep] = useState<1 | 2>(1);
+  const cardRef = useRef<HTMLFormElement>(null);
+  // Switching screens keeps the scroll where the old screen put it; bring
+  // the card's top back into view so step 2 starts at its heading.
+  function goToStep(next: 1 | 2) {
+    setStep(next);
+    requestAnimationFrame(() =>
+      cardRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }),
+    );
+  }
 
   const busy = pending || signingIn;
   const errorFor = (field: RegisterField) => regState.fieldErrors?.[field];
   const isInvalid = (field: RegisterField) => Boolean(errorFor(field));
+
+  const step1Done =
+    parentName.trim().length > 0 && /.+@.+\..+/.test(email) && password.length >= 8;
+
+  // A server-side field error on step 1 (like a taken email) must bring the
+  // parent back to step 1, where the field actually is. Adjusted during
+  // render (React's derived-state pattern), not in an effect.
+  const [seenErrors, setSeenErrors] = useState(regState.fieldErrors);
+  if (regState.fieldErrors !== seenErrors) {
+    setSeenErrors(regState.fieldErrors);
+    const errors = regState.fieldErrors;
+    if (errors && (errors.name || errors.email || errors.password)) setStep(1);
+  }
 
   // Auto sign-in once the account exists, then straight to the role's
   // home (parents land on their dashboard). The attempt is guarded by a
@@ -102,9 +129,7 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
     bad?.focus({ preventScroll: true });
   }, [regState]);
 
-  const step1Done =
-    parentName.trim().length > 0 && /.+@.+\..+/.test(email) && password.length >= 8;
-  const stage = regState.ok ? 3 : step1Done ? 2 : 1;
+  const stage = regState.ok ? 3 : step;
 
   function toggleCondition(label: string) {
     setConditions((current) =>
@@ -116,7 +141,7 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
 
   return (
     <AuthShell locale={locale}>
-      <form action={formAction} className="lr-card" noValidate>
+      <form action={formAction} className="lr-card" noValidate ref={cardRef}>
         <input type="hidden" name="locale" value={locale} />
 
         <div className="lr-heading">
@@ -145,7 +170,7 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
           <div className="lr-path__boy" aria-hidden><i key={stage} className="lr-path__sprite" /></div>
         </div>
 
-        <section className="lr-step" aria-labelledby="lr-step1">
+        <section className="lr-step" aria-labelledby="lr-step1" hidden={step !== 1}>
           <header className="lr-step__head">
             <span className="lr-step__n" aria-hidden>1</span>
             <div>
@@ -244,7 +269,7 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="lr-step" aria-labelledby="lr-step2">
+        <section className="lr-step" aria-labelledby="lr-step2" hidden={step !== 2}>
           <header className="lr-step__head">
             <span className="lr-step__n" aria-hidden>2</span>
             <div>
@@ -387,7 +412,27 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
         </section>
 
 
-        <div className="lr-actions">
+        <div className="lr-actions" hidden={step !== 1}>
+          <ScribbleFillButton
+            type="button"
+            color="#5b1fb0"
+            plate="#7b2fe0"
+            ink="#ffffff"
+            duration={0.5}
+            className="lr-submit"
+            disabled={!step1Done}
+            onClick={() => goToStep(2)}
+          >
+            {copy.continue}
+          </ScribbleFillButton>
+
+          <p className="lr-have-account">
+            {copy.haveAccount}{" "}
+            <a href={`/${locale}/login`}>{copy.signIn}</a>
+          </p>
+        </div>
+
+        <div className="lr-actions" hidden={step !== 2}>
           <div className="lr-consent">
             <label className="lr-consent__row">
               <input
@@ -406,6 +451,17 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
                 {errorFor("consent")}
               </span>
             )}
+          </div>
+
+          <div className="lr-stepnav">
+            <button
+              type="button"
+              className="lr-back"
+              onClick={() => goToStep(1)}
+              disabled={busy}
+            >
+              <span className="lr-back__arrow" aria-hidden>←</span> {copy.back}
+            </button>
           </div>
 
           <ScribbleFillButton
@@ -433,11 +489,6 @@ export default function CreateAccount({ locale }: { locale: Locale }) {
           )}
 
           <p className="lr-trust">{copy.trust}</p>
-
-          <p className="lr-have-account">
-            {copy.haveAccount}{" "}
-            <a href={`/${locale}/login`}>{copy.signIn}</a>
-          </p>
         </div>
       </form>
     </AuthShell>
