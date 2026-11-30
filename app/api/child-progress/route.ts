@@ -5,6 +5,7 @@ import {
 } from "@/features/explorer/server/service";
 import prisma from "@/lib/prisma";
 import { authOptions } from "@/server/auth/options";
+import { checkRateLimit } from "@/server/auth/rate-limit";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
@@ -16,6 +17,11 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  // Write-amplification guard: generous for real play, stops runaway loops.
+  if (!checkRateLimit(`child-progress:${session.user.id}`, 120, 60 * 1000)) {
+    return NextResponse.json({ error: "slow down" }, { status: 429 });
   }
 
   let body: unknown;

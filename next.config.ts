@@ -30,12 +30,32 @@ const MEDIA_SOURCES = [
   "/patterns/:path*",
 ];
 
+/* Baseline security headers on every route. CSP is intentionally left to a
+   follow-up: the app still uses inline scripts/styles in a few ported games,
+   so a policy needs an inventory first (see review notes). */
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains",
+  },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
+
 const nextConfig: NextConfig = {
   async headers() {
-    return MEDIA_SOURCES.map((source) => ({
-      source,
-      headers: [CACHE_HEADER],
-    }));
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      ...MEDIA_SOURCES.map((source) => ({
+        source,
+        headers: [CACHE_HEADER],
+      })),
+    ];
   },
   async redirects() {
     return [{ source: "/", destination: "/en", permanent: false }];
