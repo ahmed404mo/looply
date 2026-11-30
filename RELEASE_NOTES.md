@@ -332,3 +332,7 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 ## r64 (2026-11-30) — question audio plays on its own when the question appears
 
 - Ahmed asked for the books' questions to speak automatically, without pressing play. They were designed to (openQuiz -> speakQuestion), but the spread effect re-ran the moment the quiz opened — quizSpread is one of its deps — and its first act was stopPlayback(), pausing the question clip in the same instant it started; a question only ever spoke after tapping the sound button. The effect now returns early while the quiz overlay is open (the quiz owns the audio: question clip, then the right/wrong/win sounds), and page narration order is untouched. Verified by the full gate (72 tests) and live: the question voice starts by itself when the overlay appears.
+
+## r65 (2026-11-30) — reader control bar: prev/next buttons swap places
+
+- At Ahmed's request the two page-turn buttons in the book reader's control bar traded places: "Previous page" now sits first in the bar and "Next page" last. Each button moved as a whole — same handler, same aria-label, same direction-aware icon — and nothing else in the bar (play/pause, mute, page counter) or the reader changed. The bar is shared by every book and locale, so the swap applies to all books in English and Arabic alike.

@@ -754,11 +754,11 @@ export default function InteractiveBook({
       ) : null}
 
       <div className="controls-bar" aria-label="Book controls">
-        <button type="button" className="ctrl-btn" onClick={nextPage} aria-label="Next page">
+        <button type="button" className="ctrl-btn" onClick={prevPage} aria-label="Previous page">
           {rtl ? (
-            <ArrowLeft className="ib-icon" aria-hidden size={20} />
-          ) : (
             <ArrowRight className="ib-icon" aria-hidden size={20} />
+          ) : (
+            <ArrowLeft className="ib-icon" aria-hidden size={20} />
           )}
         </button>
         <button type="button" className="ctrl-btn" onClick={togglePlay} aria-label={playing ? "Pause narration" : "Play narration"} aria-busy={audioLoading}>
@@ -780,11 +780,11 @@ export default function InteractiveBook({
         <span className="page-num" dir="ltr">
           {sheet} / {numSheets}
         </span>
-        <button type="button" className="ctrl-btn" onClick={prevPage} aria-label="Previous page">
+        <button type="button" className="ctrl-btn" onClick={nextPage} aria-label="Next page">
           {rtl ? (
-            <ArrowRight className="ib-icon" aria-hidden size={20} />
-          ) : (
             <ArrowLeft className="ib-icon" aria-hidden size={20} />
+          ) : (
+            <ArrowRight className="ib-icon" aria-hidden size={20} />
           )}
         </button>
       </div>
