@@ -308,3 +308,26 @@
   .dashboard-shell .dash-mascot,
   .dashboard-shell .strip-star{animation:none}
 }
+
+/* r48 fixes from parent screenshots:
+   1) The next-step card collapsed to its padding on desktop. It is a grid
+      item of .L-main (a height:100vh grid) with overflow:hidden, which
+      zeroes a grid item's automatic minimum size — Chrome then sized the
+      row to ~48px and centre-clipped the mascot, heading and button.
+      Rows now size to their content everywhere in the dashboard grid.
+   2) The dashboard's own scrollers get a slim neutral scrollbar. The site
+      paints page scrollbar thumbs brand-purple (globals.css), and some
+      browsers paint this column's bar wide and purple; a parent should
+      never see a fat purple stripe down the dashboard. */
+.dashboard-shell .L-main{grid-auto-rows:max-content}
+.dashboard-shell .L-main,
+.dashboard-shell .L-nav{scrollbar-width:thin;scrollbar-color:#D9C7F5 transparent}
+.dashboard-shell .L-main::-webkit-scrollbar,
+.dashboard-shell .L-nav::-webkit-scrollbar{width:10px;height:10px}
+.dashboard-shell .L-main::-webkit-scrollbar-track,
+.dashboard-shell .L-nav::-webkit-scrollbar-track{background:transparent}
+.dashboard-shell .L-main::-webkit-scrollbar-thumb,
+.dashboard-shell .L-nav::-webkit-scrollbar-thumb{
+  background-color:#D9C7F5;background-clip:content-box;
+  border:2px solid transparent;border-radius:999px;
+}
