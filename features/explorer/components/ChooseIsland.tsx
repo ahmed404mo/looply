@@ -546,7 +546,20 @@ export default function ChooseIsland({
                     </button>
                   );
                 if (kind === "game")
-                  return (
+                  // The Down island's games live on the journey map: its
+                  // tile opens the map, and the three games are its
+                  // stations. Other islands keep the direct game link.
+                  return key === "happy" ? (
+                    <Link
+                      key={game}
+                      href={`/${locale}/journey/${childId}`}
+                      className="ci-game"
+                      style={style}
+                      aria-label={tileLabel}
+                    >
+                      {tile}
+                    </Link>
+                  ) : (
                     <a
                       key={game}
                       href={`${island.gamePath}?lang=${locale}&returnTo=${encodeURIComponent(`/${locale}/child/${childId}`)}`}
