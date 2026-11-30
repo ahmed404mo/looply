@@ -2,6 +2,11 @@
 
 /* eslint-disable @next/next/no-img-element -- exported book artwork is served from /public/ebooks */
 import type { EbookData, EbookPage } from "@/features/explorer/ebooks";
+import {
+  getCachedAudio,
+  preloadAudio,
+  setCachedAudioMuted,
+} from "@/features/explorer/audio-cache";
 import type { Locale } from "@/lib/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -124,26 +129,14 @@ export default function InteractiveBook({
   const rtl = locale === "ar";
 
   // One unified audio system: every clip in the chapter (narration,
-  // question audio, win/wrong/question sfx) is preloaded into a cache of
-  // Audio elements, so turning a page plays instantly instead of waiting
-  // on the network, and the play button shows a spinner while a clip is
-  // still buffering.
-  const audioCacheRef = useRef<Map<string, HTMLAudioElement>>(new Map());
+  // question audio, win/wrong/question sfx) plays from the shared audio
+  // cache (../audio-cache), which the chapter-select screen already warmed
+  // before the reader opened — so turning a page plays instantly instead
+  // of waiting on the network, and the play button shows a spinner while
+  // a clip is still buffering.
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
-  const mutedRef = useRef(false);
   const [audioLoading, setAudioLoading] = useState(false);
-
-  const getAudio = useCallback((src: string) => {
-    let el = audioCacheRef.current.get(src);
-    if (!el) {
-      el = new Audio();
-      el.preload = "auto";
-      el.src = src;
-      el.muted = mutedRef.current;
-      audioCacheRef.current.set(src, el);
-    }
-    return el;
-  }, []);
+  const getAudio = getCachedAudio;
   const timersRef = useRef<number[]>([]);
   const closeTimerRef = useRef<number | null>(null);
   const directionRef = useRef(0);
@@ -198,13 +191,14 @@ export default function InteractiveBook({
 
   // Preload the whole chapter's audio up front (loading files needs no
   // user gesture; only playback does), so page turns never wait on audio.
+  // Usually a no-op: the chapter-select screen already warmed the cache.
   useEffect(() => {
     const srcs = new Set<string>();
     Object.values(book.narration).forEach((n) => n?.src && srcs.add(n.src));
     Object.values(book.questionAudio ?? {}).forEach((src) => src && srcs.add(src));
     Object.values(book.sfx).forEach((src) => src && srcs.add(src));
-    srcs.forEach((src) => getAudio(src).load());
-  }, [book, getAudio]);
+    preloadAudio(srcs);
+  }, [book]);
 
   const stopPlayback = useCallback(() => {
     clearTimers();
@@ -459,10 +453,7 @@ export default function InteractiveBook({
   }, [flipForward, numSheets, sheet]);
 
   useEffect(() => {
-    mutedRef.current = muted;
-    audioCacheRef.current.forEach((el) => {
-      el.muted = muted;
-    });
+    setCachedAudioMuted(muted);
   }, [muted]);
 
   useEffect(() => {

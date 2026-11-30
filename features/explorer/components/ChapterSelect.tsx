@@ -1,10 +1,16 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- exported book artwork is served from /public/ebooks */
-import type { EbookChapter, EbookData } from "@/features/explorer/ebooks";
+import {
+  chapterBook,
+  type EbookChapter,
+  type EbookData,
+} from "@/features/explorer/ebooks";
+import { preloadAudio } from "@/features/explorer/audio-cache";
 import type { Locale } from "@/lib/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { ArrowLeft, BookOpen, Check, Lock } from "lucide-react";
 
 import "@/styles/chapter-select.css";
@@ -61,6 +67,41 @@ export default function ChapterSelect({
     book.storyPages.filter(
       (p) => p.slide >= ch.slides[0] && p.slide <= ch.slides[1],
     ).length;
+
+  // Warm the shared audio cache before the reader opens, so narration
+  // starts instantly on the first page turn: the first open chapter warms
+  // while this screen idles, and any chapter warms the moment its card is
+  // touched or hovered.
+  const warmChapter = (ch: EbookChapter) => {
+    const scoped = chapterBook(book, ch);
+    const srcs = new Set<string>();
+    Object.values(scoped.narration).forEach((n) => n?.src && srcs.add(n.src));
+    Object.values(scoped.questionAudio ?? {}).forEach(
+      (src) => src && srcs.add(src),
+    );
+    Object.values(scoped.sfx).forEach((src) => src && srcs.add(src));
+    preloadAudio(srcs);
+  };
+
+  useEffect(() => {
+    const firstOpen = chapters.find((ch, i) => {
+      const prev = chapters[i - 1];
+      return !(!!childId && !!prev && !progress[prev.key]?.completed);
+    });
+    if (!firstOpen) return;
+    const idle =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(() => warmChapter(firstOpen))
+        : window.setTimeout(() => warmChapter(firstOpen), 600);
+    return () => {
+      if (typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idle as number);
+      } else {
+        window.clearTimeout(idle as number);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <section
@@ -155,6 +196,8 @@ export default function ChapterSelect({
               role="listitem"
               className="chsel-card"
               href={`/${locale}/book/${book.key}/${ch.key}${child}`}
+              onPointerEnter={() => warmChapter(ch)}
+              onPointerDown={() => warmChapter(ch)}
             >
               {inner}
             </Link>
