@@ -37,10 +37,15 @@ export async function validateSessionUser(
   return session;
 }
 
-/** Server-only gate used by layouts, pages and Server Actions. */
+/**
+ * Server-only gate used by layouts, pages and Server Actions.
+ * `signedOutPath` overrides where a visitor with no session is sent —
+ * content routes point it at registration so content never opens directly.
+ */
 export async function requireSession(
   locale: string,
   roles?: readonly AppRole[],
+  signedOutPath?: string,
 ): Promise<Session> {
   // NextAuth creates a CSRF token with crypto.randomBytes before reading the
   // session. Under Cache Components that counts as unstable prerender data, so
@@ -48,7 +53,7 @@ export async function requireSession(
   await connection();
   const session = await validateSessionUser(await getServerSession(authOptions));
   if (!session?.user?.id || !session.user.role) {
-    redirect(`/${locale}/login`);
+    redirect(signedOutPath ?? `/${locale}/login`);
   }
 
   const role = session.user.role as AppRole;
