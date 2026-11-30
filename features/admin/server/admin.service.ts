@@ -26,6 +26,8 @@ export async function getAdminOverview(locale: Locale, query = "", withKids = fa
     users,
     children,
     admins,
+    disabledCount,
+    noKidsCount,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: "PARENT" } }),
@@ -86,6 +88,8 @@ export async function getAdminOverview(locale: Locale, query = "", withKids = fa
       orderBy: { createdAt: "asc" },
       select: { id: true, name: true, email: true, createdAt: true },
     }),
+    prisma.user.count({ where: { disabledAt: { not: null } } }),
+    prisma.user.count({ where: { role: "PARENT", children: { none: {} } } }),
   ]);
 
   const completed = sessions.filter((item) => item.endTime);
@@ -125,6 +129,8 @@ export async function getAdminOverview(locale: Locale, query = "", withKids = fa
       stories,
       newSignups,
       previousSignups,
+      disabled: disabledCount,
+      noKids: noKidsCount,
       avgMinutes: completed.length
         ? Math.round(totalMinutes / completed.length)
         : 0,

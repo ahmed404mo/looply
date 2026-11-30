@@ -47,14 +47,10 @@ export default function DashboardShell({
         { id: "settings", label: parentDesign.nav.settings, href: `${currentPath}#dash-settings`, icon: "gear" },
       ]
     : [
-        { id: "overview", label: adminDesign.nav.overview, href: `${currentPath}#dash-home`, icon: "home" },
-        { id: "reports", label: adminDesign.nav.reports, href: `${currentPath}#dash-stats`, icon: "chart" },
-        { id: "content", label: adminDesign.nav.content, href: `${currentPath}#dash-explorers`, icon: "book" },
-        { id: "families", label: adminDesign.nav.families, href: `${currentPath}#dash-families`, icon: "users" },
-        { id: "roles", label: adminDesign.nav.roles, href: `${currentPath}#dash-roles`, icon: "shield" },
-        // The #dash-support card is the live activity feed ("Around
-        // Looply"), not a support inbox — label it as what it is.
-        { id: "support", label: adminDesign.statesTitle, href: `${currentPath}#dash-support`, icon: "chat" },
+        { id: "overview", label: copy.admin.overview.title, href: `${currentPath}#dash-home`, icon: "home" },
+        { id: "families", label: copy.admin.overview.navFamilies, href: `${currentPath}#dash-families`, icon: "users" },
+        { id: "children", label: copy.admin.overview.navChildren, href: `${currentPath}#dash-explorers`, icon: "book" },
+        { id: "admins", label: copy.admin.overview.navAdmins, href: `${currentPath}#dash-roles`, icon: "shield" },
       ];
 
   const activeId = isParent ? "home" : "overview";
@@ -76,12 +72,6 @@ export default function DashboardShell({
   );
 
   const languageToggle = <DashboardLanguageSwitcher locale={locale} />;
-
-  const bell = (
-    <span className="pill icon-btn" aria-hidden>
-      {dashboardIcon("bell")}
-    </span>
-  );
 
   const header = isParent ? (
     <header className="L-top" data-layer="header">
@@ -123,11 +113,8 @@ export default function DashboardShell({
     </header>
   ) : (
     <header className="L-top" data-layer="header">
-      <div className="search">{adminDesign.search}</div>
-      <div className="row">
-        {bell}
-        {languageToggle}
-      </div>
+      <h2 style={{ fontSize: 22 }}>{copy.admin.overview.title}</h2>
+      <div className="row">{languageToggle}</div>
     </header>
   );
 

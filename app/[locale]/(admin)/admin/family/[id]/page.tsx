@@ -15,6 +15,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import "@/styles/dashboards.css";
+import "@/styles/admin.css";
 
 type FamilyProps = { params: Promise<{ locale: string; id: string }> };
 
@@ -44,12 +45,12 @@ export default async function AdminFamilyPage({ params }: FamilyProps) {
 
   return (
     <DashboardShell locale={locale} section="admin" name={session.user.name ?? ""}>
-      <div className="row sp">
-        <div>
-          <Link href={`/${locale}/admin`} className="sub">
+      <div className="adm">
+        <header className="adm-head">
+          <Link href={`/${locale}/admin`} className="adm-back">
             {manage.familyBack}
           </Link>
-          <h1 style={{ fontSize: 32, marginTop: 8 }}>
+          <h1 style={{ marginTop: 8 }}>
             {user.name}{" "}
             {user.disabledAt ? (
               <span className="tag w">{manage.disabledTag}</span>
@@ -61,18 +62,54 @@ export default async function AdminFamilyPage({ params }: FamilyProps) {
             {dateFormat.format(user.createdAt)} ·{" "}
             {manage.childrenCount.replace("{n}", String(children.length))}
           </p>
-        </div>
-      </div>
+        </header>
 
-      <div className="g2">
-        <div className="card">
+        <section className="adm-panel">
+          <h2>{copy.overview.childrenSection}</h2>
+          {children.length === 0 ? (
+            <p className="sub">{copy.design.empty}</p>
+          ) : (
+            <ul className="adm-list">
+              {children.map((child) => (
+                <li key={child.id} className="adm-item adm-item--stack">
+                  <div className="adm-item__main">
+                    <b>{child.name}</b>
+                    <small>
+                      {manage.storiesLabel}: {child.storiesRead} ·{" "}
+                      {manage.sessionsLabel}: {child.sessions} ·{" "}
+                      {manage.minutesLabel}: {child.minutes} ·{" "}
+                      {copy.design.table.energy}: {child.energy} ·{" "}
+                      {copy.design.table.stars}: {child.tokens}
+                    </small>
+                    {child.islands.length > 0 && (
+                      <span className="adm-item__tags">
+                        {child.islands.map((island) => (
+                          <span
+                            key={island.islandName}
+                            className={`tag${island.isStoryCompleted ? "" : " d"}`}
+                          >
+                            {island.islandName}
+                            {island.isStoryCompleted ? " ✓" : ""}
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                  <RefillEnergyForm locale={locale} childId={child.id} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="adm-panel">
           <h2>{manage.resetTitle}</h2>
           {user.role === "ADMIN" ? (
             <p className="sub">{manage.protectedAccount}</p>
           ) : (
             <>
               <p className="sub">{manage.resetHint}</p>
-              <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
+              <div style={{ display: "grid", gap: 12, marginTop: 4 }}>
                 <ResetPasswordForm locale={locale} userId={user.id} />
                 <DisableAccountForm
                   locale={locale}
@@ -82,10 +119,10 @@ export default async function AdminFamilyPage({ params }: FamilyProps) {
               </div>
             </>
           )}
-        </div>
+        </section>
 
         {user.role === "ADMIN" ? null : (
-          <div className="card">
+          <section className="adm-panel adm-danger">
             <h2>{manage.deleteTitle}</h2>
             <p className="sub">{manage.deleteHint}</p>
             <DeleteFamilyForm
@@ -97,46 +134,8 @@ export default async function AdminFamilyPage({ params }: FamilyProps) {
               sessions={totals.sessions}
               chapters={totals.chapters}
             />
-          </div>
+          </section>
         )}
-
-        <div className="card">
-          <h2>{copy.design.explorersTitle}</h2>
-          {children.length === 0 ? (
-            <p className="sub">{copy.design.empty}</p>
-          ) : (
-            children.map((child) => (
-              <div
-                key={child.id}
-                style={{ borderTop: "1px solid var(--lil)", padding: "14px 0" }}
-              >
-                <div className="row sp">
-                  <b>{child.name}</b>
-                  <RefillEnergyForm locale={locale} childId={child.id} />
-                </div>
-                <p className="sub" style={{ margin: "6px 0" }}>
-                  {manage.storiesLabel}: {child.storiesRead} ·{" "}
-                  {manage.sessionsLabel}: {child.sessions} ·{" "}
-                  {manage.minutesLabel}: {child.minutes} · {copy.design.table.energy}:{" "}
-                  {child.energy} · {copy.design.table.stars}: {child.tokens}
-                </p>
-                {child.islands.length > 0 && (
-                  <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-                    {child.islands.map((island) => (
-                      <span
-                        key={island.islandName}
-                        className={`tag${island.isStoryCompleted ? "" : " d"}`}
-                      >
-                        {island.islandName}
-                        {island.isStoryCompleted ? " ✓" : ""}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </div>
       </div>
     </DashboardShell>
   );
