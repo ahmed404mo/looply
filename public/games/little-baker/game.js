@@ -28,10 +28,10 @@ const FROSTED = {
   },
   // كيك فانيليا
   vanilla: {
-    chocolate:  { src: p('final vanillia frosted/chocolate.png'),  w: 508, h: 600, box: [71, 42, 467, 533] },
+    chocolate:  { src: p('final vanillia frosted/chocolate.webp'),  w: 508, h: 600, box: [71, 42, 467, 533] },
     lotus:      { src: p('final vanillia frosted/luts.webp'),       w: 486, h: 607, box: [37, 51, 436, 542] },
-    strawberry: { src: p('final vanillia frosted/strawberry.png'), w: 477, h: 573, box: [56, 29, 452, 518] },
-    vanilla:    { src: p('final vanillia frosted/vanilla.png'),    w: 495, h: 616, box: [42, 83, 441, 574] },
+    strawberry: { src: p('final vanillia frosted/strawberry.webp'), w: 477, h: 573, box: [56, 29, 452, 518] },
+    vanilla:    { src: p('final vanillia frosted/vanilla.webp'),    w: 495, h: 616, box: [42, 83, 441, 574] },
   },
 };
 
@@ -59,7 +59,7 @@ function toppedMeta(flavor, cream, topping) {
   // ملف واحد اسمه فيه شرطة زيادة (strawberry-): لو غيّرتي اسمه امسحي السطر ده
   const dash = flavor === 'chocolate' && cream === 'strawberry' && topping === 'strawberry' ? '-' : '';
   return {
-    src: p(`cake bss/decorated_cakes/cup_${baseName}_${creamName}_${topping}${dash}.png`),
+    src: p(`cake bss/decorated_cakes/cup_${baseName}_${creamName}_${topping}${dash}.webp`),
     w: 500,
     h: 500,
     box: TOPPED_BOX[flavor][cream][topping],
@@ -95,7 +95,7 @@ const OPEN = {
   creams: ['chocolate', 'vanilla'],
   toppings: ['raspberry', 'strawberry'],
 };
-const LOCK_SRC = p('game play screen/lock.png');
+const LOCK_SRC = p('game play screen/lock.webp');
 
 // الكيكة المطلوبة (الباص): cup_vanillabase_vanillacream_strawberry.webp
 // لو الكيكة اللي اتعملت مطابقة لده يبقى Winner، غير كده You lose
