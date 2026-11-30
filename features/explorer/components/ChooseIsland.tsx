@@ -7,6 +7,7 @@ import {
   explorerContent,
 } from "@/features/explorer/content";
 import type { Locale } from "@/lib/i18n";
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -29,8 +30,7 @@ const ISLANDS = {
       "/child-islands/happy-game-2.webp",
       "/child-islands/happy-game-3.webp",
     ],
-    // Tile art order here is video / game / story; links follow the art.
-    links: ["video", "/games/little-baker/index.html", null],
+    gamePath: "/games/little-baker/index.html",
     ratios: [1.0061, 1.0245, 0.9071],
     bottom: "11vh",
     contentIndex: 2,
@@ -44,7 +44,7 @@ const ISLANDS = {
       "/child-islands/flash-game-2.webp",
       "/child-islands/flash-game-3.webp",
     ],
-    links: ["/games/scoops/index.html", null, null],
+    gamePath: "/games/scoops/index.html",
     ratios: [1.1029, 1.0702, 1.0812],
     bottom: "24vh",
     contentIndex: 0,
@@ -58,9 +58,7 @@ const ISLANDS = {
       "/child-islands/blue-game-2.webp",
       "/child-islands/blue-game-3.webp",
     ],
-    // Tile order is video / game / story: the Games tile now opens the
-    // swimming game; video and story tiles fall back to the island book.
-    links: [null, "/games/swimming/index.html", null],
+    gamePath: "/games/swimming/index.html",
     ratios: [0.839, 0.8417, 0.6678],
     bottom: "12vh",
     contentIndex: 1,
@@ -72,7 +70,7 @@ const ISLANDS = {
     bg: string;
     back: string;
     games: readonly string[];
-    links: readonly (string | null)[];
+    gamePath: string;
     ratios: readonly number[];
     bottom: string;
     contentIndex: number;
@@ -136,6 +134,33 @@ export default function ChooseIsland({
     ORDER.find((key) => key === initialIsland) ?? null,
   );
   const [video, setVideo] = useState<string | null>(null);
+  const [videoIsland, setVideoIsland] = useState<IslandKey | null>(null);
+  // Live copy of the milestone flags: finishing the room video unlocks the
+  // story tile immediately, without waiting for a page reload.
+  const [progress, setProgress] = useState(progressByIsland);
+
+  /** Step 1 of the island order: a finished video unlocks the story. */
+  const handleVideoEnded = async () => {
+    if (!videoIsland) return;
+    const islandName = ISLAND_NAMES[ISLANDS[videoIsland].contentIndex];
+    try {
+      const res = await fetch("/api/island-progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ childId, islandName }),
+      });
+      if (res.ok) {
+        const flags = (await res.json()) as {
+          video: boolean;
+          story: boolean;
+          game: boolean;
+        };
+        setProgress((prev) => ({ ...prev, [islandName]: flags }));
+      }
+    } catch {
+      // Offline or expired session: the server flags win on next load.
+    }
+  };
   // Arriving from the map (client navigation) can reuse a cached render of
   // this page, so also read the island straight from the address bar.
   useEffect(() => {
@@ -397,7 +422,7 @@ export default function ChooseIsland({
               locale={locale}
               timeLeftMs={timeLeftMs}
               stars={(() => {
-                const flags = progressByIsland[islandName] ?? {
+                const flags = progress[islandName] ?? {
                   video: false,
                   story: false,
                   game: false,
@@ -417,7 +442,25 @@ export default function ChooseIsland({
 
             <div className="ci-row" style={{ bottom: island.bottom }}>
               {island.games.map((game, index) => {
-                const dest = island.links[index];
+                // Island order is video -> story -> game, keyed by each
+                // tile's own label so the art order can differ per island:
+                // the story stays locked until the video is finished, and
+                // the game stays locked until the story is finished. A
+                // locked tile never navigates anywhere.
+                const flags = progress[islandName] ?? {
+                  video: false,
+                  story: false,
+                  game: false,
+                };
+                const kind =
+                  index === TAGS[key].indexOf("Watch & learn")
+                    ? "video"
+                    : index === TAGS[key].indexOf("Games")
+                      ? "game"
+                      : "story";
+                const locked =
+                  (kind === "story" && !flags.video) ||
+                  (kind === "game" && !flags.story);
                 // Every island's tiles carry a live label in the site font,
                 // one language per locale. Happy sits on baked cloud plates,
                 // Blue on its name plates (baked text removed from the art),
@@ -433,11 +476,29 @@ export default function ChooseIsland({
                   <>
                     <img src={game} alt="" />
                     {tag}
+                    {locked && (
+                      <span className="ci-lock" aria-hidden>
+                        <Lock className="size-4" strokeWidth={2.5} />
+                      </span>
+                    )}
                   </>
                 );
                 const style = { "--ar": island.ratios[index] } as CSSProperties;
                 const tileLabel = `${label(key)} ${index + 1}`;
-                if (dest === "video")
+                if (locked)
+                  return (
+                    <button
+                      key={game}
+                      type="button"
+                      disabled
+                      className="ci-game is-locked"
+                      style={style}
+                      aria-label={`${tileLabel} — ${locale === "ar" ? "مقفل" : "Locked"}`}
+                    >
+                      {tile}
+                    </button>
+                  );
+                if (kind === "video")
                   return (
                     <button
                       key={game}
@@ -445,18 +506,19 @@ export default function ChooseIsland({
                       className="ci-game"
                       style={style}
                       aria-label={tileLabel}
-                      onClick={() =>
-                        setVideo(`/videos/happy-intro-${locale}.mp4`)
-                      }
+                      onClick={() => {
+                        setVideoIsland(key);
+                        setVideo(`/videos/happy-intro-${locale}.mp4`);
+                      }}
                     >
                       {tile}
                     </button>
                   );
-                if (dest)
+                if (kind === "game")
                   return (
                     <a
                       key={game}
-                      href={dest}
+                      href={`${island.gamePath}?lang=${locale}`}
                       className="ci-game"
                       style={style}
                       aria-label={tileLabel}
@@ -494,6 +556,7 @@ export default function ChooseIsland({
             controls
             autoPlay
             playsInline
+            onEnded={handleVideoEnded}
             onClick={(e) => e.stopPropagation()}
           />
           <button

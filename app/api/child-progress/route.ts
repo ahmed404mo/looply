@@ -1,3 +1,8 @@
+import type { IslandName } from "@/features/explorer/content";
+import {
+  completeStory,
+  LockedStoryError,
+} from "@/features/explorer/server/service";
 import prisma from "@/lib/prisma";
 import { authOptions } from "@/server/auth/options";
 import { getServerSession } from "next-auth";
@@ -65,5 +70,31 @@ export async function POST(req: Request) {
       ...(completed === true ? { completed: true } : {}),
     },
   });
+  // Island order (video -> story -> game): finishing every chapter of an
+  // island's book claims the story step. The claim itself enforces the
+  // order — it only lands once the island video was watched; if the book
+  // was finished first, the island-progress route claims it after the
+  // video instead. Either way the stars are awarded exactly once.
+  if (completed === true) {
+    const finished = await prisma.chapterProgress.count({
+      where: { childId, bookKey, completed: true },
+    });
+    if (finished >= CHAPTERS.size) {
+      const islandName = (
+        {
+          adam: "ADHD",
+          omar: "Autism",
+          tala: "Down syndrome",
+        } as Record<string, IslandName>
+      )[bookKey];
+      if (islandName) {
+        try {
+          await completeStory(childId, islandName);
+        } catch (error) {
+          if (!(error instanceof LockedStoryError)) throw error;
+        }
+      }
+    }
+  }
   return NextResponse.json({ ok: true });
 }

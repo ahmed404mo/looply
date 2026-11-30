@@ -10,6 +10,13 @@
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
+    // Language: the island room passes ?lang=ar for Arabic explorers.
+    const LANG = new URLSearchParams(location.search).get('lang') === 'ar' ? 'ar' : 'en';
+    const STR = {
+        en: { finish: 'FINISH', boost: 'BOOST (Space)', title: 'Swimming Girl', selectLevel: 'SELECT LEVEL', paused: 'GAME PAUSED', level: 'Level ' },
+        ar: { finish: 'النهاية', boost: 'انطلاق (مسافة)', title: 'فتاة السباحة', selectLevel: 'اختار المستوى', paused: 'إيقاف مؤقت', level: 'المستوى ' },
+    }[LANG];
+    if (LANG === 'ar') document.documentElement.lang = 'ar';
     const TAU = Math.PI * 2;
 
     // Fixed virtual logical height; virtual width adapts dynamically to screen aspect ratio
@@ -1838,7 +1845,7 @@
         ctx.fillStyle = g; rr(chipX - chipW / 2, WATER_TOP + 14, chipW, 32, 16); ctx.fill();
         noShadow();
         ctx.restore();
-        text('FINISH', chipX, WATER_TOP + 30, 18, '#ffffff', { weight: 900 });
+        text(STR.finish, chipX, WATER_TOP + 30, 18, '#ffffff', { weight: 900 });
     }
 
     // ---------------- Obstacles & Items ----------------
@@ -2060,7 +2067,7 @@
             ctx.fillStyle = bgGrad;
             rr(barX + 44, barY, fillW, barH, barH / 2); ctx.fill();
         }
-        text('BOOST (Space)', barX + 44 + barW / 2, barY + barH / 2, 13, '#ffffff', { weight: 700 });
+        text(STR.boost, barX + 44 + barW / 2, barY + barH / 2, 13, '#ffffff', { weight: 700 });
 
         // Utility Buttons (Pause, Sound, Fullscreen on top left) - larger & frameless
         iconButton('pause', 'pause', 52, 54, 62);
@@ -2116,7 +2123,7 @@
                 : 80;
             playY = 185 + logoH + 58 + playH / 2;
         } else {
-            text('Swimming Girl', cx, 270, 72, '#ffffff', { shadow: true, shadowBlur: 26, weight: 900 });
+            text(STR.title, cx, 270, 72, '#ffffff', { shadow: true, shadowBlur: 26, weight: 900 });
             playY = 440;
         }
 
@@ -2175,7 +2182,7 @@
             drawSprite('level_title', V_WIDTH / 2 - titleW / 2, 35, titleW, titleH);
             noShadow();
         } else {
-            text('SELECT LEVEL', V_WIDTH / 2, 68, 56, '#ffffff', { shadow: true, shadowBlur: 24, weight: 900 });
+            text(STR.selectLevel, V_WIDTH / 2, 68, 56, '#ffffff', { shadow: true, shadowBlur: 24, weight: 900 });
         }
 
         // Back Button (User's blue_arrow asset) - larger & frameless
@@ -2257,8 +2264,8 @@
         const w = 460, h = 380, cx = V_WIDTH / 2, cy = V_HEIGHT / 2;
         glass(cx - w / 2, cy - h / 2, w, h, 32);
 
-        text('GAME PAUSED', cx, cy - 105, 46, '#ffffff', { shadow: true, shadowBlur: 16, weight: 900 });
-        text('Level ' + (currentLevel + 1), cx, cy - 54, 22, C.muted, { weight: 600 });
+        text(STR.paused, cx, cy - 105, 46, '#ffffff', { shadow: true, shadowBlur: 16, weight: 900 });
+        text(STR.level + (currentLevel + 1), cx, cy - 54, 22, C.muted, { weight: 600 });
 
         // Standalone frameless action buttons (larger & clean)
         imageButton('resume', 'play_btn', cx, cy + 20, 260, 86);

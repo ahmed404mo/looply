@@ -217,3 +217,50 @@
 [dir="rtl"] .dashboard-shell th { text-align: right; }
 [dir="rtl"] .dashboard-shell .thumb { margin-right: 0; margin-left: 10px; }
 
+
+/* r41 professional theme: the parent/admin area keeps the brand purple but
+   trades the candy export chrome for a calm, work-focused surface — white
+   cards on a cool neutral ground, hairline borders, soft shadows, lighter
+   type weights, and visible focus everywhere. Appended on purpose: the
+   export above stays intact and this layer restyles it. */
+.dashboard-shell{
+  --bg:#F5F5F8;--side:#FFFFFF;--card:#FFFFFF;--line:#E4E1EE;
+  --ink:#241A3F;--mute:#6B6480;--sand:#EFEDF5;--lil:#F0EAFB;
+}
+.dashboard-shell .L-nav{border-right:1px solid var(--line)}
+[dir="rtl"] .dashboard-shell .L-nav{border-right:1px solid var(--line)}
+.dashboard-shell .L-top{border-bottom:1px solid var(--line)}
+.dashboard-shell h1,
+.dashboard-shell h2,
+.dashboard-shell h3,
+.dashboard-shell .big{font-family:var(--font-body);letter-spacing:-0.01em}
+.dashboard-shell .logo{font-family:var(--font-display)}
+.dashboard-shell .card{
+  border-radius:18px;
+  box-shadow:0 1px 2px rgba(36,26,63,.04),0 10px 30px -18px rgba(36,26,63,.18);
+}
+.dashboard-shell .child-row,
+.dashboard-shell .stat{
+  background:var(--card);
+  box-shadow:0 1px 2px rgba(36,26,63,.04),0 8px 22px -16px rgba(36,26,63,.16);
+}
+.dashboard-shell .stat{border-radius:16px}
+.dashboard-shell .stat b{font-family:var(--font-body);font-size:28px;color:var(--ink)}
+.dashboard-shell .btn{
+  box-shadow:0 1px 2px rgba(36,26,63,.18),0 6px 16px -8px rgba(123,47,224,.55);
+  transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out);
+}
+.dashboard-shell .btn:hover{transform:translateY(-1px)}
+.dashboard-shell .btn:active{transform:translateY(0)}
+.dashboard-shell .nav a{border-radius:12px;font-weight:700}
+.dashboard-shell .nav a:not(.on):hover{background:var(--lil)}
+.dashboard-shell td{font-weight:600}
+.dashboard-shell th{text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.dashboard-shell tbody tr{transition:background var(--dur-fast) var(--ease-out)}
+.dashboard-shell tbody tr:hover td{background:#FAF9FD}
+.dashboard-shell .search{background:#fff;border:1px solid var(--line)}
+.dashboard-shell .hero{border-radius:18px;border:1px solid var(--line)}
+.dashboard-shell .sidecard{border-radius:18px}
+.dashboard-shell :is(a,button,input,select,textarea):focus-visible{
+  outline:2px solid var(--pur);outline-offset:2px;
+}
