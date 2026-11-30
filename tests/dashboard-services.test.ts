@@ -70,6 +70,7 @@ const parentChildren = () => {
         },
       ],
       playSessions: [{ startTime: started, endTime: ended }],
+      chapterProgress: [{ completed: true }],
     },
     {
       id: "c2",
@@ -80,6 +81,7 @@ const parentChildren = () => {
       createdAt: new Date("2026-02-01"),
       islandProgress: [],
       playSessions: [],
+      chapterProgress: [],
     },
   ];
 };
@@ -121,6 +123,7 @@ describe("getDashboardData — بيانات ولي الأمر", () => {
       minutes: 20,
       minutesToday: 20,
       streak: 1,
+      storiesRead: 1,
     });
     expect(data.children[0].week).toHaveLength(7);
     expect(data.children[0].skills[0].percent).toBe(67);

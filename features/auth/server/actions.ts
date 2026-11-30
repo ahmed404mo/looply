@@ -2,7 +2,11 @@
 import "server-only";
 
 
+import { explorerContent } from "@/features/explorer/content";
 import { isLocale } from "@/lib/i18n";
+import { hashPassword, verifyPassword } from "@/server/auth/password";
+import { requireSession } from "@/server/auth/guards";
+import prisma from "@/lib/prisma";
 import { siteCopy } from "@/messages";
 import { readRegisterInput, validateRegisterInput } from "../schemas/register";
 import { validateNewPassword, validateResetEmail } from "../schemas/reset";
@@ -156,4 +160,36 @@ export async function resetPasswordAction(
     });
     return { message: copy.error };
   }
+}
+
+/**
+ * Signed-in password change from the parent dashboard settings card. The
+ * current password gates the change, so a stolen session alone is not enough.
+ */
+export async function changePasswordAction(
+  _previous: { ok?: boolean; message?: string },
+  formData: FormData,
+): Promise<{ ok?: boolean; message?: string }> {
+  const rawLocale = String(formData.get("locale") ?? "en");
+  const locale = isLocale(rawLocale) ? rawLocale : "en";
+  const design = explorerContent[locale].dashboard.design;
+  const session = await requireSession(locale);
+
+  const current = String(formData.get("current") ?? "");
+  const next = String(formData.get("next") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  if (next.length < 8) return { message: design.changeShort };
+  if (next !== confirm) return { message: design.changeMismatch };
+
+  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  if (!user || !verifyPassword(current, user.password)) {
+    return { message: design.changeWrong };
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { password: hashPassword(next) },
+  });
+  return { ok: true, message: design.changeOk };
 }

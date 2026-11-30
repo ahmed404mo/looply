@@ -104,6 +104,7 @@ function skillProgress(progress: ProgressRow[]) {
     return {
       name: island.islandName,
       percent: Math.round((steps.filter(Boolean).length / steps.length) * 100),
+      steps,
       color: SKILL_COLORS[index % SKILL_COLORS.length],
     };
   });
@@ -133,6 +134,7 @@ export async function getDashboardData(locale: Locale) {
         },
       },
       playSessions: { select: { startTime: true, endTime: true } },
+      chapterProgress: { select: { completed: true } },
     },
   });
 
@@ -167,6 +169,9 @@ export async function getDashboardData(locale: Locale) {
       ).length,
       minutesThisWeek,
       minutesToday,
+      // Finished story chapters, so reading counts on the parent dashboard too.
+      storiesRead: child.chapterProgress.filter((chapter) => chapter.completed)
+        .length,
       streak: dayStreak(child.playSessions, now),
       week: weekMinutes(child.playSessions, now, locale),
       skills: skillProgress(child.islandProgress),
@@ -183,6 +188,7 @@ export async function getDashboardData(locale: Locale) {
       energy: children.reduce((sum, child) => sum + child.energy, 0),
       lessons: children.reduce((sum, child) => sum + child.lessons, 0),
       minutes: children.reduce((sum, child) => sum + child.minutesThisWeek, 0),
+      storiesRead: children.reduce((sum, child) => sum + child.storiesRead, 0),
       minutesToday: children.reduce((sum, child) => sum + child.minutesToday, 0),
       streak: Math.max(0, ...children.map((child) => child.streak)),
     },
