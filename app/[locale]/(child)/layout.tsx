@@ -1,4 +1,3 @@
-import ChildHeader from "@/features/children/components/ChildHeader";
 import GateFallback from "@/features/auth/components/GateFallback";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { requireSession } from "@/server/auth/guards";
@@ -14,10 +13,7 @@ async function ChildGate({
 }) {
   await requireSession(locale);
   return (
-    <>
-      <ChildHeader locale={locale} />
-      {children}
-    </>
+    <>{children}</>
   );
 }
 

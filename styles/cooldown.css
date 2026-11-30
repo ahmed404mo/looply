@@ -1,6 +1,6 @@
 /* "Time is up" screen: one landscape scene, no scrolling on phones. */
 .cd-scene {
-  --cd-h: calc(100dvh - 88px);
+  --cd-h: 100dvh;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -143,7 +143,7 @@
 
 /* Short landscape phones: tighten so everything fits without scrolling. */
 @media (max-height: 460px) {
-  .cd-scene { --cd-h: calc(100dvh - 88px); padding-bottom: 8px; }
+  .cd-scene { --cd-h: 100dvh; padding-bottom: 8px; }
   .cd-note, .cd-desc { display: none; }
   .cd-card { padding: 10px 16px; border-radius: 22px; }
   .cd-title { font-size: 20px; }
