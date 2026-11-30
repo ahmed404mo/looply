@@ -59,6 +59,8 @@ type Station = {
   pad: Point;
   /** ROUTE index of the spot the boy walks to when he visits. */
   standIdx: number;
+  /** Sideways nudge (cqw) for the name pill so it clears the boy's stand. */
+  labelDx: number;
   done: () => boolean;
 };
 
@@ -100,6 +102,7 @@ const STATIONS: Station[] = [
     path: "/games/little-baker/index.html",
     pad: { x: 35.03, y: 61.33 },
     standIdx: 4,
+    labelDx: -7,
     done: bakerDone,
   },
   {
@@ -108,6 +111,7 @@ const STATIONS: Station[] = [
     path: "/games/scoops/index.html",
     pad: { x: 52.47, y: 44.66 },
     standIdx: 12,
+    labelDx: -6,
     done: scoopsDone,
   },
   {
@@ -116,6 +120,7 @@ const STATIONS: Station[] = [
     path: "/games/swimming/index.html",
     pad: { x: 79.29, y: 35.55 },
     standIdx: 18,
+    labelDx: 6,
     done: swimDone,
   },
 ];
@@ -433,7 +438,14 @@ export default function JourneyMap({
                 className={`jm-station${i === STATIONS.length - 1 ? " is-edge" : ""}`}
                 style={{ left: `${s.pad.x}%`, top: `${s.pad.y}%` }}
               >
-                <span className="jm-name">{s.name[locale]}</span>
+                <span
+                  className="jm-name"
+                  style={{
+                    transform: `translateX(calc(-50% + ${s.labelDx}cqw))`,
+                  }}
+                >
+                  {s.name[locale]}
+                </span>
                 <button
                   type="button"
                   className={`jm-marker is-${state}${state === "open" && i === currentIndex ? " is-current" : ""}`}
