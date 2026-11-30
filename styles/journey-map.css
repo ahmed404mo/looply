@@ -284,3 +284,17 @@
     animation: none;
   }
 }
+
+/* The last station sits at the map's right edge: on height-constrained
+   phone-landscape stages the clamp() floors make its label and lock hint
+   wider than the space left, and the stage's overflow:hidden clipped them.
+   Shift both left so they always stay inside the map. */
+.jm-station.is-edge .jm-name {
+  transform: translateX(-30%);
+}
+
+.jm-station.is-edge .jm-lockhint {
+  left: auto;
+  right: -4px;
+  transform: none;
+}

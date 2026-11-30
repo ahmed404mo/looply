@@ -356,7 +356,7 @@ export default function JourneyMap({
             return (
               <div
                 key={s.key}
-                className="jm-station"
+                className={`jm-station${i === STATIONS.length - 1 ? " is-edge" : ""}`}
                 style={{ left: `${s.pad.x}%`, top: `${s.pad.y}%` }}
               >
                 <button
