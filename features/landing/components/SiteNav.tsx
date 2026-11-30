@@ -70,7 +70,7 @@ export default function SiteNav({ locale, slim = false }: { locale: Locale; slim
       if (!section) return;
       event.preventDefault();
       const navHeight = document.querySelector(".site-nav")?.getBoundingClientRect().height ?? 0;
-      const top = section.getBoundingClientRect().top + window.scrollY - navHeight - 8;
+      const top = section.getBoundingClientRect().top + window.scrollY - navHeight;
       window.scrollTo({ top, behavior: "smooth" });
       window.history.pushState(null, "", `#${hash}`);
     };
