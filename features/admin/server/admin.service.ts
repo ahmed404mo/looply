@@ -92,11 +92,11 @@ export async function getAdminOverview(locale: Locale, query = "", withKids = fa
     prisma.user.count({ where: { role: "PARENT", children: { none: {} } } }),
   ]);
 
-  const completed = sessions.filter((item) => item.endTime);
-  const totalMinutes = completed.reduce((sum, item) => {
-    const diff = (item.endTime as Date).getTime() - item.startTime.getTime();
-    // Same rule as the parent dashboard: one sitting never counts for
-    // more than the daily limit, however long its window stayed open.
+  // Same rule as the parent dashboard: a window still open counts up to
+  // now (sessions close lazily, on the child's next visit), and one
+  // sitting never counts for more than the daily limit.
+  const totalMinutes = sessions.reduce((sum, item) => {
+    const diff = (item.endTime ?? now).getTime() - item.startTime.getTime();
     return sum + (diff > 0 ? Math.min(DAILY_PLAY_MINUTES, Math.round(diff / 60_000)) : 0);
   }, 0);
 
@@ -131,8 +131,8 @@ export async function getAdminOverview(locale: Locale, query = "", withKids = fa
       previousSignups,
       disabled: disabledCount,
       noKids: noKidsCount,
-      avgMinutes: completed.length
-        ? Math.round(totalMinutes / completed.length)
+      avgMinutes: sessions.length
+        ? Math.round(totalMinutes / sessions.length)
         : 0,
     },
     weeklySignups,
@@ -146,6 +146,7 @@ export async function getAdminOverview(locale: Locale, query = "", withKids = fa
 /** One family's full picture for the admin detail page. */
 export async function getAdminFamily(locale: Locale, userId: string) {
   await requireSession(locale, ["ADMIN"]);
+  const now = new Date();
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -193,10 +194,9 @@ export async function getAdminFamily(locale: Locale, userId: string) {
 
   const children = user.children.map((child) => {
     const minutes = child.playSessions
-      .filter((session) => session.endTime)
       .reduce((sum, session) => {
         const diff =
-          (session.endTime as Date).getTime() - session.startTime.getTime();
+          (session.endTime ?? now).getTime() - session.startTime.getTime();
         return (
           sum +
           (diff > 0

@@ -26,15 +26,17 @@ const WEEK_LABELS: Record<Locale, readonly string[]> = {
 };
 const SKILL_COLORS = ["#7B2FE0", "#27846D", "#C97725"] as const;
 
-function minutesPlayed(session: PlayRow) {
-  if (!session.endTime) return 0;
-  const diff = session.endTime.getTime() - session.startTime.getTime();
+function minutesPlayed(session: PlayRow, now: Date) {
+  // A window still open counts up to now. Sessions close lazily — only
+  // when the child's next visit starts — so a child who played and never
+  // came back would otherwise show 0 minutes forever, even though the
+  // play gate already charges that same open window against the daily
+  // limit. The cap below keeps the r50 rule intact: one window is one
+  // sitting of at most the daily limit, credited to its start day, so a
+  // forgotten window can never flood the dashboard with phantom time.
+  const end = session.endTime ?? now;
+  const diff = end.getTime() - session.startTime.getTime();
   if (diff <= 0) return 0;
-  // One play window is a single sitting of at most the daily limit.
-  // Sessions close lazily — when the child's next visit starts — so a
-  // forgotten open window can span days on paper. Never let it count as
-  // more than one sitting, or a stale window floods "today" with weeks
-  // of phantom minutes (and stretches the week chart off the page).
   return Math.min(DAILY_PLAY_MINUTES, Math.round(diff / 60_000));
 }
 
@@ -47,11 +49,7 @@ function utcDay(value: Date) {
 
 function dayStreak(sessions: PlayRow[], now: Date) {
   const days = [
-    ...new Set(
-      sessions
-        .filter((session) => session.endTime)
-        .map((session) => utcDay(session.startTime)),
-    ),
+    ...new Set(sessions.map((session) => utcDay(session.startTime))),
   ].sort((a, b) => b - a);
 
   if (days.length === 0) return 0;
@@ -82,13 +80,8 @@ function weekMinutes(sessions: PlayRow[], now: Date, locale: Locale) {
     to.setDate(to.getDate() + 1);
 
     const minutes = sessions
-      .filter(
-        (session) =>
-          session.endTime &&
-          session.startTime >= from &&
-          session.startTime < to,
-      )
-      .reduce((sum, session) => sum + minutesPlayed(session), 0);
+      .filter((session) => session.startTime >= from && session.startTime < to)
+      .reduce((sum, session) => sum + minutesPlayed(session, now), 0);
 
     return { label, minutes };
   });
@@ -140,18 +133,12 @@ export async function getDashboardData(locale: Locale) {
 
   const children = rows.map((child) => {
     const minutesThisWeek = child.playSessions
-      .filter(
-        (play) =>
-          play.endTime &&
-          play.startTime >= new Date(now.getTime() - 7 * DAY_MS),
-      )
-      .reduce((sum, play) => sum + minutesPlayed(play), 0);
+      .filter((play) => play.startTime >= new Date(now.getTime() - 7 * DAY_MS))
+      .reduce((sum, play) => sum + minutesPlayed(play, now), 0);
 
     const minutesToday = child.playSessions
-      .filter(
-        (play) => play.endTime && utcDay(play.startTime) === utcDay(now),
-      )
-      .reduce((sum, play) => sum + minutesPlayed(play), 0);
+      .filter((play) => utcDay(play.startTime) === utcDay(now))
+      .reduce((sum, play) => sum + minutesPlayed(play, now), 0);
 
     return {
       id: child.id,

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const requireSession = vi.fn();
 const childFindMany = vi.fn();
@@ -131,6 +131,47 @@ describe("getDashboardData — بيانات ولي الأمر", () => {
   });
 });
 
+describe("getDashboardData — الجلسات المفتوحة", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("تحسب الجلسة اللي لسه مفتوحة لحد دلوقتي بدل ما تطلع صفر", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-20T12:00:00Z"));
+    requireSession.mockResolvedValue(parentSession);
+    childFindMany.mockResolvedValue([
+      {
+        id: "c1",
+        name: "Sam",
+        path: "NORMAL",
+        tokens: 0,
+        energy: 3,
+        createdAt: new Date("2026-01-01"),
+        islandProgress: [],
+        playSessions: [
+          // Played 12 minutes ago and never came back: still open.
+          { startTime: new Date("2026-11-20T11:48:00Z"), endTime: null },
+          // A forgotten window from 3 days ago: one sitting, capped at 20.
+          { startTime: new Date("2026-11-17T12:00:00Z"), endTime: null },
+        ],
+        chapterProgress: [],
+      },
+    ]);
+
+    const data = await getDashboardData("en");
+
+    expect(data.totals.minutes).toBe(32);
+    expect(data.totals.minutesToday).toBe(12);
+    expect(data.totals.streak).toBe(1);
+    const weekSum = data.children[0].week.reduce(
+      (sum, day) => sum + day.minutes,
+      0,
+    );
+    expect(weekSum).toBe(32);
+  });
+});
+
 describe("getAdminOverview — بوابة الإدارة", () => {
   beforeEach(() => {
     requireSession.mockResolvedValue(adminSession);
@@ -188,5 +229,28 @@ describe("getAdminOverview — بوابة الإدارة", () => {
     expect(data.paths).toEqual({ normal: 7, special: 2 });
     expect(data.weeklySignups).toHaveLength(7);
     expect(data.userName).toBe("Admin");
+  });
+
+  it("تحسب الجلسات المفتوحة في متوسط الدقائق بدل تجاهلها", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-20T12:00:00Z"));
+    try {
+      playSessionFindMany.mockResolvedValue([
+        {
+          startTime: new Date("2026-11-20T10:00:00Z"),
+          endTime: new Date("2026-11-20T10:30:00Z"),
+        },
+        // Still open, 10 minutes in: counts 10, not 0.
+        { startTime: new Date("2026-11-20T11:50:00Z"), endTime: null },
+      ]);
+
+      const data = await getAdminOverview("en");
+
+      expect(data.stats.playSessions).toBe(2);
+      // (20 capped + 10 open) / 2 sessions.
+      expect(data.stats.avgMinutes).toBe(15);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
