@@ -1188,6 +1188,7 @@
    narration are still loading, the child sees a spinner over the book —
    never empty pages or silent waiting. */
 .interactive-book .stage { position: relative; }
+.interactive-book .book { cursor: pointer; }
 .interactive-book .ib-loading {
   position: absolute;
   inset: 0;

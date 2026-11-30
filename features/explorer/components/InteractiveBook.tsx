@@ -439,6 +439,26 @@ export default function InteractiveBook({
     flipBack();
   }, [flipBack, quizSpread]);
 
+  // Tapping the book itself is the gesture a child tries first: on the
+  // cover it opens the story; while reading, the right half of the book
+  // turns forward and the left half turns back — the page edge that
+  // physically flips is the right one in both languages (the sheets are
+  // not mirrored). Before this, the pages had no click handler at all,
+  // so a tap on the cover did nothing and only the small control
+  // buttons started the story (live QA, 2026-11-30).
+  const bookTap = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      if (!started) {
+        beginStory();
+        return;
+      }
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (event.clientX - rect.left > rect.width / 2) nextPage();
+      else prevPage();
+    },
+    [started, beginStory, nextPage, prevPage],
+  );
+
   const togglePlay = useCallback(() => {
     if (!started) {
       beginStory();
@@ -604,6 +624,7 @@ export default function InteractiveBook({
         )}
         <div
           className={`book${sheet <= 0 ? " on-front" : ""}${sheet >= numSheets ? " on-back" : ""}${sheet > 0 && sheet < numSheets ? " reading" : ""}`}
+          onClick={bookTap}
         >
           <div className="book-frame" aria-hidden>
             <i />
