@@ -25,7 +25,6 @@
   gap: 16px;
   padding: 0 64px;
   background: #fff9ee;
-  border-bottom: 4px solid var(--orchid);
 }
 
 .site-nav,
@@ -385,7 +384,7 @@
     justify-content: safe center;
     padding: 4px 16px 8px;
   }
-  .site-nav .tab.on { box-shadow: 0 0 0 2px var(--orchid), 0 4px 0 var(--orchid); }
+  .site-nav .tab.on { box-shadow: 0 0 0 3px var(--orchid); transform: none; }
   .site-nav .tab {
     width: 84px;
     height: 76px;
@@ -538,4 +537,11 @@
 .site-nav .site-nav__btn { box-shadow: 0 4px 0 #5c16b6; }
 @media (max-width: 1023px) {
   .site-nav .landing-locale::before { border-radius: 7px; }
+}
+
+/* Touch and small screens: a tap leaves the tab "hovered", which made the paint
+   drip hang below the tab as a pale bubble. No drips here; the active tab is
+   just the same orchid outline as desktop. */
+@media (max-width: 1023px), (hover: none) {
+  .site-nav .tab > svg { display: none !important; }
 }
