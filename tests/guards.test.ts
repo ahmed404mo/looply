@@ -8,6 +8,7 @@ const notFound = vi.fn((): never => {
   throw new Error("NOT_FOUND");
 });
 const childFindFirst = vi.fn();
+const userFindUnique = vi.fn();
 
 vi.mock("next/server", () => ({
   connection: vi.fn().mockResolvedValue(undefined),
@@ -25,7 +26,10 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/server/auth/options", () => ({ authOptions: {} }));
 
 vi.mock("@/lib/prisma", () => ({
-  default: { child: { findFirst: (...args: unknown[]) => childFindFirst(...args) } },
+  default: {
+    child: { findFirst: (...args: unknown[]) => childFindFirst(...args) },
+    user: { findUnique: (...args: unknown[]) => userFindUnique(...args) },
+  },
 }));
 
 import { requireOwnedChild, requireSession } from "@/server/auth/guards";
@@ -44,6 +48,14 @@ beforeEach(() => {
   redirect.mockClear();
   notFound.mockClear();
   childFindFirst.mockReset();
+  userFindUnique.mockReset();
+  userFindUnique.mockImplementation(
+    async ({ where }: { where: { id: string } }) => {
+      if (where.id === "parent-1") return { role: "PARENT", disabledAt: null };
+      if (where.id === "admin-1") return { role: "ADMIN", disabledAt: null };
+      return null;
+    },
+  );
 });
 
 describe("requireSession — فصل صلاحيات الأدمن عن ولي الأمر", () => {
@@ -76,6 +88,40 @@ describe("requireSession — فصل صلاحيات الأدمن عن ولي ال
     await expect(
       requireSession("ar", ["PARENT", "ADMIN"]),
     ).resolves.toBe(adminSession);
+  });
+});
+
+describe("requireSession — إعادة التحقق من الجلسة ضد قاعدة البيانات", () => {
+  it("حساب اتحذف بعد الدخول → الجلسة تتلغي ويتحوّل للدخول", async () => {
+    getServerSession.mockResolvedValue({
+      user: { id: "ghost-1", role: "PARENT", name: "Ghost" },
+      expires: "2099-01-01",
+    });
+    await expect(requireSession("en")).rejects.toThrow("REDIRECT:/en/login");
+  });
+
+  it("حساب اتعطّل بعد الدخول → الجلسة تتلغي ويتحوّل للدخول", async () => {
+    getServerSession.mockResolvedValue(parentSession);
+    userFindUnique.mockResolvedValue({
+      role: "PARENT",
+      disabledAt: new Date("2026-11-30"),
+    });
+    await expect(requireSession("ar")).rejects.toThrow("REDIRECT:/ar/login");
+  });
+
+  it("صلاحية أدمن اتشالت من القاعدة → التوكن القديم مبيفتحش الأدمن", async () => {
+    getServerSession.mockResolvedValue(adminSession);
+    userFindUnique.mockResolvedValue({ role: "PARENT", disabledAt: null });
+    await expect(requireSession("en", ["ADMIN"])).rejects.toThrow(
+      "REDIRECT:/en/dashboard",
+    );
+  });
+
+  it("صلاحية أدمن اتضافت في القاعدة → الجلسة بتعكسها فورًا", async () => {
+    getServerSession.mockResolvedValue({ ...parentSession });
+    userFindUnique.mockResolvedValue({ role: "ADMIN", disabledAt: null });
+    const session = await requireSession("en", ["ADMIN"]);
+    expect(session.user.role).toBe("ADMIN");
   });
 });
 

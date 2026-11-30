@@ -10,6 +10,33 @@ import { notFound, redirect } from "next/navigation";
 
 export type AppRole = "ADMIN" | "PARENT";
 
+/**
+ * Re-validates a JWT session against the database. Tokens live up to 30
+ * days, and since sign-in the account may have been deleted or disabled by
+ * an admin, or its role may have changed — the token alone must not keep
+ * any of that alive. Returns the session carrying the database's current
+ * role, or null when the account is gone or disabled. A database error
+ * keeps the session as-is: a transient outage must not sign everyone out;
+ * only a definitive answer invalidates the token.
+ */
+export async function validateSessionUser(
+  session: Session | null,
+): Promise<Session | null> {
+  if (!session?.user?.id) return null;
+  let user: { role: AppRole; disabledAt: Date | null } | null;
+  try {
+    user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true, disabledAt: true },
+    });
+  } catch {
+    return session;
+  }
+  if (!user || user.disabledAt) return null;
+  session.user.role = user.role;
+  return session;
+}
+
 /** Server-only gate used by layouts, pages and Server Actions. */
 export async function requireSession(
   locale: string,
@@ -19,7 +46,7 @@ export async function requireSession(
   // session. Under Cache Components that counts as unstable prerender data, so
   // mark the guard as request-time before it runs.
   await connection();
-  const session = await getServerSession(authOptions);
+  const session = await validateSessionUser(await getServerSession(authOptions));
   if (!session?.user?.id || !session.user.role) {
     redirect(`/${locale}/login`);
   }

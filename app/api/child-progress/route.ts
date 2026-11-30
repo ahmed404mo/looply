@@ -5,6 +5,7 @@ import {
 } from "@/features/explorer/server/service";
 import prisma from "@/lib/prisma";
 import { authOptions } from "@/server/auth/options";
+import { validateSessionUser } from "@/server/auth/guards";
 import { checkRateLimit } from "@/server/auth/rate-limit";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
@@ -14,7 +15,9 @@ const CHAPTERS = new Set(["home", "school", "club"]);
 
 /** Records per-chapter reading progress for a child the parent owns. */
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  const session = await validateSessionUser(
+    await getServerSession(authOptions),
+  );
   if (!session?.user?.id) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }

@@ -320,3 +320,7 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 ## r61 (2026-11-30) — Scoops: broken star images fixed
 
 - Found by the live Arabic check (it affects English too — a leftover from the original PNG-to-WebP conversion): the star icons were referenced as star_filled.png / star_empty.png in three configs (game HUD, level select, win popup) but only .webp files exist, so the HUD stars broke as soon as the engine reset them and the level/win stars never loaded. All six references now point at the .webp files; the unused btn_back.png reference was corrected the same way. Verified locally: HUD and level-select stars load, no 404s.
+
+## r62 (2026-11-30) — sessions are re-validated against the database
+
+- JWTs live 30 days, and until now nothing re-checked them after sign-in: disabling or deleting an account (or revoking its ADMIN role) left the live token fully working until it expired. requireSession now re-validates every session against the users table (new validateSessionUser in server/auth/guards.ts): a missing or disabled account is sent to sign-in, and the session carries the database's current role, so admin role grants/revokes apply on the very next request. The two progress API routes validate the same way and answer 401. A database error deliberately keeps the session — a transient outage must not sign everyone out; only a definitive answer invalidates a token. Four new guard tests pin the deleted/disabled/revoked/granted cases (63 tests pass).
