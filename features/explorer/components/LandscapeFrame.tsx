@@ -24,12 +24,14 @@ const COPY = {
 } as const;
 
 /**
- * Keeps the map and the island rooms landscape on phones.
- * 1. Portrait phone: a gentle "turn your phone" card.
- * 2. Its button tries fullscreen + screen.orientation.lock("landscape")
- *    (works on Android Chrome; browsers like iOS Safari refuse).
- * 3. If the lock is refused, the scene is rotated 90deg with CSS so it still
- *    plays as a wide landscape scene. Turning the phone ends the fallback.
+ * Keeps the whole child journey landscape on phones.
+ * - Portrait phone: a full-screen "turn your phone" scene in the app's art
+ *   style replaces the squeezed portrait layout. It cannot be dismissed;
+ *   turning the phone is what closes it.
+ * - The scene tries screen.orientation.lock("landscape") quietly on arrival
+ *   (works in installed apps) and again, with fullscreen, from its button
+ *   (Android Chrome). Browsers that refuse (iOS Safari) just keep the prompt
+ *   until the phone is turned.
  */
 export default function LandscapeFrame({
   locale,
@@ -40,28 +42,26 @@ export default function LandscapeFrame({
 }) {
   const copy = COPY[locale];
   const [portrait, setPortrait] = useState(false);
-  const [forced, setForced] = useState(false);
   const [compact, setCompact] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia(PORTRAIT_PHONE);
     const coarse = window.matchMedia("(pointer: coarse)");
     const update = () => {
-      // Ask once per session: if an earlier island screen already fell
-      // back to the CSS rotation, later screens start rotated instead of
-      // showing the "turn your phone" card again on every single screen.
-      try {
-        if (window.sessionStorage.getItem("looply:landscape") === "forced") {
-          setForced(true);
-        }
-      } catch {
-        /* private mode: just ask again */
-      }
       setPortrait(mq.matches);
       const short = Math.min(window.innerWidth, window.innerHeight);
       setCompact(coarse.matches && short <= 600);
     };
     update();
+    // Quiet first try: allowed without fullscreen in installed web apps.
+    try {
+      const o = screen.orientation as ScreenOrientation & {
+        lock?: (o: string) => Promise<void>;
+      };
+      if (coarse.matches && o?.lock) void o.lock("landscape").catch(() => {});
+    } catch {
+      /* refused: the prompt covers it */
+    }
     mq.addEventListener("change", update);
     window.addEventListener("resize", update);
     return () => {
@@ -85,28 +85,23 @@ export default function LandscapeFrame({
       const orientation = screen.orientation as ScreenOrientation & {
         lock?: (o: string) => Promise<void>;
       };
-      if (!orientation?.lock) throw new Error("no lock");
-      await orientation.lock("landscape");
+      await orientation?.lock?.("landscape");
     } catch {
-      setForced(true); // iOS and others: rotate with CSS instead
-      try {
-        window.sessionStorage.setItem("looply:landscape", "forced");
-      } catch {
-        /* private mode */
-      }
+      /* iOS and others: the prompt stays until the phone is turned */
     }
   }, []);
 
-  const rotated = portrait && forced;
-
   return (
     <div
-      className={`ls-frame${rotated ? " is-forced" : ""}${compact ? " is-compact" : ""}`}
+      className={`ls-frame${compact ? " is-compact" : ""}`}
       dir={locale === "ar" ? "rtl" : "ltr"}
     >
       {children}
-      {portrait && !forced && (
+      {portrait && (
         <div className="ls-prompt" role="dialog" aria-live="polite">
+          <div className="ls-scene" aria-hidden>
+            <div className="ls-boy" />
+          </div>
           <div className="ls-card">
             <div className="ls-phone" aria-hidden>
               <span />

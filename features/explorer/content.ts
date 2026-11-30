@@ -419,6 +419,9 @@ export const explorerContent = {
       back: "Back to dashboard",
       returnIn: "Next visit in",
       ready: "Your next visit is ready.",
+      playNow: "Play now",
+      soon: "Less than a minute",
+      sleepyNote: "Rest time keeps eyes bright and imaginations big.",
     },
     energy: {
       eyebrow: "ENERGY",
@@ -824,11 +827,14 @@ export const explorerContent = {
     },
     cooldown: {
       eyebrow: "وقت الراحة",
-      title: "كفاية كده ل اليوم",
+      title: "كفاية كده لليوم",
       description: `المستكشف استخدم ${DAILY_PLAY_MINUTES} دقيقة النهارده. زيارة جديدة من ${DAILY_PLAY_MINUTES} دقيقة تفتح بكرة.`,
       back: "العودة للوحة التحكم",
       returnIn: "الزيارة الجاية بعد",
       ready: "الزيارة الجاية جاهزة.",
+      playNow: "العب دلوقتي",
+      soon: "أقل من دقيقة",
+      sleepyNote: "الراحة بتخلّي العيون مبسوطة والخيال أكبر.",
     },
     energy: {
       eyebrow: "الطاقة",

@@ -25,11 +25,21 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
   padding: 20px;
-  background: rgba(48, 33, 79, 0.6);
-  backdrop-filter: blur(6px);
+  background: linear-gradient(rgba(48, 33, 79, 0.25), rgba(48, 33, 79, 0.45)),
+    url("/child-islands/sky-map.jpg") 30% center / cover no-repeat;
+}
+.ls-scene { order: 2; margin-top: 18px; height: 150px; display: flex; align-items: flex-end; }
+.ls-boy {
+  height: 150px;
+  aspect-ratio: 150 / 288;
+  background: url("/landing/img/hero-boy-sprite.webp") 0 0 / 4800% 100% no-repeat;
+  filter: drop-shadow(0 10px 10px rgba(40, 20, 80, 0.35));
 }
 .ls-card {
   width: min(340px, 100%);
