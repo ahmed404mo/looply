@@ -6,7 +6,20 @@ const tokenDeleteMany = vi.fn();
 const tokenCreate = vi.fn();
 const tokenFindUnique = vi.fn();
 const tokenUpdateMany = vi.fn();
-const transaction = vi.fn((ops: unknown[]) => Promise.all(ops));
+const transaction = vi.fn((arg: unknown) => {
+  // Support both $transaction([...]) and the interactive $transaction(tx => …)
+  // form: the callback receives a client backed by the same mocked models.
+  if (typeof arg === "function") {
+    const tx = {
+      user: { update: (...a: unknown[]) => userUpdate(...a) },
+      passwordResetToken: {
+        updateMany: (...a: unknown[]) => tokenUpdateMany(...a),
+      },
+    };
+    return (arg as (tx: unknown) => unknown)(tx);
+  }
+  return Promise.all(arg as unknown[]);
+});
 const sendMail = vi.fn();
 
 vi.mock("@/lib/prisma", () => ({

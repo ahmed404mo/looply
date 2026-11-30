@@ -8,6 +8,7 @@ import {
   RESET_TOKEN_TTL_MS,
 } from "@/server/auth/reset-token";
 import { sendMail } from "@/server/mail";
+import { checkRateLimit } from "@/server/auth/rate-limit";
 import { siteCopy } from "@/messages";
 import type { Locale } from "@/lib/i18n";
 
@@ -18,6 +19,9 @@ export class ResetTokenInvalidError extends Error {
 
 function appBaseUrl(): string {
   return (
+    // NEXT_PUBLIC_SITE_URL is the documented name (.env.example);
+    // NEXT_PUBLIC_APP_URL is kept as a legacy fallback.
+    process.env.NEXT_PUBLIC_SITE_URL ??
     process.env.NEXT_PUBLIC_APP_URL ??
     process.env.NEXTAUTH_URL ??
     "http://localhost:3100"
@@ -33,6 +37,10 @@ export async function requestPasswordReset(
   email: string,
   locale: Locale,
 ): Promise<void> {
+  // At most 5 reset emails per account per hour; excess requests resolve
+  // just as quietly, so the limit itself cannot be used to enumerate.
+  if (!checkRateLimit(`reset:${email}`, 5, 60 * 60 * 1000)) return;
+
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) return;
 
@@ -73,15 +81,20 @@ export async function resetPassword(
     throw new ResetTokenInvalidError();
   }
 
-  const used = await prisma.passwordResetToken.updateMany({
-    where: { id: record.id, usedAt: null },
-    data: { usedAt: new Date() },
-  });
-  // A concurrent use of the same link already burned it.
-  if (used.count === 0) throw new ResetTokenInvalidError();
+  // Burn + password change in ONE interactive transaction: throwing inside
+  // rolls both back, so a failed update can never strand the user with a
+  // burned token and an unchanged password (or the reverse).
+  await prisma.$transaction(async (tx) => {
+    const used = await tx.passwordResetToken.updateMany({
+      where: { id: record.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    // A concurrent use of the same link already burned it.
+    if (used.count === 0) throw new ResetTokenInvalidError();
 
-  await prisma.user.update({
-    where: { id: record.userId },
-    data: { password: hashPassword(newPassword) },
+    await tx.user.update({
+      where: { id: record.userId },
+      data: { password: hashPassword(newPassword) },
+    });
   });
 }

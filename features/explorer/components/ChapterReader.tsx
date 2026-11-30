@@ -36,7 +36,6 @@ export default function ChapterReader({
   const chapters = EBOOK_CHAPTERS[bookKey];
   const idx = chapters.findIndex((c) => c.key === chapter.key);
   const next = idx >= 0 && idx + 1 < chapters.length ? chapters[idx + 1] : null;
-  const isLast = !next;
 
   const finish = useMemo(
     () => ({

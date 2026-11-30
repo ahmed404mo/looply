@@ -16,28 +16,6 @@ export function ebookPath(
   return childId ? `${base}?child=${encodeURIComponent(childId)}` : base;
 }
 
-/** Real island artwork, in the same order as `ISLAND_NAMES` / `islands`. */
-export const ISLAND_ART = [
-  {
-    src: "/explorer-kidz/landingPage/threeIsland/Distraction.png",
-    width: 284,
-    height: 182,
-    tint: "#FFD23F",
-  },
-  {
-    src: "/explorer-kidz/landingPage/threeIsland/Autism.png",
-    width: 232,
-    height: 154,
-    tint: "#FF8E9E",
-  },
-  {
-    src: "/explorer-kidz/landingPage/threeIsland/DownSyndrome.png",
-    width: 218,
-    height: 178,
-    tint: "#7BD8CF",
-  },
-] as const;
-
 /** Home page copy — centralised so the page component stays presentational. */
 export const explorerContent = {
   en: {
@@ -53,7 +31,7 @@ export const explorerContent = {
     howItWorks: "How It Works",
     islands: ["ADHD", "Autism", "Down syndrome"],
     // The playful names the islands go by, in the same order as `islands`
-    // (and as `ISLAND_ART`): Distraction, Autism, Down syndrome.
+    // Distraction, Autism, Down syndrome.
     islandNames: ["Flash Island", "Blue Island", "Happy Island"],
     stat: {
       value: "3",
@@ -392,7 +370,7 @@ export const explorerContent = {
     getStarted: "ابدأ الرحلة",
     howItWorks: "كيف تعمل",
     islands: ["فرط الحركة", "التوحد", "متلازمة داون"],
-    // أسماء الجزر اللطيفة، بنفس ترتيب `islands` و`ISLAND_ART`.
+    // أسماء الجزر اللطيفة، بنفس ترتيب `islands`.
     islandNames: ["جزيرة البرق", "الجزيرة الزرقاء", "الجزيرة السعيدة"],
     stat: {
       value: "٣",

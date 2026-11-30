@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      # Dummy values: generate/typecheck/test/build must not need a real
+      # database or real secrets. Integration tests skip themselves when
+      # TEST_DATABASE_URL is unset.
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
+      DATABASE_URL_UNPOOLED: "postgresql://ci:ci@localhost:5432/ci"
+      NEXTAUTH_SECRET: "ci-only-not-a-real-secret"
+      NEXTAUTH_URL: "http://localhost:3100"
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3100"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build

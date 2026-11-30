@@ -5,6 +5,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import type { Role } from "@prisma/client";
 import prisma from "@/lib/prisma";
 import { verifyPassword } from "@/server/auth/password";
+import { checkRateLimit, resetRateLimit } from "@/server/auth/rate-limit";
 
 /**
  * One auth config shared by the route handler and every server-side guard.
@@ -17,7 +18,10 @@ export const authOptions: NextAuthOptions = {
   // explicit sign-out.
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 30 },
   jwt: { maxAge: 60 * 60 * 24 * 30 },
-  pages: { signIn: "/en/login", error: "/en/login" },
+  // Locale-neutral entry: app/login redirects to /{locale}/login based on
+  // the request language, so Arabic users are not dumped on the English
+  // sign-in page after an auth error.
+  pages: { signIn: "/login", error: "/login" },
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -29,11 +33,17 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null;
 
         const email = credentials.email.trim().toLowerCase();
+        // Brute-force guard: at most 10 attempts per account per 15 minutes
+        // (in-memory, see rate-limit.ts). A successful sign-in resets it.
+        const limitKey = `login:${email}`;
+        if (!checkRateLimit(limitKey, 10, 15 * 60 * 1000)) return null;
+
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user || !verifyPassword(credentials.password, user.password)) {
           // One generic message for both cases: no account enumeration.
           return null;
         }
+        resetRateLimit(limitKey);
 
         return {
           id: user.id,

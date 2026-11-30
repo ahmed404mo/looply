@@ -643,18 +643,6 @@ export const EBOOKS = {
         "caption": "Omar puts his school bag in its proper place."
       },
       {
-        "slide": 18,
-        "src": "/ebooks/omar/image/omar_s18_0.jpg",
-        "ratio": 1,
-        "caption": "Omar chooses the picture of the banana."
-      },
-      {
-        "slide": 18,
-        "src": "/ebooks/omar/image/omar_s18_1.jpg",
-        "ratio": 1,
-        "caption": "Omar asks his teacher for help."
-      },
-      {
         "slide": 15,
         "src": "/ebooks/omar/image/omar_s15_0.jpg",
         "ratio": 1,
@@ -669,16 +657,16 @@ export const EBOOKS = {
         "q": true
       },
       {
-        "slide": 22,
-        "src": "/ebooks/omar/image/omar_s22_0.jpg",
+        "slide": 18,
+        "src": "/ebooks/omar/image/omar_s18_0.jpg",
         "ratio": 1,
-        "caption": "Omar waits for his turn until his friend finishes playing."
+        "caption": "Omar chooses the picture of the banana."
       },
       {
-        "slide": 22,
-        "src": "/ebooks/omar/image/omar_s22_1.jpg",
+        "slide": 18,
+        "src": "/ebooks/omar/image/omar_s18_1.jpg",
         "ratio": 1,
-        "caption": "Omar puts his crayons back in his school bag."
+        "caption": "Omar asks his teacher for help."
       },
       {
         "slide": 19,
@@ -693,6 +681,18 @@ export const EBOOKS = {
         "ratio": 1,
         "caption": "5. Choose the boy who waits for his turn.",
         "q": true
+      },
+      {
+        "slide": 22,
+        "src": "/ebooks/omar/image/omar_s22_0.jpg",
+        "ratio": 1,
+        "caption": "Omar waits for his turn until his friend finishes playing."
+      },
+      {
+        "slide": 22,
+        "src": "/ebooks/omar/image/omar_s22_1.jpg",
+        "ratio": 1,
+        "caption": "Omar puts his crayons back in his school bag."
       },
       {
         "slide": 23,
@@ -781,7 +781,8 @@ export const EBOOKS = {
         "src": "/ebooks/omar/image/omar_s33_1.jpg",
         "ratio": 1,
         "caption": "Omar says goodbye to his friends after playing."
-      }
+      },
+
     ],
     "quizAnswer": {
       "2": {
@@ -1033,18 +1034,6 @@ export const EBOOKS = {
         "caption": "She arrives at the school gate and walks inside."
       },
       {
-        "slide": 14,
-        "src": "/ebooks/tala/image/image23.jpg",
-        "ratio": 1,
-        "caption": "Good morning, teacher!"
-      },
-      {
-        "slide": 14,
-        "src": "/ebooks/tala/image/image22.jpg",
-        "ratio": 1,
-        "caption": "This is a circle!"
-      },
-      {
         "slide": 11,
         "src": "/ebooks/tala/image/image18.jpg",
         "ratio": 1,
@@ -1059,16 +1048,16 @@ export const EBOOKS = {
         "q": true
       },
       {
-        "slide": 18,
-        "src": "/ebooks/tala/image/image28.jpg",
+        "slide": 14,
+        "src": "/ebooks/tala/image/image23.jpg",
         "ratio": 1,
-        "caption": "This is an apple!"
+        "caption": "Good morning, teacher!"
       },
       {
-        "slide": 18,
-        "src": "/ebooks/tala/image/image29.jpg",
+        "slide": 14,
+        "src": "/ebooks/tala/image/image22.jpg",
         "ratio": 1,
-        "caption": "Build a big tower with colorful blocks."
+        "caption": "This is a circle!"
       },
       {
         "slide": 15,
@@ -1085,16 +1074,16 @@ export const EBOOKS = {
         "q": true
       },
       {
-        "slide": 22,
-        "src": "/ebooks/tala/image/image32.jpg",
+        "slide": 18,
+        "src": "/ebooks/tala/image/image28.jpg",
         "ratio": 1,
-        "caption": "Excellent work, Tala!"
+        "caption": "This is an apple!"
       },
       {
-        "slide": 22,
-        "src": "/ebooks/tala/image/image33.jpg",
+        "slide": 18,
+        "src": "/ebooks/tala/image/image29.jpg",
         "ratio": 1,
-        "caption": "She puts her things back in her bag."
+        "caption": "Build a big tower with colorful blocks."
       },
       {
         "slide": 19,
@@ -1109,6 +1098,18 @@ export const EBOOKS = {
         "ratio": 1,
         "caption": "5. Choose the correct curved line.",
         "q": true
+      },
+      {
+        "slide": 22,
+        "src": "/ebooks/tala/image/image32.jpg",
+        "ratio": 1,
+        "caption": "Excellent work, Tala!"
+      },
+      {
+        "slide": 22,
+        "src": "/ebooks/tala/image/image33.jpg",
+        "ratio": 1,
+        "caption": "She puts her things back in her bag."
       },
       {
         "slide": 23,
@@ -1209,7 +1210,8 @@ export const EBOOKS = {
         "src": "/ebooks/tala/image/image57.jpg",
         "ratio": 1,
         "caption": "Tala went back home with her mother."
-      }
+      },
+
     ],
     "quizAnswer": {
       "2": {
