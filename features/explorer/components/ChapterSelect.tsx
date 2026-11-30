@@ -125,11 +125,7 @@ export default function ChapterSelect({
       </button>
 
       <header className="chsel-head">
-        <img className="chsel-cover" src={book.cover} alt={book.title} />
         <h1>{book.title}</h1>
-        <p>
-          {chapters.length} {t.chapters} · {t.choose}
-        </p>
       </header>
 
       <div className="chsel-grid" role="list">

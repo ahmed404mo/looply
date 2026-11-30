@@ -280,3 +280,8 @@ Admin dashboard (untouched by the r45 pass — now given the same treatment):
 ## r54 (2026-11-30) — Little Baker: restore the two missing chocolate-bowl images
 
 - The batter ("Let's Mix") stage showed red "Missing asset" errors and a broken bowl in the middle of the table: its asset manifest asks for `chocolate section/Gemini_Generated_Image_ai6djyai6djyai6d (6).png` (bowlChocoAdded) and `chocolate section/WhatsApp Image 2026-11-20 at 1.46.45 AM.png` (bowlChocoReady), but only .webp conversions of those images were in the repo. The original PNGs were recovered from Ahmed's `cupcake_updated.zip` in the Drive "final 12" folder, verified as the same images at the manifest's exact dimensions (2048×2048 and 1254×1254), and added at the referenced paths. No game code changed. A base-aware audit of every asset reference in Little Baker found no other genuinely missing files (the remaining hits were comments and working ../ fallbacks).
+
+## r55 (2026-11-30) — chapter picker header + registration auto sign-in fix
+
+- Chapter-select page (per Ahmed): the small book cover and the subtitle line at the top are gone — the page now starts with the story title, followed directly by the chapter cards.
+- Registration: after a successful sign-up the parent was left stuck on the "account created" message instead of entering the dashboard. The auto-sign-in effect cancelled itself (it depended on the signingIn state it set, so its cleanup dropped the redirect after signIn succeeded). The attempt is now guarded by a ref and runs exactly once: account created → signed in → redirected to the parent dashboard (admins to the admin dashboard).
