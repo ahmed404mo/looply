@@ -1449,8 +1449,20 @@ html.lang-ar #feedback-toast,
 html.lang-ar .topping-label,
 html.lang-ar .cones-tray-title { direction: rtl; }
 
-/* The shared Looply exit pill sits over the game's own back arrow (EN,
-   top-left) or over the stars bar (AR, top-right): tuck it under the back
-   arrow on the gameplay screen. */
-body .looply-exit { top: 86px; }
-html.lang-ar .looply-exit { left: 12px; right: auto; }
+/* The shared Looply app-exit pill, dressed in the game's own pill style and
+   set on the HUD row right after the timer: clear of the back arrow, the
+   timer, mute, fullscreen, the stars bar and the orders badge, and scaled
+   with the stage the way the game's HUD is. */
+body .looply-exit{
+  top:1.9%; left:54%; right:auto;
+  width:8.6%; height:10.2%; padding:0;
+  display:inline-flex; align-items:center; justify-content:center; gap:.45em;
+  border:3px solid #fff; border-radius:999px;
+  background:linear-gradient(180deg,#4fc9ff 0%,#1d7fd0 55%,#0e559b 100%);
+  color:#fff; font:800 1.8vw 'Fredoka',system-ui,sans-serif;
+  text-shadow:0 2px 0 rgba(10,50,90,.35);
+  box-shadow:0 4px 0 #0b3f74,0 6px 12px rgba(10,50,90,.35);
+  white-space:nowrap; overflow:hidden;
+}
+html.lang-ar .looply-exit{ left:54%; right:auto; }
+body .looply-exit svg{ width:1.45vw; height:1.45vw; }

@@ -263,7 +263,18 @@ body.leaving .stage { opacity: 0; transition-duration: .2s; }
 /* Arabic: keep the game's physical layout, but let Arabic text read RTL. */
 html.lang-ar .level-label span { direction: rtl; }
 
-/* Same tuck on the level-select screen: keep the shared exit pill clear of
-   the game's own back button. */
-body .looply-exit { top: 86px; }
-html.lang-ar .looply-exit { left: 12px; right: auto; }
+/* Same app-exit pill on the level-select screen, on the HUD row right after
+   BACK, in the game's own pill style. */
+body .looply-exit{
+  top:3%; left:calc(1.7% + 12.9cqw + 1.5%); right:auto;
+  width:10%; height:10.3%; padding:0;
+  display:inline-flex; align-items:center; justify-content:center; gap:.45em;
+  border:3px solid #fff; border-radius:999px;
+  background:linear-gradient(180deg,#4fc9ff 0%,#1d7fd0 55%,#0e559b 100%);
+  color:#fff; font:800 1.8vw 'Fredoka',system-ui,sans-serif;
+  text-shadow:0 2px 0 rgba(10,50,90,.35);
+  box-shadow:0 4px 0 #0b3f74,0 6px 12px rgba(10,50,90,.35);
+  white-space:nowrap; overflow:hidden;
+}
+html.lang-ar .looply-exit{ left:calc(1.7% + 12.9cqw + 1.5%); right:auto; }
+body .looply-exit svg{ width:1.45vw; height:1.45vw; }
