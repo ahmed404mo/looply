@@ -3,6 +3,8 @@ import DashboardLoading from "@/features/auth/components/DashboardLoading";
 import DashboardShell from "@/features/auth/components/DashboardShell";
 import AddChildForm from "@/features/children/components/AddChildForm";
 import { getDashboardData } from "@/features/children/server/dashboard.service";
+import ChangePasswordForm from "@/features/auth/components/ChangePasswordForm";
+import EditChildForm from "@/features/children/components/EditChildForm";
 import ParentEnergyModal from "@/features/energy/components/ParentEnergyModal";
 import { MAX_ENERGY } from "@/features/energy/constants";
 import { DAILY_PLAY_MINUTES } from "@/features/explorer/constants";
@@ -131,6 +133,10 @@ async function DashboardContent({
         </span>
         <span aria-hidden className="strip-dot">·</span>
         <span>
+          📖 <b>{totals.storiesRead}</b> {design.stats.stories}
+        </span>
+        <span aria-hidden className="strip-dot">·</span>
+        <span>
           🔥 <b>{totals.streak}</b> {design.stats.days}
         </span>
         <span aria-hidden className="strip-dot">·</span>
@@ -144,7 +150,14 @@ async function DashboardContent({
         <div className="row sp">
           <h2 style={{ fontSize: 22 }}>{copy.children.title}</h2>
           <span className="eyebrow">
-            {children.length} {copy.stats.children.toLowerCase()}
+            {children.length === 1
+              ? design.explorerCount.one
+              : children.length === 2
+                ? design.explorerCount.two
+                : design.explorerCount.many.replace(
+                    "{n}",
+                    String(children.length),
+                  )}
           </span>
         </div>
         {children.length === 0 ? (
@@ -202,6 +215,7 @@ async function DashboardContent({
                       </Link>
                     )}
                   </div>
+                  <EditChildForm locale={locale} child={child} />
                 </article>
               );
             })}
@@ -300,6 +314,26 @@ async function DashboardContent({
                 <b style={{ color: "var(--ink)" }}>{first.energy} / {MAX_ENERGY}</b>
               </div>
             )}
+            {first && first.skills.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <p className="eyebrow">{design.planStepsTitle}</p>
+                <div className="sk" style={{ marginTop: 8 }}>
+                  {first.skills.map((skill) => (
+                    <div key={skill.name} className="row sp sub">
+                      <b style={{ color: "var(--ink)" }}>
+                        {design.skills[skill.name as keyof typeof design.skills] ??
+                          skill.name}
+                      </b>
+                      <span>
+                        {[design.planSteps.video, design.planSteps.story, design.planSteps.game]
+                          .map((label, index) => `${skill.steps[index] ? "✅" : "⬜"} ${label}`)
+                          .join(" · ")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="card" style={{ background: "var(--mint)" }} id="dash-energy">
@@ -326,12 +360,6 @@ async function DashboardContent({
               </div>
             )}
             <p className="sub">{design.dailyLimitDetail}</p>
-            <p style={{ margin: "14px 0" }}>
-              <Link href="#dash-children" className="pill">
-                <DashboardScribble color="#7B2FE0" />
-                <span className="relative">{design.manage}</span>
-              </Link>
-            </p>
           </div>
         </div>
 
@@ -343,6 +371,12 @@ async function DashboardContent({
           <span className="eyebrow">{design.tipKicker}</span>
           <h2 style={{ margin: "10px 0" }}>{design.tipTitle}</h2>
           <p>💡 {design.tipText}</p>
+        </div>
+
+        <div className="card" style={{ marginTop: 18 }} id="dash-settings">
+          <h2>{design.settingsTitle}</h2>
+          <p className="sub">{design.settingsHint}</p>
+          <ChangePasswordForm locale={locale} />
         </div>
       </section>
     </DashboardShell>

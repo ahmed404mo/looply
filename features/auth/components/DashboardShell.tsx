@@ -44,7 +44,7 @@ export default function DashboardShell({
         { id: "home", label: parentDesign.nav.home, href: `${currentPath}#dash-home`, icon: "home" },
         { id: "children", label: parentDesign.nav.children, href: `${currentPath}#dash-children`, icon: "users" },
         { id: "progress", label: parentDesign.nav.progress, href: `${currentPath}#dash-progress`, icon: "chart" },
-        { id: "settings", label: parentDesign.nav.settings, href: `${currentPath}#dash-plan`, icon: "gear" },
+        { id: "settings", label: parentDesign.nav.settings, href: `${currentPath}#dash-settings`, icon: "gear" },
       ]
     : [
         { id: "overview", label: adminDesign.nav.overview, href: `${currentPath}#dash-home`, icon: "home" },
@@ -86,7 +86,11 @@ export default function DashboardShell({
   const header = isParent ? (
     <header className="L-top" data-layer="header">
       <div>
-        <h2 style={{ fontSize: 24 }}>{parentDesign.greeting}, {name}!</h2>
+        <h2 style={{ fontSize: 24 }}>
+          {parentDesign.greeting}
+          {locale === "ar" ? "، " : ", "}
+          {name}!
+        </h2>
         <p className="sub" style={{ margin: 0 }}>{parentDesign.greetingSub}</p>
       </div>
       <div className="row">
