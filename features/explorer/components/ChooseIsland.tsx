@@ -1,0 +1,482 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element -- static Figma assets sized by CSS */
+import {
+  ISLAND_NAMES,
+  ebookPath,
+  explorerContent,
+} from "@/features/explorer/content";
+import type { Locale } from "@/lib/i18n";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+
+import LandscapeFrame from "@/features/explorer/components/LandscapeFrame";
+import IslandPlate from "@/features/explorer/components/IslandPlate";
+import RoomHud from "@/features/explorer/components/RoomHud";
+
+import "@/styles/choose-island.css";
+
+type IslandKey = "happy" | "flash" | "blue";
+
+const ISLANDS = {
+  happy: {
+    art: "/child-islands/happy.webp",
+    bg: "/child-islands/room-happy-bg.jpg",
+    back: "/child-islands/back.png",
+    games: [
+      "/child-islands/happy-game-1.webp",
+      "/child-islands/happy-game-2.webp",
+      "/child-islands/happy-game-3.webp",
+    ],
+    // Tile art order here is video / game / story; links follow the art.
+    links: ["video", "/games/little-baker/index.html", null],
+    ratios: [1.0061, 1.0245, 0.9071],
+    bottom: "11vh",
+    contentIndex: 2,
+  },
+  flash: {
+    art: "/child-islands/flash.webp",
+    bg: "/child-islands/room-flash-bg.jpg",
+    back: "/child-islands/back.png",
+    games: [
+      "/child-islands/flash-game-1.webp",
+      "/child-islands/flash-game-2.webp",
+      "/child-islands/flash-game-3.webp",
+    ],
+    links: ["/games/scoops/index.html", null, null],
+    ratios: [1.1029, 1.0702, 1.0812],
+    bottom: "24vh",
+    contentIndex: 0,
+  },
+  blue: {
+    art: "/child-islands/blue.webp",
+    bg: "/child-islands/room-blue-bg.jpg",
+    back: "/child-islands/back.png",
+    games: [
+      "/child-islands/blue-game-1.webp",
+      "/child-islands/blue-game-2.webp",
+      "/child-islands/blue-game-3.webp",
+    ],
+    links: [null, null, null],
+    ratios: [0.839, 0.8417, 0.6678],
+    bottom: "12vh",
+    contentIndex: 1,
+  },
+} as const satisfies Record<
+  IslandKey,
+  {
+    art: string;
+    bg: string;
+    back: string;
+    games: readonly string[];
+    links: readonly (string | null)[];
+    ratios: readonly number[];
+    bottom: string;
+    contentIndex: number;
+  }
+>;
+
+const ORDER: readonly IslandKey[] = ["happy", "flash", "blue"];
+
+// Chip labels follow each island's tile ART order (happy's art is video-first).
+const TAGS: Record<IslandKey, readonly [string, string, string]> = {
+  happy: ["Watch & learn", "Games", "Stories"],
+  flash: ["Games", "Watch & learn", "Stories"],
+  blue: ["Watch & learn", "Games", "Stories"],
+};
+const TAGS_AR: Record<IslandKey, readonly [string, string, string]> = {
+  happy: ["شاهد وتعلّم", "ألعاب", "قصص"],
+  flash: ["ألعاب", "شاهد وتعلّم", "قصص"],
+  blue: ["شاهد وتعلّم", "ألعاب", "قصص"],
+};
+
+/**
+ * The child's island picker, ported from the "Choose your island (2)" design.
+ * The three islands are the whole page; opening one reveals its full-bleed room
+ * with the original HUD/back art and three links to that island's e-book.
+ */
+export default function ChooseIsland({
+  locale,
+  childId,
+  initialIsland,
+  childName,
+  tokens,
+  energy,
+  mapSeen,
+  timeLeftMs,
+  progressByIsland,
+}: {
+  locale: Locale;
+  childId: string;
+  /** Island to open straight away (arriving from the map). */
+  initialIsland?: string;
+  childName: string;
+  tokens: number;
+  energy: number;
+  /** Stored on the child: the map has already played once. */
+  mapSeen: boolean;
+  /** Remaining play time today, shown live in the room HUD. */
+  timeLeftMs: number;
+  /** Milestone flags per island, keyed by the stored island name. */
+  progressByIsland: Record<
+    string,
+    { video: boolean; story: boolean; game: boolean }
+  >;
+}) {
+  const router = useRouter();
+  const [active, setActive] = useState<IslandKey | null>(
+    ORDER.find((key) => key === initialIsland) ?? null,
+  );
+  const [video, setVideo] = useState<string | null>(null);
+  // Arriving from the map (client navigation) can reuse a cached render of
+  // this page, so also read the island straight from the address bar.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("island");
+    const key = ORDER.find((k) => k === wanted);
+    if (key) setActive(key); // eslint-disable-line react-hooks/set-state-in-effect
+  }, []);
+  /** First time only: walk the stones to the chosen island, then open it. */
+  const openIsland = (key: IslandKey) => {
+    if (mapSeen) setActive(key);
+    else router.push(`/${locale}/map/${childId}?island=${key}`);
+  };
+  const boyRef = useRef<HTMLDivElement>(null);
+  const foxRef = useRef<HTMLDivElement>(null);
+
+  // Polished idle life: random, eased, with follow-through. Nothing loops mechanically.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const boy = boyRef.current;
+    const fox = foxRef.current;
+    if (!boy || !fox) return;
+    const timers: number[] = [];
+    const later = (fn: () => void, ms: number) => {
+      timers.push(window.setTimeout(fn, ms));
+    };
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+    let alive = true;
+
+    // Boy: layered idle. A gentle container lean (CSS) plus breathing body,
+    // an occasional head tilt, backpack sway, and a blink that swaps the head.
+    const bHead = boy.querySelector<HTMLElement>(".ci-boy__head");
+    const bBlinkHead = boy.querySelector<HTMLElement>(".ci-boy__head-blink");
+    const bPack = boy.querySelector<HTMLElement>(".ci-boy__backpack");
+    const bTilt = () => {
+      if (!alive || !bHead) return;
+      const a = rand(-4, 4);
+      const frames = [
+        { transform: "rotate(0deg)" },
+        { transform: `rotate(${a}deg)`, offset: 0.4 },
+        { transform: `rotate(${a}deg)`, offset: 0.7 },
+        { transform: "rotate(0deg)" },
+      ];
+      const opts = { duration: rand(2600, 3600), easing: "ease-in-out" };
+      bHead.animate(frames, opts);
+      bBlinkHead?.animate(frames, opts);
+      later(bTilt, rand(3500, 7000));
+    };
+    later(bTilt, 2200);
+    const bSway = () => {
+      if (!alive || !bPack) return;
+      const a = rand(-3, 3);
+      bPack.animate(
+        [
+          { transform: "rotate(0deg)" },
+          { transform: `rotate(${a}deg)`, offset: 0.5 },
+          { transform: "rotate(0deg)" },
+        ],
+        { duration: rand(2400, 3400), easing: "ease-in-out" },
+      );
+      later(bSway, rand(3000, 6000));
+    };
+    later(bSway, 1500);
+
+    // Boy: an occasional blink, cross-fading to the closed-eyes head and back.
+    const blink = () => {
+      if (!alive || !bBlinkHead) return;
+      bBlinkHead.animate(
+        [
+          { opacity: 0 },
+          { opacity: 1, offset: 0.38 },
+          { opacity: 1, offset: 0.62 },
+          { opacity: 0 },
+        ],
+        { duration: 340, easing: "ease-in-out" },
+      );
+      later(blink, rand(3500, 7000));
+    };
+    later(blink, 3200);
+
+    // Fox: tail wag bursts with decaying swing.
+    const tail = fox.querySelector<HTMLElement>(".ci-fox__tail");
+    const wag = () => {
+      if (!alive || !tail) return;
+      const a = rand(5, 8); // painted tail stays clean up to +8deg
+      tail.animate(
+        [
+          { transform: "rotate(0deg)" },
+          { transform: `rotate(${a}deg)` },
+          { transform: `rotate(${-a * 0.7}deg)` },
+          { transform: `rotate(${a * 0.45}deg)` },
+          { transform: `rotate(${-a * 0.25}deg)` },
+          { transform: "rotate(0deg)" },
+        ],
+        { duration: rand(1500, 2000), easing: "ease-in-out" },
+      );
+      later(wag, rand(2800, 5200));
+    };
+    later(wag, 1200);
+
+    // Fox: small head tilt, and an ear flick now and then.
+    const head = fox.querySelector<HTMLElement>(".ci-fox__head");
+    const tilt = () => {
+      if (!alive || !head) return;
+      const a = rand(-2.2, 2.2);
+      head.animate(
+        [{ transform: "rotate(0deg)" }, { transform: `rotate(${a}deg)`, offset: 0.4 }, { transform: `rotate(${a}deg)`, offset: 0.7 }, { transform: "rotate(0deg)" }],
+        { duration: rand(2600, 3600), easing: "ease-in-out" },
+      );
+      later(tilt, rand(3500, 7000));
+    };
+    later(tilt, 2000);
+    const earRight = fox.querySelector<HTMLElement>(".ci-fox__ear-right");
+    const earLeft = fox.querySelector<HTMLElement>(".ci-fox__ear-left");
+    // Painted ears stay clean up to about +/-5deg.
+    const flick = () => {
+      if (!alive || !earRight) return;
+      earRight.animate(
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(5deg)", offset: 0.25 }, { transform: "rotate(-2deg)", offset: 0.55 }, { transform: "rotate(0deg)" }],
+        { duration: 520, easing: "ease-out" },
+      );
+      later(flick, rand(4000, 9000));
+    };
+    later(flick, 3000);
+    const twitch = () => {
+      if (!alive || !earLeft) return;
+      earLeft.animate(
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(-4deg)", offset: 0.3 }, { transform: "rotate(0deg)" }],
+        { duration: 420, easing: "ease-out" },
+      );
+      later(twitch, rand(6000, 12000));
+    };
+    later(twitch, 4500);
+    return () => {
+      alive = false;
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
+  const copy = explorerContent[locale];
+
+  useEffect(() => {
+    if (!active) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActive(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [active]);
+
+  const label = (key: IslandKey) => copy.islandNames[ISLANDS[key].contentIndex];
+
+  return (
+    <LandscapeFrame locale={locale}>
+    <div className="choose-island">
+      <Link
+        href={`/${locale}/dashboard`}
+        className="ci-back ci-back--parent"
+        aria-label={
+          locale === "ar"
+            ? "الرجوع لداش ولي الأمر"
+            : "Back to parent dashboard"
+        }
+      >
+        <img src="/child-islands/back.png" alt="" />
+      </Link>
+
+      <main className="ci-stage">
+        <h1 className="sr-only">
+          {locale === "ar" ? "اختار جزيرتك" : "Choose your island"}
+        </h1>
+
+        <p className="ci-status">
+          <span>{childName}</span>
+          <span aria-hidden>·</span>
+          <span>⭐ {tokens}</span>
+          <span aria-hidden>·</span>
+          <span>⚡ {energy}</span>
+        </p>
+
+        {ORDER.map((key) => (
+          <button
+            key={key}
+            type="button"
+            className={`ci-isle ci-${key}`}
+            onClick={() => openIsland(key)}
+            aria-label={label(key)}
+          >
+            <img className="ci-art" src={ISLANDS[key].art} alt="" />
+            <IslandPlate
+              name={copy.islandNames[ISLANDS[key].contentIndex]}
+              arabic={locale === "ar"}
+            />
+          </button>
+        ))}
+
+      </main>
+
+      <div className="ci-corner" aria-hidden>
+        <img className="ci-grass" src="/child-islands/grass.webp" alt="" />
+        <div className="ci-fox" ref={foxRef}>
+          {/* Real painted layers, stacking bottom to top (was: clip-path
+              regions of one flat sprite). Rotation clamps from the art
+              pass: tail +/-8deg, head/ears +/-5deg. */}
+          <img className="ci-fox__tail" src="/child-islands/fox-tail.webp" alt="" />
+          <img className="ci-fox__base" src="/child-islands/fox-body.webp" alt="" />
+          <img className="ci-fox__head" src="/child-islands/fox-head.webp" alt="" />
+          <img className="ci-fox__ear-left" src="/child-islands/fox-ear-left.webp" alt="" />
+          <img className="ci-fox__ear-right" src="/child-islands/fox-ear-right.webp" alt="" />
+        </div>
+        <div className="ci-boy" ref={boyRef}>
+          <img className="ci-boy__backpack" src="/child-islands/boy-backpack.webp" alt="" />
+          <img className="ci-boy__body" src="/child-islands/boy-body.webp" alt="" />
+          <img className="ci-boy__head" src="/child-islands/boy-head.webp" alt="" />
+          <img className="ci-boy__head-blink" src="/child-islands/boy-head-blink.webp" alt="" />
+        </div>
+      </div>
+
+
+      {ORDER.filter((key) => key === active).map((key) => {
+        const island = ISLANDS[key];
+        const islandName = ISLAND_NAMES[island.contentIndex];
+
+        return (
+          <div key={key} className="ci-room-wrap">
+          <section
+            className="ci-room is-open"
+            aria-label={label(key)}
+          >
+            <img className="ci-bg" src={island.bg} alt="" />
+            <RoomHud
+              locale={locale}
+              timeLeftMs={timeLeftMs}
+              stars={(() => {
+                const flags = progressByIsland[islandName] ?? {
+                  video: false,
+                  story: false,
+                  game: false,
+                };
+                return [flags.video, flags.story, flags.game] as const;
+              })()}
+            />
+
+            <button
+              type="button"
+              className="ci-back"
+              onClick={() => setActive(null)}
+              aria-label={locale === "ar" ? "الرجوع للجزر" : "Back to islands"}
+            >
+              <img src={island.back} alt="" />
+            </button>
+
+            <div className="ci-row" style={{ bottom: island.bottom }}>
+              {island.games.map((game, index) => {
+                const dest = island.links[index];
+                // Every island's tiles carry a live label in the site font,
+                // one language per locale. Happy sits on baked cloud plates,
+                // Blue on its name plates (baked text removed from the art),
+                // Flash directly on the art with a stronger glow.
+                const tag = (
+                  <span
+                    className={`ci-cloud-label ci-cloud-label-${key}-${index}`}
+                  >
+                    {(locale === "ar" ? TAGS_AR[key] : TAGS[key])[index]}
+                  </span>
+                );
+                const tile = (
+                  <>
+                    <img src={game} alt="" />
+                    {tag}
+                  </>
+                );
+                const style = { "--ar": island.ratios[index] } as CSSProperties;
+                const tileLabel = `${label(key)} ${index + 1}`;
+                if (dest === "video")
+                  return (
+                    <button
+                      key={game}
+                      type="button"
+                      className="ci-game"
+                      style={style}
+                      aria-label={tileLabel}
+                      onClick={() =>
+                        setVideo(`/videos/happy-intro-${locale}.mp4`)
+                      }
+                    >
+                      {tile}
+                    </button>
+                  );
+                if (dest)
+                  return (
+                    <a
+                      key={game}
+                      href={dest}
+                      className="ci-game"
+                      style={style}
+                      aria-label={tileLabel}
+                    >
+                      {tile}
+                    </a>
+                  );
+                return (
+                  <Link
+                    key={game}
+                    href={ebookPath(locale, islandName)}
+                    className="ci-game"
+                    style={style}
+                    aria-label={tileLabel}
+                  >
+                    {tile}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+          </div>
+        );
+      })}
+
+      {video && (
+        <div
+          className="ci-video-overlay"
+          role="dialog"
+          aria-label={locale === "ar" ? "فيديو الجزيرة" : "Island video"}
+          onClick={() => setVideo(null)}
+        >
+          <video
+            src={video}
+            controls
+            autoPlay
+            playsInline
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            type="button"
+            className="ci-video-close"
+            onClick={() => setVideo(null)}
+            aria-label={locale === "ar" ? "إغلاق" : "Close"}
+          >
+            ×
+          </button>
+        </div>
+      )}
+    </div>
+    </LandscapeFrame>
+  );
+}

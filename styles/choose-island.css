@@ -1,0 +1,480 @@
+/* Child island picker — ported from "Choose your island (2).html".
+   The design is an edge-to-edge 16:9 scene on wide screens and a stacked
+   portrait scene on phones; opening an island swaps in its full-screen room.
+   Only the artwork and geometry are borrowed — links and buttons are native
+   React elements so keyboard and screen-reader behaviour stays intact. */
+
+.choose-island {
+  --ci-ink: #4a2a8c;
+  --ci-sky: #a99bd6;
+
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background: var(--ci-sky) url("/child-islands/sky-bg.jpg") center / cover no-repeat;
+  font-family: var(--baloo), "Lilita One", "Trebuchet MS", system-ui, sans-serif;
+}
+
+/* The child layout's small header is not part of this full-screen design. */
+.child-shell:has(.choose-island) [data-child-header],
+body:has(.choose-island) [data-child-header] {
+  display: none;
+}
+
+.ci-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(calc(100 * var(--lvw)), calc(177.78 * var(--lvh)));
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+}
+
+.ci-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ci-isle {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ci-ink);
+  text-decoration: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: ci-bob 6s ease-in-out infinite;
+  outline-offset: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ci-flash { animation-delay: -2s; }
+.ci-blue { animation-delay: -4s; }
+
+.ci-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.25s, filter 0.25s;
+}
+
+.ci-isle:hover .ci-art,
+.ci-isle:focus-visible .ci-art {
+  transform: scale(1.06);
+  filter: brightness(1.06);
+}
+
+.ci-happy { left: 21.5%; top: 11.5%; width: 32%; }
+.ci-flash { left: 49.5%; top: 40%; width: 36%; }
+.ci-blue { left: 80%; top: 22.5%; width: 31%; }
+
+/* One shared wooden name plate per island: the Manus renders baked in three
+   different sign styles, so a single overlay plate covers them for a
+   consistent look. Sized in cqw so it scales with each island. */
+.ci-isle { container-type: inline-size; }
+.ci-plate {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72cqw; /* wide enough to hide the baked sign in the island art */
+  pointer-events: none;
+}
+.ci-plate-img { display: block; width: 100%; height: auto; }
+.ci-plate-line {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 0;
+  bottom: 6%; /* optical center: plate art has a baked bottom lip */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #6b3f1a;
+  font-family: var(--baloo), "Lilita One", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 7cqw;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 244, 220, 0.55);
+  white-space: nowrap;
+}
+.ci-plate-ar {
+  font-family: var(--baloo-arabic), var(--baloo), "Trebuchet MS", system-ui, sans-serif;
+  font-size: 7.6cqw;
+}
+.ci-happy .ci-plate { bottom: 2.5%; }
+.ci-flash .ci-plate { bottom: 1.5%; }
+.ci-blue .ci-plate { bottom: 4%; }
+
+/* The grass/fox/boy corner belongs to the full-screen scene, not the centred
+   16:9 stage: it stays glued to BOTH the right and the bottom edge at every
+   viewport size, so it never drifts up into a letterbox. */
+.ci-corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: min(34%, 620px);
+  aspect-ratio: 1000 / 421;
+  pointer-events: none;
+}
+
+.ci-corner img {
+  position: absolute;
+  display: block;
+  height: auto;
+}
+
+.ci-grass { left: 0; bottom: 0; width: 100%; }
+.ci-fox { left: 42.6%; bottom: 41%; width: 21.8%; aspect-ratio: 300 / 345; transform-origin: 50% 100%; animation: ci-fox-idle 6.1s ease-in-out infinite; }
+.ci-corner .ci-fox img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Real painted layers (no clip-path fakes). Pivots from the art pass. */
+.ci-fox__tail { transform-origin: 70% 56%; }
+.ci-fox__head { transform-origin: 38% 52%; }
+.ci-fox__ear-left { transform-origin: 24% 16%; }
+.ci-fox__ear-right { transform-origin: 62% 22%; }
+.ci-boy { left: 63.2%; bottom: 29.5%; width: 27.9%; aspect-ratio: 146 / 284; transform-origin: 50% 100%; animation: ci-lean 7.2s ease-in-out infinite; }
+@keyframes ci-lean {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50% { transform: rotate(1.4deg); }
+}
+/* The boy is layered: backpack behind, body, head, and a closed-eyes head for
+   blinks. Head tilts around the neck; the backpack sways on its own. */
+.ci-corner .ci-boy img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ci-boy__backpack { transform-origin: 62% 30%; }
+.ci-boy__body { transform-origin: 50% 50%; animation: ci-breathe 5.3s ease-in-out infinite; }
+.ci-boy__head, .ci-boy__head-blink { transform-origin: 50% 38%; }
+.ci-boy__head-blink { opacity: 0; will-change: opacity; }
+.ci-boy__backpack, .ci-boy__head { will-change: transform; }
+@keyframes ci-breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-0.9%) scaleY(1.012); } }
+
+/* The corner cast is alive: the boy bounces gently and the fox wags. */
+@keyframes ci-boy-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-2.5%) rotate(-1.6deg); }
+  60% { transform: translateY(0) rotate(1.2deg); }
+}
+@keyframes ci-fox-idle {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.01); }
+}
+
+@keyframes ci-bob {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -1.2%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-isle,
+  .ci-boy,
+  .ci-boy img,
+  .ci-fox { animation: none; }
+  .ci-art,
+  .ci-back img,
+  .ci-game img { transition: none; }
+}
+
+@media (max-aspect-ratio: 4/5) and (min-width: 601px) {
+  .ci-stage {
+    width: 100vw;
+    height: 100svh;
+    aspect-ratio: auto;
+    top: 0;
+    left: 0;
+    transform: none;
+  }
+
+  .ci-happy { left: 34%; top: 4%; width: 62%; }
+  .ci-blue { left: 68%; top: 30%; width: 60%; }
+  .ci-flash { left: 36%; top: 53%; width: 72%; }
+
+  .ci-corner { width: 70%; right: 0; }
+  .ci-fox { left: 34.3%; width: 21.4%; bottom: 7svh; }
+  .ci-boy { left: 60%; width: 28.6%; bottom: 5svh; }
+}
+
+/* ── Island rooms ─────────────────────────────────────────────────────── */
+
+.ci-room {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  overflow: hidden;
+  background: #1b1233;
+}
+
+.ci-room.is-open { display: block; }
+
+.ci-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ci-back {
+  position: absolute;
+  z-index: 3;
+  left: max(calc(2.4 * var(--lvw)), env(safe-area-inset-left, 0px));
+  top: max(calc(2 * var(--lvh)), env(safe-area-inset-top, 0px));
+  width: clamp(72px, calc(11 * var(--lvw)), 220px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ci-back img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.2s;
+}
+
+.ci-back:hover img,
+.ci-back:focus-visible img { transform: scale(1.07); }
+
+/* On the island picker this is the way back to the parent dashboard. The room
+   (z-index 50) paints over it and uses its own back-to-islands button. */
+.ci-back--parent { z-index: 45; }
+
+/* Live room HUD: milestone stars + the real remaining play minutes + the
+   parent-dashboard lock. Replaces the baked HUD artwork so every value is
+   driven by the child's actual progress and session. */
+.ci-room-hud {
+  position: absolute;
+  z-index: 2;
+  right: max(calc(1.5 * var(--lvw)), env(safe-area-inset-right, 0px));
+  top: max(calc(1.8 * var(--lvh)), env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  gap: calc(0.9 * var(--lvw));
+}
+
+.ci-room-hud__pill {
+  display: flex;
+  align-items: center;
+  gap: calc(0.7 * var(--lvw));
+  padding: calc(0.9 * var(--lvh)) calc(1.6 * var(--lvw));
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbf8ff, #eee4fb);
+  box-shadow:
+    inset 0 -3px 0 rgba(155, 120, 210, 0.28),
+    0 3px 8px rgba(60, 20, 110, 0.25);
+}
+
+.ci-room-hud__star {
+  width: clamp(20px, calc(2.7 * var(--lvw)), 42px);
+  height: auto;
+  flex: none;
+}
+
+.ci-room-hud__divider {
+  width: 2px;
+  align-self: stretch;
+  margin: 2px calc(0.4 * var(--lvw));
+  border-radius: 1px;
+  background: #d9c7f0;
+}
+
+.ci-room-hud__clock {
+  width: clamp(22px, calc(2.9 * var(--lvw)), 44px);
+  height: auto;
+  flex: none;
+}
+
+.ci-room-hud__minutes {
+  /* Cooper-Black-style rounded serif; Arabic glyphs fall back to Baloo
+     Bhaijaan 2, the rounded Arabic face the rooms already use. */
+  font-family: var(--cooper), var(--baloo-arabic), "Baloo Bhaijaan 2",
+    system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(15px, calc(2.2 * var(--lvw)), 30px);
+  line-height: 1;
+  color: #2e9e63;
+  white-space: nowrap;
+}
+
+.ci-room-hud__lock {
+  display: block;
+  width: clamp(34px, calc(4.4 * var(--lvw)), 66px);
+  flex: none;
+  filter: drop-shadow(0 3px 6px rgba(60, 20, 110, 0.25));
+}
+
+.ci-room-hud__lock img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ci-room-hud__lock:active {
+  transform: translateY(2px);
+}
+
+.ci-row {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  padding: 0 calc(2 * var(--lvw)) calc(env(safe-area-inset-bottom, 0px));
+}
+
+.ci-game {
+  display: block;
+  width: min(calc(31 * var(--lvw)), calc(var(--ar) * calc(52 * var(--lvh))));
+  outline-offset: 5px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ci-game img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.25s, filter 0.25s;
+}
+
+.ci-game:hover img,
+.ci-game:focus-visible img {
+  transform: scale(1.05);
+  filter: brightness(1.05);
+}
+
+@media (max-aspect-ratio: 4/5) and (min-width: 601px) {
+  .ci-game { width: min(calc(31 * var(--lvw)), calc(var(--ar) * calc(40 * var(--lvh)))); }
+}
+
+.ci-game { position: relative; }
+.ci-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -2%;
+  transform: translateX(-50%);
+  padding: 0.3em 1em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ci-ink);
+  border: 3px solid #fff;
+  box-shadow: 0 3px 0 rgba(74, 42, 140, 0.35);
+  font: 800 clamp(12px, 1.5vw, 20px) var(--font-cairo, system-ui, sans-serif);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ci-room-wrap { display: contents; }
+.ci-corner .ci-fox, .ci-corner .ci-boy { position: absolute; }
+/* No white anywhere behind the scene: safe areas, overscroll, URL-bar resize. */
+html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; overscroll-behavior: none; }
+.choose-island { min-height: 100dvh; background-color: #b3a5de; background-position: center bottom; }
+
+/* Island intro video overlay (Happy Island "Watch & learn" tile). */
+.ci-video-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(30, 16, 64, 0.72);
+}
+.ci-video-overlay video {
+  width: min(92vw, calc(92vh * 16 / 9));
+  border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  background: #000;
+}
+.ci-video-close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: #4a2a8c;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ci-game { padding: 0; border: 0; background: none; font: inherit; }
+
+/* Live label on the Happy room tiles' baked cloud plate: one language per
+   locale, site font (Baloo 2 / Baloo Bhaijaan 2), no chip. */
+.ci-cloud-label {
+  position: absolute;
+  left: var(--lbl-x, 50%);
+  bottom: var(--lbl-bottom, 11%);
+  transform: translateX(-50%);
+  width: 100%;
+  text-align: center;
+  color: #fff;
+  font-family: var(--baloo), "Lilita One", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(18px, 2.85vw, 37px);
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 rgba(74, 42, 140, 0.5),
+    0 0 8px rgba(74, 42, 140, 0.4);
+  pointer-events: none;
+}
+[dir="rtl"] .ci-cloud-label {
+  font-family: var(--baloo-arabic), var(--baloo), "Trebuchet MS", system-ui, sans-serif;
+}
+
+/* Per-tile optical centers of the free area on each cloud plate: the region
+   between the front star (left) and the partial star (right edge), measured
+   from the label-free art at label height (~74-93% of tile height). r31: raised
+   halfway back toward the r29 height per user feedback. */
+.ci-cloud-label-happy-0 { --lbl-x: 55.8%; --lbl-bottom: 13%; }
+.ci-cloud-label-happy-1 { --lbl-x: 63.1%; --lbl-bottom: 13%; }
+.ci-cloud-label-happy-2 { --lbl-x: 54.3%; --lbl-bottom: 13.75%; }
+
+/* Blue room name plates: baked Arabic text was removed from the art in r31;
+   labels center on each plate (measured plate centers, x / vcenter). */
+.ci-cloud-label-blue-0 { --lbl-x: 50.6%; --lbl-bottom: 11%; }
+.ci-cloud-label-blue-1 { --lbl-x: 51.8%; --lbl-bottom: 14%; }
+.ci-cloud-label-blue-2 { --lbl-x: 50%; --lbl-bottom: 10%; }
+
+/* Flash room tiles have no plate in the art: the label floats on the art's
+   lower body with a wider soft glow so it reads on busy pixels. */
+/* Flash tiles have no baked plate, so the labels get a live purple pill in
+   the button-plate style instead of bare floating text. */
+.ci-cloud-label-flash-0,
+.ci-cloud-label-flash-1,
+.ci-cloud-label-flash-2 {
+  --lbl-x: 50%;
+  width: auto;
+  padding: 0.1em 0.75em 0.22em;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(142, 68, 235, 0.94),
+    rgba(110, 40, 200, 0.94)
+  );
+  border: 2px solid rgba(233, 213, 255, 0.9);
+  box-shadow:
+    inset 0 -3px 0 rgba(50, 10, 100, 0.35),
+    0 3px 10px rgba(40, 12, 90, 0.45);
+  text-shadow: 0 2px 0 rgba(74, 42, 140, 0.6);
+}
+.ci-cloud-label-flash-0 { --lbl-bottom: 7%; }
+.ci-cloud-label-flash-1 { --lbl-bottom: 5%; }
+.ci-cloud-label-flash-2 { --lbl-bottom: 6%; }

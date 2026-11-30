@@ -1,0 +1,487 @@
+/* The one navbar used by both the landing page and the registration screen.
+   Ported from the Figma landing nav so both routes share markup, breakpoints
+   and hover behaviour. Nothing here touches hover timing. */
+
+.site-nav {
+  --navy: #12315c;
+  --orchid: #7b2fe0;
+  --nav-font: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+
+  /* Stays in its natural place at the top of the page — no sticky behaviour. */
+  position: relative;
+  top: auto;
+  z-index: 50;
+  height: 144px;
+  /* Pin the physical layout to the English arrangement in BOTH locales, so
+     the language toggle and the sign-in button never jump across the nav when
+     EN ⇄ AR. Arabic copy still reads RTL via the rule below. */
+  direction: ltr;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 64px;
+  background: #fff9ee;
+  border-bottom: 4px solid var(--orchid);
+}
+
+.site-nav,
+.site-nav *,
+.site-nav *::before,
+.site-nav *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.site-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-nav img {
+  display: block;
+  max-width: 100%;
+}
+
+.site-nav .site-nav__logo {
+  grid-column: 1;
+  justify-self: start;
+  align-self: start;
+  padding-top: 30px;
+  font: 800 3rem/1 var(--nav-font);
+  color: #6433c3;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-nav .site-nav__logo small {
+  font: 800 0.75rem var(--nav-font);
+  letter-spacing: 0.14em;
+  color: #173a82;
+  margin-top: 10px;
+}
+
+.site-nav .site-nav__tabs {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.site-nav .site-nav__tabs-inner {
+  display: flex;
+  gap: 16px;
+}
+
+/* DripButton supplies the paint and the drips. Never clip the tab: the drip
+   layer sits below the pill and needs to hang out of it. */
+.site-nav .tab {
+  position: relative;
+  width: 150px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: transparent;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: 800 1.25rem var(--nav-font);
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.site-nav .tab > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: color 0.2s ease;
+}
+
+.site-nav .tab img {
+  width: 100px;
+  height: 91px;
+  object-fit: contain;
+}
+
+.site-nav .tab.on {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--orchid), 0 6px 0 var(--orchid);
+  transform: translateY(-2px);
+}
+
+/* Wide laptops: five tabs share the centre column, so shrink them a little
+   before the nav switches to its two-row layout at 1100px. */
+@media (min-width: 1024px) and (max-width: 1480px) {
+  .site-nav { padding: 0 28px; gap: 12px; }
+  .site-nav .site-nav__tabs-inner { gap: 10px; }
+  .site-nav .tab { width: clamp(104px, 9.2vw, 132px); height: 112px; }
+  .site-nav .tab img { width: 82px; height: 74px; }
+  .site-nav .tab { font-size: 1.05rem; }
+}
+@media (min-width: 1481px) {
+  .site-nav .tab { width: 138px; }
+  .site-nav .site-nav__tabs-inner { gap: 12px; }
+}
+
+.site-nav .site-nav__actions {
+  grid-column: 3;
+  justify-self: end;
+  align-self: end;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.site-nav .site-nav__lang {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* One cream track + one orchid thumb. The pattern tile is too busy at this
+   size, so the switcher uses the same solid orchid as the sign-in button and
+   keeps the nav's cream as its resting colour. */
+.site-nav .landing-locale {
+  --ll-pad: 3px;
+
+  position: relative;
+  isolation: isolate;
+  /* Keep EN | عربي in the same visual order on both locales, so the thumb
+     always sits under the right label instead of following the page's dir. */
+  direction: ltr;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100px;
+  height: 50px;
+  padding: var(--ll-pad);
+  border: 2px solid rgb(123 47 224 / 35%);
+  border-radius: 999px;
+  background: #faf6ff;
+  box-shadow: 0 4px 0 #5c16b6;
+}
+
+.site-nav .landing-locale::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: var(--ll-pad);
+  bottom: var(--ll-pad);
+  left: var(--ll-pad);
+  width: calc(50% - var(--ll-pad));
+  border-radius: 999px;
+  background: var(--orchid);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.site-nav .landing-locale[data-active="ar"]::before {
+  transform: translateX(100%);
+}
+
+.site-nav .landing-locale__pill {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  height: 100%;
+  font-family: var(--nav-font);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.site-nav .landing-locale__pill > span {
+  transition: color 0.25s ease;
+}
+
+/* Active: white scribble over the orchid thumb, so the label flips to orchid.
+   Idle: orchid scribble over the cream track, so the label flips to white. */
+.site-nav .landing-locale__pill.is-active:hover > span,
+.site-nav .landing-locale__pill.is-active:focus-visible > span {
+  color: var(--orchid);
+}
+
+.site-nav .landing-locale__pill.is-idle:hover > span,
+.site-nav .landing-locale__pill.is-idle:focus-visible > span {
+  color: #ffffff;
+}
+
+.site-nav .site-nav__btn {
+  width: 100px;
+  height: 50px;
+  padding: 0;
+  border-radius: 26px;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 0 #5c16b6;
+}
+
+.site-nav .site-nav__btn > span {
+  transition: color 0.25s ease;
+}
+
+.site-nav .site-nav__btn:hover > span,
+.site-nav .site-nav__btn:focus-visible > span {
+  color: var(--orchid);
+}
+
+/* Only the copy flips back to RTL — the surrounding layout stays put. */
+[dir="rtl"] .site-nav .tab,
+[dir="rtl"] .site-nav .site-nav__btn {
+  direction: rtl;
+}
+
+[dir="rtl"] .site-nav .site-nav__btn {
+  font-size: 0.9rem;
+}
+
+/* ── 768px–1100px: logo + actions on the first row, tabs on the next ───── */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .site-nav {
+    height: auto;
+    min-height: 96px;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .site-nav .site-nav__logo {
+    font-size: 2rem;
+    align-self: center;
+    padding-top: 0;
+    line-height: 1;
+  }
+  .site-nav .site-nav__tabs {
+    display: flex;
+    justify-content: center;
+    order: 3;
+    width: 100%;
+  }
+  .site-nav .site-nav__tabs-inner {
+    display: flex;
+    gap: 6px;
+  }
+  .site-nav .tab {
+    width: clamp(92px, 10vw, 110px);
+    height: clamp(78px, 8.5vw, 92px);
+    border-radius: 20px;
+    font-size: clamp(0.78rem, 1vw, 0.92rem);
+  }
+  .site-nav .tab img {
+    width: clamp(48px, 5.5vw, 62px);
+    height: clamp(40px, 4.8vw, 52px);
+  }
+  .site-nav .site-nav__actions {
+    align-self: center;
+    margin-bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    order: 2;
+  }
+  .site-nav .landing-locale {
+    --ll-pad: 3px;
+    width: 96px;
+    height: 44px;
+  }
+  .site-nav .landing-locale__pill {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+  }
+  .site-nav .site-nav__btn {
+    width: 84px;
+    height: 42px;
+    font-size: 1rem;
+  }
+}
+
+/* ── under 768px: wrapped nav with a scrollable tab strip ──────────────── */
+@media (max-width: 767px) {
+  .site-nav {
+    height: auto;
+    min-height: 76px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+  .site-nav .site-nav__logo {
+    font-size: 1.8rem;
+    padding-top: 0;
+    line-height: 1;
+  }
+  .site-nav .site-nav__logo small {
+    font-size: 0.68rem;
+    margin-top: 2px;
+  }
+  .site-nav .site-nav__actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .site-nav .landing-locale {
+    --ll-pad: 3px;
+    width: 96px;
+    height: 42px;
+  }
+  .site-nav .landing-locale__pill {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+  }
+  .site-nav .site-nav__btn {
+    width: 78px;
+    height: 38px;
+    padding: 0;
+    border-radius: 20px;
+    font-size: 0.85rem;
+  }
+  [dir="rtl"] .site-nav .site-nav__btn {
+    font-size: 0.72rem;
+  }
+  .site-nav .site-nav__tabs {
+    width: 100%;
+    order: 3;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 0 4px;
+  }
+  .site-nav .site-nav__tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .site-nav .site-nav__tabs-inner {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    min-width: 100%;
+    justify-content: safe center;
+    padding: 4px 16px 8px;
+  }
+  .site-nav .tab.on { box-shadow: 0 0 0 2px var(--orchid), 0 4px 0 var(--orchid); }
+  .site-nav .tab {
+    width: 84px;
+    height: 76px;
+    border-radius: 18px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+  .site-nav .tab img {
+    width: 48px;
+    height: 42px;
+  }
+}
+
+/* ── 320–480px: keep the logo/actions on one line ──────────────────────── */
+@media (max-width: 480px) {
+  .site-nav .site-nav__logo small {
+    display: none;
+  }
+  .site-nav .site-nav__logo {
+    font-size: 1.65rem;
+  }
+  .site-nav .site-nav__tabs-inner { gap: 5px; padding: 4px 8px 8px; }
+  .site-nav .tab {
+    width: 66px;
+    height: 66px;
+    border-radius: 15px;
+    font-size: 0.68rem;
+  }
+  .site-nav .tab img {
+    width: 38px;
+    height: 33px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav .tab,
+  .site-nav .landing-locale::before,
+  .site-nav .landing-locale__pill > span,
+  .site-nav .site-nav__btn > span {
+    transition: none;
+  }
+}
+
+/* Audit: comfortable touch target for the sign-in button on phones. */
+@media (max-width: 700px) {
+  .site-nav .site-nav__actions a:not(.landing-locale__pill) { min-height: 44px; }
+}
+
+/* Arabic: tabs run right to left, in the same order as the sections. */
+[dir="rtl"] .site-nav .site-nav__tabs-inner {
+  direction: rtl;
+}
+
+/* Tablet and phone: the five tabs share the full row in equal columns, with
+   big icon art that grows with the screen. No sideways scrolling. */
+@media (max-width: 1023px) {
+  .site-nav .site-nav__tabs {
+    width: 100%;
+    overflow: visible;
+    padding: 4px 0 8px;
+  }
+  .site-nav .site-nav__tabs-inner {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(4px, 1.2vw, 12px);
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+  .site-nav .tab {
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    aspect-ratio: 1 / 1.12;
+    padding: 4px 2px 6px;
+    border-radius: clamp(14px, 3.2vw, 24px);
+    font-size: clamp(0.7rem, 2.9vw, 1.15rem);
+    justify-content: space-between;
+  }
+  .site-nav .tab > span {
+    width: 100%;
+    height: 100%;
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .site-nav .tab img {
+    width: 100%;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .site-nav .tab > span > span,
+  .site-nav .tab > span:last-child {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1023px) {
+  .site-nav .tab { aspect-ratio: 1 / 1.22; }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .site-nav .site-nav__tabs-inner { max-width: 640px; margin: 0 auto; }
+}
+
+/* Slim variant on sign-in / register: no section tabs leading out of the funnel. */
+.site-nav--slim .site-nav__tabs { display: none; }
+@media (max-width: 1023px) {
+  .site-nav--slim { grid-template-columns: 1fr auto; }
+}
+.site-nav--slim .site-nav__actions { flex-direction: row; align-items: center; gap: 12px; }

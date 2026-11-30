@@ -1,0 +1,134 @@
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  /* خلفية باستيل متدرجة حوالين الإطار (بنفسجي - وردي - سماوي) */
+  background:
+    radial-gradient(120% 90% at 0% 0%, #f3c9e6 0%, transparent 55%),
+    radial-gradient(110% 90% at 100% 0%, #c9b8f5 0%, transparent 55%),
+    radial-gradient(120% 100% at 50% 100%, #bfe0f7 0%, transparent 60%),
+    #d9c9f3;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---------- Stage ----------
+   الستيدج بياخد نسبة الصورة الأصلية (16:9 تقريباً) وبيتناسب مع الشاشة
+   كلها، والزراير متحددة بالنسبة المئوية فبتفضل في مكانها على أي مقاس. */
+.stage {
+  --ratio: 16 / 9;
+  --gap: 0px;          /* المسافة بين الإطار وحافة الشاشة */
+  --radius: 0px;         /* استدارة الحواف */
+  position: relative;
+  width: min(
+    calc(100vw - 2 * var(--gap)),
+    calc((100dvh - 2 * var(--gap)) * 16 / 9)
+  );
+  aspect-ratio: var(--ratio);
+  border-radius: var(--radius);
+  overflow: hidden;
+  container-type: inline-size;
+  box-shadow: none;       /* ضل قريب */
+}
+
+/* حافة داخلية ناعمة فوق الصورة عشان الإطار يبان أنضف */
+.stage::after {
+  content: "";
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+    pointer-events: none;
+}
+
+.stage__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Buttons (shared) ---------- */
+.btn {
+  position: absolute;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  /* التمركز على النقطة المحددة + الحركة بتتحكم فيها المتغيرات */
+  --scale: 1;
+  transform: translate(-50%, -50%) scale(var(--scale));
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.25s ease;
+  will-change: transform;
+  filter: drop-shadow(0 4px 6px rgba(80, 40, 120, 0.25));
+}
+
+.btn img {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  --scale: 1.08;
+  filter: drop-shadow(0 8px 12px rgba(160, 140, 179, 0.35)) brightness(1.06);
+}
+
+.btn:active {
+  --scale: 0.96;
+  transition-duration: 0.1s;
+}
+
+.btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+  border-radius: 999px;
+}
+
+/* ---------- Play ---------- */
+.btn--play {
+  left: 53%;
+  top: 84%;
+  width: 35%;
+}
+
+/* ---------- Exit ---------- */
+.btn--exit {
+  left: 94.6%;
+  top: 8.5%;
+  width: 6%;
+}
+
+.btn--exit:hover,
+.btn--exit:focus-visible {
+  --scale: 1.12;
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #30214f;
+  --color-card: #ffffff;
+  --shadow-card: 0 14px 36px -14px rgba(123, 47, 224, 0.4);
+  --color-play-yellow: #ffd23f;
+  --color-play-coral: #7B2FE0;
+  --color-play-teal: #2ec4b6;
+  --color-play-blue: #3a86ff;
+  --color-play-lime: #8ac926;
+}
+
+/* `inline` is required because the values reference next/font CSS variables.
+   Poppins is latin-only, so Cairo is the Arabic glyph fallback in every utility. */
+@theme inline {
+  --font-poppins: var(--poppins), var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  --font-cairo: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* GSAP animates the dropdown; this only keeps the pop origin at the trigger. */
+.menu-content {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+
+/* Every flair is white, as in the footer. A white disc over a purple button
+   would swallow white labels, so while it is open the label (and any nested
+   label span) switches to the site's dark ink. FlairHover marks its parent
+   with data-flair-hover for the duration of the hover. */
+[data-flair-hover="true"],
+[data-flair-hover="true"] > span:not([aria-hidden]) {
+  color: #30214f;
+}
+
+/* The auth art/form slide starts off-canvas. On phones that overflow widens
+   the layout viewport, which in turn stretches the fixed navbar past the
+   screen. Clip it so the bar always matches the visible viewport. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Auth toggle pill: CSS owns the position so it always matches the selected
+   tab — even on the first paint or after a locale/route remount. */
+.auth-pill,
+.path-toggle-knob {
+  transform: translateX(var(--pill-x, var(--knob-x, 0%)));
+  transition: transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-pill,
+  .path-toggle-knob {
+    transition: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Locale font, driven by the document's own `lang` — no inline style needed, so
+   nothing can drift between the server HTML and the hydrated tree. It lives in
+   `@layer base` on purpose: a `font-*` utility on the element still wins, which
+   is exactly what the `<body>` class does. */
+@layer base {
+  html[lang="ar"] body {
+    font-family: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  html[lang="en"] body {
+    font-family:
+      var(--poppins), var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+body {
+  color: var(--color-ink);
+  background-color: #fffdf7;
+  background-image: radial-gradient(1200px 600px at 10% 0%, rgba(255, 210, 63, 0.12), transparent 60%), radial-gradient(900px 500px at 90% 10%, rgba(46, 196, 182, 0.10), transparent 55%);
+}
+
+/* A reusable Patternico-style doodle tile. The tile itself is local SVG so it
+   never depends on a third-party URL at runtime; only the visual language is
+   borrowed. Used by the loading screen, the 404 and the locale-switch cover so
+   empty/in-between states stay playful without turning into artwork. */
+.lobly-pattern-bg {
+  position: relative;
+  isolation: isolate;
+  background-color: #fffdf7;
+}
+
+.lobly-pattern-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url("/patterns/loobly-pattern.svg");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.lobly-pattern-bg > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The full-screen cover shown while EN ⇄ AR navigates. It borrows the same
+   tile as the loading/404 screens, then centres a small brand card so the
+   transition reads as part of the site instead of a flat colour flash. */
+#lobly-locale-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #fffdf7;
+  background-image: radial-gradient(900px 520px at 8% 0%, rgb(255 210 63 / 20%), transparent 60%),
+    radial-gradient(800px 500px at 92% 100%, rgb(46 196 182 / 16%), transparent 55%);
+  pointer-events: auto;
+}
+
+#lobly-locale-transition::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/patterns/loobly-pattern.svg");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+#lobly-locale-transition [data-lobly-mark] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 34px;
+  border: 2px solid rgb(123 47 224 / 18%);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 88%);
+  box-shadow: 0 12px 0 -6px rgb(123 47 224 / 22%),
+    0 28px 70px -30px rgb(48 33 79 / 45%);
+  opacity: 0;
+  text-align: center;
+}
+
+#lobly-locale-transition [data-lobly-logo] svg {
+  display: block;
+  height: clamp(84px, 18vw, 120px);
+  width: auto;
+  overflow: visible;
+}
+
+#lobly-locale-transition .lg-inf {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+#lobly-locale-transition [data-lobly-mark] strong {
+  color: #7b2fe0;
+  font-family: var(--baloo), var(--baloo-arabic), ui-rounded, sans-serif;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+#lobly-locale-transition [data-lobly-mark] span {
+  color: #12315c;
+  font-family: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────
+   Slim and in the site's orchid, with a coral hover. The track stays transparent on purpose:
+   the hero's artwork runs to the viewport edge, so a painted track would show
+   as a pale stripe over it. Chromium/Safari draw the bar from the ::-webkit-
+   pseudo-elements (rounded thumb, inset 2px so it reads thinner than its 8px
+   hit area); Firefox only understands the two standard properties, so those
+   sit behind a @supports that Firefox alone matches — otherwise Chrome 121+
+   would take the standard route and ignore the rounded webkit thumb. */
+html::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track,
+html::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background-color: #7b2fe0;
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background-color: #7B2FE0;
+}
+
+html::-webkit-scrollbar-thumb:active {
+  background-color: #5B1FB0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #7b2fe0 transparent;
+  }
+}
+
+/* Arabic is Cairo-first everywhere — including elements that still carry the
+   Poppins utility class (e.g. the navbar) — so no text falls back to a system font. */
+html[lang="ar"] .font-poppins {
+  font-family: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Hero decorations. Deliberately slow and small: our audience is sensory-
+   sensitive, so this is a breath, not a bounce. */
+@keyframes lobly-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes lobly-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lobly-float {
+  animation: lobly-float 6s ease-in-out infinite;
+}
+
+.lobly-twinkle {
+  animation: lobly-twinkle 5s ease-in-out infinite;
+}
+
+/* Island cards breathe very slowly — a calm invitation to tap, not a bounce. */
+@keyframes island-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.island-bob {
+  animation: island-bob 6s ease-in-out infinite;
+}
+
+/* The three dots on the loading screen: a slow wave, never a spinner. */
+@keyframes lobly-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+.lobly-dot {
+  animation: lobly-dot 1.4s ease-in-out infinite;
+}
+
+/* Honour the OS setting: no drifting mascot, no pulsing stars, no wave. */
+@media (prefers-reduced-motion: reduce) {
+  .lobly-float,
+  .lobly-twinkle,
+  .lobly-dot,
+  .island-bob {
+    animation: none !important;
+  }
+
+  /* Static dots still need to read as "waiting", not as a faded mistake. */
+  .lobly-dot {
+    opacity: 0.55;
+  }
+}
+
+
+/* Frame-sequence loader: 100 frames (20 fps, 5 s) in a 10x10 sheet. Two
+   stepped animations walk the grid: x every 0.5 s, y once per 5 s. */
+.lobly-sprite {
+  background: url("/explorer-kidz/home/loading-sprite.webp") 0 0 / 1000% 1000% no-repeat;
+  animation:
+    lobly-sprite-x 0.5s steps(10) infinite,
+    lobly-sprite-y 5s steps(10) infinite;
+}
+@keyframes lobly-sprite-x { to { background-position-x: 111.1111%; } }
+@keyframes lobly-sprite-y { to { background-position-y: 111.1111%; } }
+
+/* 404 mascot: 60 frames (20 fps, 3 s) in a 10x6 sheet, 270x480 each. */
+.lobly-sprite-404 {
+  background: url("/explorer-kidz/home/notfound-sprite.webp") 0 0 / 1000% 600% no-repeat;
+  animation:
+    lobly-sprite-x 0.5s steps(10) infinite,
+    lobly-sprite-y6 3s steps(6) infinite;
+}
+@keyframes lobly-sprite-y6 { to { background-position-y: 120%; } }

@@ -1,0 +1,83 @@
+/* Shared public-site footer. The mark, copy and pattern are identical on the
+   landing page, auth screens and the 404 so the bottom of the site never
+   changes identity between routes. */
+
+.lr-footer {
+  --lr-navy: #12315c;
+  --lr-sand: #fff6e5;
+  --lr-display: var(--baloo), var(--baloo-arabic), ui-rounded, sans-serif;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 24px;
+  overflow: hidden;
+  background: var(--lr-navy);
+  color: var(--lr-sand);
+  text-align: center;
+}
+
+.lr-footer__pattern {
+  position: absolute;
+  inset: 0;
+  background-image: url("/patterns/loobly-pattern-purple.svg");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  background-position: top left;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.lr-footer > *:not(.lr-footer__pattern) {
+  position: relative;
+}
+
+.lr-footer__brand {
+  font-family: var(--lr-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 43px;
+}
+
+.lr-footer__tagline {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19.5px;
+}
+
+.lr-footer__links {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+  white-space: pre-wrap;
+}
+
+.lr-footer__copy {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16.9px;
+}
+
+@media (min-width: 1200px) {
+  .lr-footer {
+    height: 180px;
+    padding: 17px 24px 0;
+    gap: 0;
+  }
+
+  .lr-footer__brand {
+    font-size: 43px;
+  }
+
+  .lr-footer__links {
+    margin-top: 36px;
+    font-size: 17px;
+    line-height: 20.8px;
+  }
+
+  .lr-footer__copy {
+    font-size: 14px;
+  }
+}

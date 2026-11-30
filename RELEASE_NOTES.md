@@ -1,0 +1,166 @@
+# Looply web, release notes (2026-11-29, revision 2)
+
+Next.js app (the Looply website). Not the Flutter Huroofi project.
+
+## Revision 2 (later on 2026-11-29)
+- Language switch (EN <-> AR) now shows an animated Looply logo: badge pops, both infinity loops draw themselves, letters rise in (about 1.4s, GSAP, transforms and stroke offsets only; skipped for reduced motion). Source: lib/locale-transition.ts, lib/looply-logo-markup.ts, styles/globals.css.
+- Footer pattern dots recoloured from coral to purple (public/patterns/loobly-pattern-purple.svg, used by the footer only).
+- Test account (shot+...@example.com) and its test child removed from the dev database. Real children untouched.
+- Plan prices stay as [Price] placeholders by decision.
+
+## What changed earlier today
+- Landscape on phones: the stepping-stones map and island rooms use a wide layout. Portrait phones get a "turn your phone" card; its button tries fullscreen + screen.orientation.lock("landscape"), and falls back to a CSS 90-degree rotation where the browser refuses (iOS). Not tested on a real device.
+- Rename Loobly/Lobly -> Looply in UI text, titles, metadata, footer and copy (Arabic keeps "لوبلي"). DB data, IDs, the lobly-map-seen storage key and lobly-* CSS classes are unchanged.
+- New logo (infinity concept, no star): nav, footer, loading, 404, headers, language-switch overlay, OG image, favicon, PNG app icons, manifest. Files in public/brand and public/icons.
+- Tablet fix: landing hero at 768-1000px.
+- Map sky cleaned of baked-in sparkles; sad-boy 404 sprite; loading sprite; hero boy; language toggle fix; landing cream colours and patterns restored.
+- Map plays once per child, stored in the database (Child.mapSeenAt).
+
+## Deploy notes
+- DB migration needed: new column Child.mapSeenAt. Run `npx prisma db push` against the target database before deploying. (It was already applied to the dev Neon database; nothing was run against any other DB.)
+- Create .env yourself (excluded from this archive). Run `npm install`.
+- Open items: plan prices ([Price] placeholders), test-user deletion, footer pink dots.
+
+## Revision 3
+- Nav logo intro: on first load per session the site nav logo plays a short (~1.1s) motion: badge pop, infinity draw, letters rise. Transforms and stroke offsets only. Static on later loads in the same session and with reduced motion. Gentle hover loop on the infinity (hover devices only). Files: features/landing/components/NavLogo.tsx, styles/nav-logo.css.
+- Nav reorder: tabs now follow the landing section order (Islands, Story time, Watch & learn, Games, Plans), each scrolls to its section (new id="plans" on the plans section), the tab for the section in view is highlighted (aria-current), tabs run right to left in Arabic, and all five fit on desktop, tablet and phone.
+
+## Revision 4
+- Tablet and phone nav: the five tabs fill the full row in equal columns (no sideways scroll), with much larger icon art and labels that scale with the screen. Checked at 390, 430, 768, 1024 in ar and en.
+
+## Revision 5
+- Nav tabs at 1024px and wider (laptops) are back to the Revision 3 desktop layout; the full-width bigger tabs apply only below 1024px (tablet and phone).
+
+## Revision 6 (prune)
+- Removed 24 unreferenced public assets (large unused PNGs, MP4s, old register tab art, scratch photo), one unused dependency (@radix-ui/react-dropdown-menu), a stale build cache file and the finished REFACTOR-TODO.md.
+- tsc, eslint (0 errors), vitest (42 passed) and `next build` all pass; pages and assets return 200 on a dev run.
+
+## Revision 7 (UX fixes)
+- Landing: hero card now leads with "Create account" (free, no card) and a quiet sign-in link; register and login use a slim nav with no section tabs.
+- Register: neutral wording "Does your child have special needs? No / Yes" with an adapt-activities note; trust line (free, no card, private); password hint always visible; first invalid field is focused; larger labels, hints and tap targets.
+- 404 page fits the first screen; landscape phone books show the full cover; Flash room has Arabic/English labels; quiz prompts translated on Arabic pages; praise text now "أحسنت!".
+
+## Revision 9 (register and login remaster, preview)
+- Register and login rebuilt: two numbered steps, playful stage (fox and boy), step path, chunky fields. Two layout previews are kept behind ?v=a and ?v=b until one is chosen.
+- New sky background made from CSS and existing island art (lavender gradient, drifting clouds, floating islands, sparkles); reduced motion respected.
+- Removed the promo card and mint trust chips; removed the unused auth-body.png.
+
+## Revision 10
+- Register/login (A and B): removed the hero photo banner, fox and speech bubble. The sky background carries the page. Only the boy remains, hopping between the step stones (squash, jump, land) when a step is completed. Reduced motion respected.
+- Register: parent consent checkbox (required, validated on client and server), "prefer not to say" option (saved as the regular path, no DB change), nickname hint under the child's name, step count unified to 2.
+- Login: "forgot password" link shows an info note only. There is no reset backend yet.
+- Pruned islands-scene.png.
+
+## Revision 11
+- Register/login backdrop is now the painted islands-and-clouds art (public/register/img/islands-scene.png, restored), full-page cover, fixed behind the card, with a soft light veil and a slow drift. Reduced motion stops the drift. The CSS sky (clouds, islands, sparkles) was removed.
+
+## Revision 12 (final)
+- Choice cards: one even group (3 equal cards on desktop, stacked on phone, no wrapping). Spacing polish on the register card.
+- Direction A only. Removed the B variant, the ?v= switch and all B code/CSS. Register and login: painted islands backdrop, boy hopping across the step stones, consent checkbox, prefer-not-to-say, nickname hint, 2 steps, forgot-password note.
+
+## Revision 13
+- Islands screen: the boy now hops between the three islands (walk sprite, arc jump, faces direction of travel), tours them while idle, and hops to the island you tap before it opens. Reduced motion: no hopping.
+- sky-bg.jpg: fixed a hard horizontal seam near the top (colour step).
+
+## Revision 14
+- Islands screen: removed the hopping walker. The boy (wave, blink, breathing bounce) and the fox (tail wag, sway) now animate in place in the bottom-right corner. Fixed the corner layout so both stand on the grass (they were not positioned absolutely).
+- Islands screen is landscape on phones: portrait shows the "turn your phone" card, the button locks landscape or rotates the scene with CSS. The stacked vertical layout now applies only to wide portrait screens (tablets).
+
+## Revision 15
+- Islands screen: page, root and scene backgrounds are filled edge to edge (no white at ultra-wide, tall, landscape phone, safe areas or overscroll).
+- Corner animation redone as layered parts: boy (eased breathing on the upper body, backpack follows with an offset, random wave that settles to a calm pose), fox (tail wag bursts with decaying swing, head tilt, random ear flick, tiny breathing). Random timers, no whole-sprite bobbing. Reduced motion: static.
+
+## Revision 16
+- sky-bg.jpg: removed the remaining seam (rows ~146-178) and a small bright scratch near x=157, y=86-108.
+- Boy wave now cross-fades between sprite frames (no snapping). Clips re-recorded with CDP screencast at 47-60 fps (encoded 30 fps).
+
+## Revision 17
+- Islands screen: new island art (Happy, Flash, Blue) from the Manus renders, transparent, name plates baked in. Replaces the old webp art; layout positions unchanged (new art aspect ratios match closely).
+- Boy blink: closed-eyes copy of the idle sprite sheet (eyes painted shut on the original pixels, boy-blink.webp, lossless webp, supersampled lash arcs), cross-faded in for ~340ms every 3.5-7s. Tracks the current frame, breathing and backpack layers exactly. The separate Manus blink render was not used (front-facing vs the sprite's 3/4 view).
+- Production re-measure after the swap: 60fps steady, max frame 16.8ms, 0 frames over 20ms on desktop and landscape phone (30s rAF, shot/ verify scripts).
+
+## r18 (2026-11-29)
+- Boy animation: removed hand wave; gentle lean/tilt sway only (ci-lean, 7.2s, ±1.4deg), blink kept, reduced-motion safe.
+- Unified the three island name signs: one CSS overlay plate (.ci-plate) with identical style covers the baked Manus signs on Happy, Flash, and Blue islands.
+
+## r19 (2026-11-29)
+- Installed the approved Manus sky (public/child-islands/sky-bg.jpg, 3200x1800 q86) behind the three islands; verified seamless edge-to-edge in desktop and phone landscape.
+- Name plates rebuilt as a standalone swappable component (IslandPlate.tsx + /child-islands/name-plate.png image asset): rounded wood sign with grain, border, rivets, Baloo 800 live text centered. Replacing name-plate.png with the coming Manus blank plate updates all three islands at once.
+
+## r20 (2026-11-29)
+- Swapped in the Manus blank wooden plate (two stacked planks, 4 pegs) as /child-islands/name-plate.png; IslandPlate now renders bilingual live text: Arabic (Baloo Bhaijaan 2, RTL) on the top plank, English (Baloo) on the bottom, dark brown on the light wood.
+- Arabic names taken from the app's own explorer content (features/explorer/content.ts ar.islandNames): Happy = الجزيرة السعيدة, Blue = الجزيرة الزرقاء, Flash = جزيرة البرق.
+- Plate widened to 72cqw with per-island offsets so it fully covers the baked Manus signs on all three islands (Happy's blue-lettered plank and flowers fully hidden; its plain top rim with the ropes reads as hanging trim).
+
+## r21 (2026-11-29)
+- Name plates now follow the app language: one centered line (Arabic only in /ar, English only in /en), locale-driven from explorer content; Baloo Bhaijaan 2 for Arabic, Baloo for English.
+- Stories installed: all three interactive books (adam/omar/tala) now serve from public/ebooks/ with the compressed Drive assets (JPEG q82, MP3 96k). ebooks.ts references fixed to the real files (slide .jpg extensions, back.jpg, cover_home.jpg as profile; cover_adam.jpg/cover_omar.jpg created from the home covers). All 225 asset references verified resolving; /en/book/adam renders with zero failed requests.
+- Media cutover config: next.config.ts rewrites /ebooks/* and /videos/* to MEDIA_BASE_URL when set, so Cloudinary URLs drop in via one env var at deploy with no code changes. public/ebooks and public/videos stay out of the app zip.
+
+## r22 (2026-11-29)
+- Happy Island art swapped for the sign-free Gemini edit (gem-happy-nosign, 1152x922 lossless webp): baked plank, ropes and flowers gone; the plate now hangs clean below the island, same as the others. Blue and Flash still use the covering plate until their sign-free art arrives.
+
+## r23 (2026-11-29)
+- Blue Island art swapped for the sign-free Gemini edit, re-keyed from the magenta plate with un-premultiply + despill (gem-blue-nosign-magenta source): no magenta fringe on the pastel sky, water-drop signpost kept. Blue plate moved below the island (no baked sign left to cover).
+- Happy scaled up (28% -> 32% width) to match Flash/Blue visual size after the tighter sign-free crop.
+- Known: Happy's keyed edge has a 1-2px magenta fringe visible on flat pink; 1px alpha erode + feather planned next run.
+
+## r24/r25 (2026-11-30)
+- All three islands now use the sign-free v2 Gemini set (Flash new, Happy v2, Blue v2, pre-keyed with despill), tight-cropped to content. Blue's old transparent padding (24% of width) was why it rendered smaller; crops + equal-area widths (happy 32 / flash 36 / blue 31) make the three match visually.
+- Games integrated: Scoops & Smiles and Little Baker assets squashed 109MB -> 12.5MB (PNG/JPG -> webp q88, 150 refs rewritten), mounted at /games/scoops and /games/little-baker; both boot with zero failed requests.
+- Island rooms wired per the confirmed placement: Flash "Games" tile -> Scoops; Happy "Games" tile -> Little Baker; Happy "Watch & learn" tile -> in-app video overlay playing /videos/happy-intro-en.mp4 or -ar.mp4 by locale (82s EN/AR Tala intro, h264 crf26 faststart). Happy's tile art is video-first, so tags/links follow the art order.
+- MEDIA_BASE_URL rewrite extended to /games/:path* for the future Cloudinary cutover.
+- rAF re-check on the picker: steady 60fps, max 16.8ms, zero frames over 20ms (desktop + landscape).
+- Note: Happy room tile art has baked Arabic labels; the locale chips sit on top of them. If unwanted, need label-free tile art.
+
+## r26/r27 (2026-11-30)
+- Happy room tiles: label-free Manus art installed (video clapper 1030x1024, gamepad 1049x1024, castle 976x1076). Castle shipped from the keyed version with only a 1px edge erode + feather - re-keying the magenta raw and broad despill both damaged the translucent purple cloud gloss; verified clean on the real room background (no pink fringe, sparkle glow reads as art).
+- Tile labels are now live text on the cloud plates: Baloo 2 800 EN / Baloo Bhaijaan 2 AR, one language per locale, white with soft purple shadow. The old white chip is gone on Happy.
+
+## r28 (2026-11-30)
+- Happy room cloud labels re-aligned per user feedback: measured each cloud plate's bbox in the label-free art (cloud spans ~68-96% of tile height; x-center 48.7/50.5/49.6% per tile) and centered each live label on it instead of one shared position.
+
+## r29 (2026-11-30)
+- Happy room cloud labels enlarged ~23% (clamp 18px/2.85vw/37px) per user request; still centered on the cloud plates, longest labels ("Watch & learn" / "شاهد وتعلّم") fit with margin in both locales.
+
+## r30 (2026-11-30)
+- Happy cloud labels repositioned per user feedback ("not right" - too far left, touching the star, a bit high). Each label is now optically centered in the free area of its cloud plate between the front star (left) and the partial star (right edge), measured per tile from the label-free art at label height: video x 55.8% (was 48.7%), games x 63.1% (was 50.5%), stories x 54.3% (was 49.6%). Labels lowered from bottom 15% to 11%/11%/12.5% so they sit in the middle of the cloud's visible body. Verified EN+AR at desktop 1440px and tablet 820px widths; longest labels keep a clear gap from both stars.
+
+## r31 (2026-11-30)
+- Live site-font labels (one language per locale) now on ALL room tiles, not just Happy:
+  - Happy: labels raised slightly (bottom 13%/13%/13.75%, halfway back toward r29) per user feedback; still optically centered in the cloud free area, clear of the stars.
+  - Blue: the plates had BAKED Arabic labels (فيديو / ألعاب / قصص) - removed them programmatically from the art (gradient-matched inpainting, rivets/gloss preserved) and centered live labels on each plate. Fixed the blue TAGS order to match the art (video/games/stories). NOTE: blue-game-1's TV screen still has small baked scene text "Mini-Tutoriel" (German) inside the video-player illustration; flagging for a future art pass.
+  - Flash: no plate in the art, so the label floats on the lower body of each tile in the same Happy style (white Baloo, purple shadow) plus a wider soft glow for readability on busy pixels.
+- eslint: ignored vendored game bundles (public/games) and local harness dirs; the 7 no-this-alias errors were all in the vendored Scoops code.
+- Verified EN+AR, desktop 1440px + tablet 820px, all three rooms. tsc/build/vitest green (42 passed, 4 skipped).
+
+## r32 (2026-11-30)
+
+- **Forgot-password reset flow**: /forgot-password requests a reset link (nodemailer; SMTP_URL env, console fallback when unset), single-use hashed tokens (PasswordResetToken, 1h expiry), /reset-password sets a new password and signs in. Login page links to it. EN+AR copy. 7 new tests (tests/password-reset.test.ts).
+- **Live room HUD replaces the baked HUD artwork**: the stars/"20 min"/lock pill is now a real component (RoomHud) on all three rooms. Stars fill from the child's IslandProgress (video watched, story completed, game unlocked); the timer shows the real remaining minutes of today's 20-minute play window (checkChildSession) and counts down live; the lock links to the parent dashboard. Baked room-flash-hud.webp / room-blue-hud.webp deleted. RTL mirrors correctly.
+- **Flash tile labels sit in a purple pill** (button-plate style) instead of bare floating text.
+- Gates: tsc 0 errors, eslint 0 errors/1 warning (pre-existing), vitest 49 passed/4 skipped, next build OK.
+
+## r33 (2026-11-30)
+
+- **HUD chip font changed to a Cooper-Black-style face**: the live "20 min" / stars / lock pill now sets its minutes text in Corben (Google Fonts, SIL OFL - the open-licensed Cooper Black lookalike). Arabic glyphs fall back to Baloo Bhaijaan 2, the rounded Arabic face the rooms already use. Loaded via next/font as --cooper in app/[locale]/layout.tsx.
+- Gates: tsc 0 errors, next build OK.
+
+## r34 (2026-11-30)
+
+- **HUD chip icons restyled to the glossy game look**: the live pill now uses the original artwork icons (gold/lavender glossy stars, green clock, lavender lock circle), sliced from the baked HUD art with flood-key alpha extraction; the empty star is the gold star's silhouette recolored to lavender with its gloss preserved. Replaces the flat lucide icons. Values still fully live.
+- **Fox is now real painted layers** (from the Manus art pass): 5 RGBA layers on the original 300x345 canvas (tail, body, head, ear-left, ear-right) replace the clip-path fakes. WAAPI idle updated: tail wag clamped to +/-8deg, head tilt +/-2.2deg, right-ear flick +/-5deg, new left-ear twitch -4deg. Pivots per the art pass (tail 70%/56%, head 38%/52%, ear-right 62%/22%, ear-left 24%/16%). Rest composite matches the original sprite; junctions verified clean at all rotation extremes.
+- Gates: tsc 0 errors, next build OK.
+
+## r35 (2026-11-30)
+
+- **Fox layer edge + seam cleanup**: all 5 fox layers defringed (edge ring recolored from opaque interior, 1px alpha erode + 0.6px feather; layers rebuilt from the original Manus PNGs, saved lossless). The body layer's hidden black backing under the head/ears (~12.5k px, exposed as a black crack when the head tilted) inpainted with surrounding fur tones; the black zigzag hairline at the head/ear seam is gone. Verified rest + all rotation extremes (tail +/-8/-6, head +/-5, earR +5, earL -4) on green (96,142,74) AND dark (38,30,58) backgrounds at 5x, plus in-app screenshots.
+- **Boy sprite defringed**: the boy sheets (idle-front, blink, walk) had 72% whitish semi-transparent edge pixels (the white fringe on his hair/body). Same pipeline applied; verified on green + dark at 4x and in-app. Layered re-cut of the boy (like the fox) is with the Manus art pass; animation rebuild follows when the layers land.
+- Gates: asset-only release, no code changes; prod server re-verified (chunks 200).
+
+## r36 (2026-11-30)
+
+- **Fox layers replaced with the Manus v2 set**: the r35/r36 procedural fills are gone entirely. The new art-pass layers put real fur-sampled fill behind the head (no black backing), fur under both ear bases, and a clean left-ear notch (dark knot removed); the bow on the head is part of the new art and stays. Swapped in as lossless webp, same 300x345 canvas and pivots. Verified at the app's true extremes (tail +/-8, head +/-2.5, earR +5/-2, earL -4) and beyond (head +/-5) on green (96,142,74) and dark (38,30,58) at 5x, plus in-app forced-pose screenshots. No black crack, blob, or flat patch at any reachable pose; a faint fur-tone seam line along the head edge is visible only at 5x magnification at extremes.
+- **Boy is now real painted layers** (Manus art pass delivered): 4 RGBA layers on a 146x284 canvas (backpack, body, head, head-blink) replace the sprite-sheet idle and the clip-path fakes. New idle: container lean (CSS), breathing body (CSS), WAAPI head tilt +/-4deg around the neck (pivot 50%/38%, blink head tilts in sync), WAAPI backpack sway +/-3deg (pivot 62%/30%), blink swaps the head layer (340ms cross-fade, same cadence as before). Verified rest, tilt +/-4, pack +/-3, blink frame and combined extreme in-app; no gaps at neck or straps.
+- **Media now ships inside the release zips**: one zip per content pack, each under 20MB so they can travel any chat channel: looply-r36-code.zip (11.2MB, the app without media), looply-r36-ebooks-{adam,omar,tala}.zip, looply-r36-games-{little-baker,scoops}.zip, looply-r36-videos-happy-intro-en.zip, and looply-r36-videos-happy-intro-ar.zip + .z01 (the Arabic intro is 19.2MB zipped, so it ships as a 2-volume split zip - keep both parts in one folder and open the .zip). Unzip everything into the same folder to get the full app; media zips only carry their public/ subfolders.
+- Gates: tsc 0 errors, next build OK, prod server re-verified on :3100.

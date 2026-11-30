@@ -1,0 +1,148 @@
+/* eslint-disable @next/next/no-img-element -- static SVG logo */
+import { explorerContent } from "@/features/explorer/content";
+import type { Locale } from "@/lib/i18n";
+import type { CSSProperties, ReactNode } from "react";
+import DashboardLanguageSwitcher from "./DashboardLanguageSwitcher";
+import DashboardNav, { type DashboardNavItem } from "./DashboardNav";
+import DashboardSignOut from "./DashboardSignOut";
+import { dashboardIcon } from "./dashboard-icons";
+
+/* A faithful, class-for-class port of exporting/style.css. The shell owns
+   only the three chrome layers: background, sidebar and header.
+   Pages render their own content inside <main class="L-main">. */
+
+export default function DashboardShell({
+  locale,
+  section,
+  name,
+  explorerNames = [],
+  children,
+}: {
+  locale: Locale;
+  section: "parent" | "admin";
+  name: string;
+  explorerNames?: string[];
+  children: ReactNode;
+}) {
+  const copy = explorerContent[locale];
+  const isParent = section === "parent";
+  const parentDesign = copy.dashboard.design;
+  const adminDesign = copy.admin.design;
+  const navLabel = isParent ? parentDesign.navLabel : adminDesign.navLabel;
+  const path = isParent ? "dashboard" : "admin";
+  const currentPath = `/${locale}/${path}`;
+
+  const nav: DashboardNavItem[] = isParent
+    ? [
+        { id: "home", label: parentDesign.nav.home, href: `${currentPath}#dash-home`, icon: "home" },
+        { id: "children", label: parentDesign.nav.children, href: `${currentPath}#dash-children`, icon: "users" },
+        { id: "progress", label: parentDesign.nav.progress, href: `${currentPath}#dash-progress`, icon: "chart" },
+        { id: "plan", label: parentDesign.nav.plan, href: `${currentPath}#dash-plan`, icon: "book" },
+        { id: "energy", label: parentDesign.nav.energy, href: `${currentPath}#dash-energy`, icon: "clock" },
+        { id: "messages", label: parentDesign.nav.messages, href: `${currentPath}#dash-messages`, icon: "chat" },
+        { id: "settings", label: parentDesign.nav.settings, href: `${currentPath}#dash-add`, icon: "gear" },
+      ]
+    : [
+        { id: "overview", label: adminDesign.nav.overview, href: `${currentPath}#dash-home`, icon: "home" },
+        { id: "families", label: adminDesign.nav.families, href: `${currentPath}#dash-families`, icon: "users" },
+        { id: "content", label: adminDesign.nav.content, href: `${currentPath}#dash-explorers`, icon: "book" },
+        { id: "reports", label: adminDesign.nav.reports, href: `${currentPath}#dash-stats`, icon: "chart" },
+        { id: "support", label: adminDesign.nav.support, href: `${currentPath}#dash-support`, icon: "chat" },
+        { id: "roles", label: adminDesign.nav.roles, href: `${currentPath}#dash-roles`, icon: "shield" },
+        { id: "settings", label: adminDesign.nav.settings, href: `${currentPath}#dash-settings`, icon: "gear" },
+      ];
+
+  const activeId = isParent ? "home" : "overview";
+  const sidecard = isParent ? (
+    <div
+      className="sidecard"
+      style={{ "--img": "url('/dashboard/stars.webp')" } as CSSProperties}
+    >
+      <h3>{parentDesign.sidecardTitle}</h3>
+      <p>{parentDesign.sidecardText}</p>
+    </div>
+  ) : (
+    <div className="sidecard fox">
+      { }
+      <img src="/dashboard/fox.webp" alt="" />
+      <h3>{copy.admin.sidecardTitle}</h3>
+      <p>{copy.admin.sidecardText}</p>
+    </div>
+  );
+
+  const languageToggle = <DashboardLanguageSwitcher locale={locale} />;
+
+  const bell = (
+    <span className="pill icon-btn" aria-hidden>
+      {dashboardIcon("bell")}
+    </span>
+  );
+
+  const header = isParent ? (
+    <header className="L-top" data-layer="header">
+      <div>
+        <h2 style={{ fontSize: 24 }}>{parentDesign.greeting}, {name}!</h2>
+        <p className="sub" style={{ margin: 0 }}>{parentDesign.greetingSub}</p>
+      </div>
+      <div className="row">
+        {bell}
+        <span className="row">
+          {explorerNames.map((explorerName, index) => (
+            <span
+              key={explorerName}
+              className={`pill${index === 0 ? " on" : ""}`}
+              style={{ padding: "9px 12px" }}
+            >
+              {explorerName}
+            </span>
+          ))}
+        </span>
+        {languageToggle}
+      </div>
+    </header>
+  ) : (
+    <header className="L-top" data-layer="header">
+      <div className="search">{adminDesign.search}</div>
+      <div className="row">
+        {bell}
+        {languageToggle}
+      </div>
+    </header>
+  );
+
+  return (
+    <div className="dashboard-shell">
+      <section className="screen on">
+        <div className="L-bg" />
+        <aside className="L-nav" data-layer="sidebar">
+          <div className="logo">
+            <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 52, width: "auto", display: "block" }} />
+            <small>PLAY · LEARN · SHINE</small>
+          </div>
+          <p
+            className="eyebrow"
+            style={{ color: "var(--mute)", margin: "26px 0 12px" }}
+          >
+            {isParent ? copy.dashboard.space : copy.admin.space}
+          </p>
+          <DashboardNav
+            items={nav}
+            defaultActiveId={activeId}
+            navLabel={navLabel}
+          />
+          {sidecard}
+          <p style={{ fontSize: 12, marginTop: 20, fontWeight: 800 }}>{name}</p>
+          <div style={{ marginTop: 14 }}>
+            <DashboardSignOut locale={locale} label={copy.dashboard.signOut} />
+          </div>
+        </aside>
+
+        {header}
+
+        <main className="L-main" data-layer="content" id="dash-mobile">
+          {children}
+        </main>
+      </section>
+    </div>
+  );
+}

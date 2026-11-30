@@ -1,0 +1,170 @@
+/* =====================================================
+   النهاية: Winner / You lose ثم شات مع الماما (على خلفية بلور)
+   كل المقاسات بالـ cqw عشان تكبر وتصغر مع الشاشة
+   ===================================================== */
+.ending {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: rgba(140, 100, 215, 0.3);
+  backdrop-filter: blur(14px) saturate(1.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  opacity: 0;
+  transition: opacity 0.6s;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+}
+.ending.show { opacity: 1; }
+
+/* ---------- Winner / You lose ---------- */
+.ending__banner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1.5);
+  white-space: nowrap;
+  font: 900 clamp(40px, 7cqw, 130px) / 1 "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--c);
+  -webkit-text-stroke: 0.25cqw #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 0.6cqw 0 var(--sh), 0 1.2cqw 2.2cqw rgba(60, 20, 110, 0.45);
+  transition: top 0.7s cubic-bezier(0.4, 0.1, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0.1, 0.2, 1);
+  animation: banner-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ending__banner.win  { --c: #ffd54a; --sh: #d98b0c; }
+.ending__banner.lose { --c: #cdb9ff; --sh: #6a3fc4; }
+.ending__banner.compact {
+  top: 9%;
+  transform: translate(-50%, -50%) scale(0.62);
+}
+@keyframes banner-pop {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-8deg); }
+}
+
+/* ---------- الشات ---------- */
+.ec {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  bottom: 12%;
+  width: clamp(300px, 46cqw, 640px);
+  transform: translateX(-50%) translateY(3cqw) scale(0.94);
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 2.4cqw;
+  border: 0.4cqw solid #fff;
+  background: #f1e9ff;
+  box-shadow: 0 1.6cqw 3.6cqw rgba(70, 25, 130, 0.45);
+  transition: opacity 0.5s, transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.ec.show { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+
+.ec__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqw;
+  padding: 0.8cqw 1.4cqw;
+  color: #fff;
+  background: linear-gradient(135deg, #9b6df0, #c78bf0);
+  box-shadow: 0 0.2cqw 0.8cqw rgba(80, 30, 140, 0.25);
+  z-index: 2;
+}
+.ec__ava img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.ec__ava {
+  overflow: hidden;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 2cqw;
+  border: 0.22cqw solid #ffd0ea;
+}
+.ec__name { font-weight: 800; font-size: clamp(15px, 1.6cqw, 28px); line-height: 1.1; }
+.ec__status { font-size: clamp(11px, 1cqw, 18px); opacity: 0.9; }
+
+.ec__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.1cqw 1cqw 1.4cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7cqw;
+  scroll-behavior: smooth;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 190, 225, 0.35) 0 60px, transparent 61px),
+    radial-gradient(circle at 85% 40%, rgba(190, 160, 255, 0.3) 0 80px, transparent 81px),
+    radial-gradient(circle at 25% 80%, rgba(255, 215, 170, 0.3) 0 70px, transparent 71px),
+    #f1e9ff;
+}
+.ec__body::-webkit-scrollbar { width: 0; }
+
+.ec-msg {
+  max-width: 80%;
+  padding: 0.6cqw 0.95cqw 0.4cqw;
+  border-radius: 1.4cqw;
+  font-size: clamp(14px, 1.65cqw, 30px);
+  line-height: 1.35;
+  font-weight: 600;
+  box-shadow: 0 0.15cqw 0.4cqw rgba(90, 40, 150, 0.18);
+  animation: ec-in 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  word-wrap: break-word;
+}
+@keyframes ec-in { from { transform: translateY(1cqw) scale(0.85); opacity: 0; } }
+.ec-msg.mom { align-self: flex-start; background: #fff; color: #4b2f86; border-top-left-radius: 0.4cqw; }
+.ec-msg.me  { align-self: flex-end; background: linear-gradient(#e2c9ff, #d3b3ff); color: #3f2377; border-top-right-radius: 0.4cqw; }
+.ec-msg .t { display: block; text-align: right; font-size: clamp(10px, 0.9cqw, 16px); font-weight: 700; color: #a38acb; margin-top: 0.15cqw; }
+.ec-msg.me .t { color: #8a63c9; }
+.ec-msg.me .t::after { content: " ✓✓"; color: #e0549f; }
+
+/* صورة الكيكة اللي اتعملت (متقصوصة على الكيك نفسه) */
+.ec-photo {
+  position: relative;
+  overflow: hidden;
+  width: 11cqw;
+  border-radius: 1cqw;
+  margin-bottom: 0.4cqw;
+  background: #f6ecff;
+}
+.ec-photo img { position: absolute; max-width: none; }
+
+.ec-typing {
+  align-self: flex-start;
+  background: #fff;
+  border-radius: 1.4cqw;
+  border-top-left-radius: 0.4cqw;
+  padding: 0.8cqw 1.1cqw;
+  display: flex;
+  gap: 0.35cqw;
+  box-shadow: 0 0.15cqw 0.4cqw rgba(90, 40, 150, 0.18);
+}
+.ec-typing i { width: 0.65cqw; height: 0.65cqw; border-radius: 50%; background: #b08af0; animation: ec-dot 1s infinite; }
+.ec-typing i:nth-child(2) { animation-delay: 0.15s; }
+.ec-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ec-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-0.4cqw); opacity: 1; } }
+
+/* ---------- زرار Next (تحت يمين) ---------- */
+.ending__next {
+  position: absolute;
+  right: 2.2cqw;
+  bottom: 2cqw;
+  border: 0.35cqw solid #fff;
+  border-radius: 99px;
+  background: linear-gradient(#b995ff, #8a5fe6);
+  color: #fff;
+  font: 800 clamp(16px, 2.2cqw, 38px) "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  padding: 0.7cqw 2.6cqw;
+  cursor: pointer;
+  box-shadow: 0 0.5cqw 0 #6a3fc4, 0 0.9cqw 1.4cqw rgba(60, 20, 110, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s, filter 0.2s;
+}
+.ending__next.show { opacity: 1; pointer-events: auto; animation: end-float 1.6s ease-in-out infinite; }
+.ending__next:active { transform: translateY(0.4cqw); box-shadow: 0 0.1cqw 0 #6a3fc4; }
+.ending__next:disabled { opacity: 0.45; filter: grayscale(0.4); animation: none; cursor: default; }
+@keyframes end-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.6cqw; } }

@@ -1,0 +1,1178 @@
+/* Ported from the exported e-books and scoped to the native React book. */
+.interactive-book {
+        --book-w: 800px;
+        --book-h: 550px;
+        /* ألوان فرعونية احترافية */
+        --paper-color: #fcf6e5; /* لون بردي فاتح */
+        --egyptian-blue: #1a237e; /* أزرق ملكي */
+        --egyptian-gold: #c6a664; /* ذهبي أثري */
+        --egyptian-red: #8b3a3a; /* أحمر طوبي */
+        --text-color: #2d3436;
+        --font-main: "Readex Pro", sans-serif;
+        --font-title: "Marhey", cursive;
+      }
+
+.interactive-book {
+        background: linear-gradient(135deg, #101524 0%, #1f2a40 100%);
+        height: 100vh;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: var(--font-main);
+        overflow: hidden;
+        touch-action: none;
+      }
+
+.interactive-book .ib-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        background: #4a3a5e none center bottom / cover no-repeat;
+      }
+
+.interactive-book .stage {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        perspective: 2000px;
+        z-index: 10;
+        position: relative;
+      }
+
+.interactive-book .book {
+        position: relative;
+        width: var(--book-w);
+        height: var(--book-h);
+        transform-style: preserve-3d;
+        transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+        transform: rotateX(25deg);
+        box-shadow: 0 50px 100px rgba(0, 0, 0, 0.6);
+      }
+
+      /* عرض القراءة: الكتاب مستوٍ بدون أي تكبير */
+.interactive-book .book.reading {
+        transform: rotateX(0deg);
+      }
+
+      /* ===== حدود الكتاب: غلاف سميك + حواف أوراق + زوايا ذهبية + عمود الكتاب ===== */
+.interactive-book .book-frame {
+        position: absolute;
+        top: -30px;
+        right: -34px;
+        bottom: -42px;
+        left: -34px;
+        border-radius: 16px;
+        transform: translateZ(-3px);
+        pointer-events: none;
+        transition: left 0.8s ease, right 0.8s ease, border-radius 0.8s ease;
+        /* جلد بنفسجي مثل غلاف الكتاب */
+        background:
+          repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 6px),
+          linear-gradient(180deg, #9a58dc 0%, #7a3fc2 40%, #5b2b9c 100%);
+        box-shadow: 0 30px 50px rgba(20, 8, 45, 0.6), 0 6px 0 #3f1d73,
+          inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -4px 8px rgba(0, 0, 0, 0.35);
+      }
+      /* على الأغلفة: الإطار يلفّ الغلاف (نصف الكتاب) فقط */
+.interactive-book .book.on-front .book-frame {
+        left: calc(50% - 16px);
+        border-radius: 5px 16px 16px 5px;
+      }
+.interactive-book .book.on-back .book-frame {
+        right: calc(50% - 16px);
+        border-radius: 16px 5px 5px 16px;
+      }
+      /* نهاية الكتاب: الكتاب ينغلق قليلاً نحو اليسار كأنه يُغلق */
+.interactive-book .book.on-back {
+        transform: translateX(8%) rotateX(0deg) rotateY(-12deg);
+        transform-origin: 50% 50%;
+      }
+      .book-frame::before,
+.interactive-book .book-frame b {
+        transition: opacity 0.5s ease;
+      }
+      .book.on-front .book-frame::before,
+      .book.on-back .book-frame::before,
+      .book.on-front .book-frame b,
+.interactive-book .book.on-back .book-frame b {
+        opacity: 0;
+      }
+      /* الغلاف الأمامي شفاف حتى يظهر جلد الإطار خلف الرسمة */
+.interactive-book .ib-page-0 {
+        background: none;
+      }
+.interactive-book .ib-page-0 .front {
+        background: none;
+        border: none;
+      }
+      /* خط ذهبي مخيّط على الغلاف */
+.interactive-book .book-frame::after {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 11px;
+        border: 3px solid #f4c97a;
+        box-shadow: 0 0 0 1px #b8873a, inset 0 0 0 1px #b8873a;
+      }
+      /* حواف الأوراق المتراصّة حول الصفحات */
+.interactive-book .book-frame::before {
+        content: "";
+        position: absolute;
+        inset: 24px 26px 30px;
+        border-radius: 6px;
+        background: #f8efd6;
+        box-shadow:
+          0 0 0 2px #f3e8cc, 0 0 0 3px #c9b98f,
+          0 0 0 5px #f3e8cc, 0 0 0 6px #c9b98f,
+          0 0 0 8px #f3e8cc, 0 0 0 9px #c9b98f,
+          0 5px 0 9px #f3e8cc, 0 6px 0 9px #c9b98f,
+          0 9px 0 9px #f3e8cc;
+      }
+      /* زوايا ذهبية */
+.interactive-book .book-frame i {
+        position: absolute;
+        width: 52px;
+        height: 52px;
+        background: linear-gradient(135deg, #fff1c2 0%, #f4c97a 45%, #b8873a 100%);
+        clip-path: polygon(0 0, 100% 0, 100% 26%, 26% 100%, 0 100%);
+        border-top-left-radius: 16px;
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+      }
+.interactive-book .book-frame i:nth-child(1) { top: -2px; left: -2px; }
+.interactive-book .book-frame i:nth-child(2) { top: -2px; right: -2px; transform: scaleX(-1); }
+.interactive-book .book-frame i:nth-child(3) { bottom: -2px; left: -2px; transform: scaleY(-1); }
+.interactive-book .book-frame i:nth-child(4) { bottom: -2px; right: -2px; transform: scale(-1, -1); }
+      /* أشرطة ذهبية عند عمود الكتاب (أعلى وأسفل المنتصف) */
+.interactive-book .book-frame b {
+        position: absolute;
+        left: 50%;
+        width: 70px;
+        height: 22px;
+        transform: translateX(-50%);
+        border-radius: 5px;
+        background: linear-gradient(180deg, #fff1c2, #f4c97a 50%, #b8873a);
+        border: 2px solid #8a5f22;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+      }
+.interactive-book .book-frame b:nth-of-type(1) { top: 2px; }
+.interactive-book .book-frame b:nth-of-type(2) { bottom: 2px; }
+      @media (max-width: 768px) {
+.interactive-book .book-frame {
+          inset: -16px -18px -24px;
+          border-radius: 12px;
+        }
+.interactive-book .book-frame::after { inset: 4px; border-width: 2px; }
+.interactive-book .book-frame::before {
+          inset: 12px 13px 16px;
+          box-shadow: 0 0 0 2px #f3e8cc, 0 0 0 3px #c9b98f, 0 0 0 4px #f3e8cc, 0 0 0 5px #c9b98f,
+            0 3px 0 5px #f3e8cc;
+        }
+.interactive-book .book-frame i { width: 28px; height: 28px; }
+.interactive-book .book-frame b { width: 40px; height: 12px; border-width: 1px; }
+      }
+
+.interactive-book .page {
+        position: absolute;
+        width: 50%;
+        height: 100%;
+        top: 0;
+        right: 0;
+        transform-origin: left center;
+        transform-style: preserve-3d;
+        transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+        background-color: var(--paper-color);
+        background-image: url("/patterns/loobly-pattern.svg");
+        border-radius: 0 8px 8px 0;
+        cursor: pointer;
+      }
+
+      .front,
+.interactive-book .back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        backface-visibility: hidden;
+        overflow: hidden;
+        background-color: var(--paper-color);
+        border: 1px solid #d4c5a9;
+      }
+
+.interactive-book .front {
+        z-index: 2;
+        border-radius: 0 8px 8px 0;
+        border-right: 2px solid #bfa87e;
+        background: linear-gradient(
+          to right,
+          #e6dcc3 0%,
+          var(--paper-color) 8%,
+          var(--paper-color) 100%
+        );
+      }
+
+.interactive-book .back {
+        transform: rotateY(180deg);
+        z-index: 1;
+        border-radius: 8px 0 0 8px;
+        border-left: 2px solid #bfa87e;
+        background: linear-gradient(
+          to left,
+          #e6dcc3 0%,
+          var(--paper-color) 8%,
+          var(--paper-color) 100%
+        );
+        box-shadow: inset -5px 0 20px rgba(0, 0, 0, 0.05);
+      }
+
+.interactive-book .front.no-border {
+        border-right: none;
+      }
+.interactive-book .back.no-border {
+        border-left: none;
+      }
+.interactive-book .page.flipped {
+        transform: rotateY(-180deg);
+      }
+
+      /* --- حاويات المحتوى (تم تعديل الحدود هنا) --- */
+.interactive-book .text-container {
+        padding: 2rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 95%;
+        /* تم تخفيف الحدود لتكون أنيقة */
+        border: 3px solid var(--egyptian-gold);
+        outline: 2px dashed rgba(198, 166, 100, 0.5); /* تأثير خياطة خفيف */
+        outline-offset: -10px;
+        margin: 15px;
+        background-color: rgba(255, 255, 255, 0.6);
+        box-sizing: border-box;
+        border-radius: 20px;
+        box-shadow: inset 0 0 30px rgba(198, 166, 100, 0.1);
+      }
+
+.interactive-book .page-header {
+        font-family: var(--font-title);
+        color: var(--egyptian-blue);
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+        background: rgba(198, 166, 100, 0.2);
+        padding: 5px 20px;
+        border-radius: 50px;
+        border: 1px solid var(--egyptian-gold);
+      }
+
+.interactive-book .text-content {
+        font-family: var(--font-main);
+        font-size: 1.4rem;
+        line-height: 1.8;
+        color: #2c3e50;
+        font-weight: 700;
+      }
+
+      /* --- صفحات الصور: صورة داخل إطار + النص تحتها على الورقة --- */
+.interactive-book .pic-page {
+        position: relative;
+        container-type: inline-size;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        box-sizing: border-box;
+        padding: 4.5% 4.5% 4%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+.interactive-book .pic-frame {
+        position: relative;
+        width: 100%;
+        flex: none;
+        overflow: hidden;
+        border: 0.6cqw solid #fffdf7;
+        border-radius: 2.2cqw;
+        box-shadow: 0 1cqw 3cqw rgba(60, 40, 10, 0.3);
+        box-sizing: border-box;
+        background: #fff;
+      }
+.interactive-book .pic-frame img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      /* soft shadow next to the spine so the page still feels like a book */
+.interactive-book .pic-page::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent 7%);
+      }
+.interactive-book .back .pic-page::after {
+        background: linear-gradient(to left, rgba(0, 0, 0, 0.12), transparent 7%);
+      }
+.interactive-book .pic-caption {
+        flex: none;
+        margin-top: 4cqw;
+        width: 100%;
+        min-height: 24cqw;
+        box-sizing: border-box;
+        padding: 3cqw 6cqw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        direction: ltr;
+        text-align: center;
+        background: linear-gradient(180deg, #fbebdb, #f6dfcb);
+        border: 0.5cqw solid #ecc9ae;
+        border-radius: 5.5cqw;
+        font-family: "Fredoka", var(--font-main);
+        font-weight: 600;
+        color: #884a29;
+        font-size: 1.3rem;
+        font-size: 5.8cqw;
+        line-height: 1.3;
+      }
+.interactive-book .pic-caption span {
+        text-wrap: balance;
+      }
+
+      /* --- الفيديو --- */
+.interactive-book .page-video-container {
+        width: 100%;
+        height: 100%;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-left: 4px solid var(--egyptian-gold);
+      }
+.interactive-book .page-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+.interactive-book .video-fallback {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        width: 100%;
+        background: #2d3436;
+        color: white;
+        padding: 20px;
+      }
+
+
+      /* ===== صفحة "The End" وغلاف الكتاب الخلفي ===== */
+.interactive-book .end-page {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        direction: ltr;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 42%, #fff7d6 0%, #fcf6e5 55%, #f3e3bd 100%);
+        font-family: "Fredoka", var(--font-main);
+      }
+.interactive-book .end-page::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(to right, rgba(0, 0, 0, 0.12), transparent 7%);
+      }
+.interactive-book .end-the {
+        font-size: 11cqw;
+        font-size: clamp(1.4rem, 6vw, 3rem);
+        font-weight: 600;
+        color: #8a4fc8;
+        letter-spacing: 0.08em;
+      }
+.interactive-book .end-end {
+        font-size: clamp(3.2rem, 15vw, 8rem);
+        font-weight: 600;
+        line-height: 1;
+        background: linear-gradient(180deg, #ffb347 0%, #ff7a3c 55%, #d9482f 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-stroke: 2px #7a3fc2;
+        paint-order: stroke fill;
+        filter: drop-shadow(0 4px 0 rgba(122, 63, 194, 0.35));
+      }
+.interactive-book .end-star { position: absolute; fill: #ffd23f; stroke: #e0a400; stroke-width: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+.interactive-book .end-star.s1 { width: 13%; top: 12%; left: 14%; transform: rotate(-12deg); }
+.interactive-book .end-star.s2 { width: 9%; top: 20%; right: 15%; transform: rotate(14deg); }
+.interactive-book .end-star.s3 { width: 11%; bottom: 14%; right: 24%; transform: rotate(8deg); }
+.interactive-book .page.closing-sheet .back { border: none; background: #6a35ad; }
+.interactive-book .back-leather {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background:
+          repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 6px),
+          linear-gradient(180deg, #9a58dc 0%, #7a3fc2 40%, #5b2b9c 100%);
+      }
+.interactive-book .back-leather::before {
+        content: "";
+        position: absolute;
+        inset: 3%;
+        border: 3px solid #f4c97a;
+        border-radius: 10px;
+        box-shadow: 0 0 0 1px #b8873a, inset 0 0 0 1px #b8873a;
+      }
+.interactive-book .back-leather::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 16%;
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(135deg, #fff1c2 0%, #f4c97a 45%, #b8873a 100%);
+        clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%);
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+      }
+      /* --- الغلاف --- */
+.interactive-book .cover-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border: 6px solid var(--egyptian-gold);
+      }
+      /* الغلاف الجديد: صورة كتاب كاملة بخلفية شفافة (العنوان داخل الصورة) */
+.interactive-book .cover-img.cover-art {
+        border: none;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        /* الصورة تملأ الغلاف كله حتى حواف الإطار */
+        position: absolute;
+        width: calc(100% + 30px);
+        height: calc(100% + 52px);
+        top: -20px;
+        left: -6px;
+        border-radius: 4px 12px 12px 4px;
+      }
+.interactive-book .ib-page-0 .front {
+        overflow: visible;
+      }
+      @media (max-width: 768px) {
+.interactive-book .cover-img.cover-art {
+          width: calc(100% + 18px);
+          height: calc(100% + 24px);
+          top: -8px;
+          left: -8px;
+          border-radius: 3px 8px 8px 3px;
+        }
+      }
+.interactive-book .book-title {
+        position: absolute;
+        top: 12%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        text-align: center;
+        color: #fff;
+        font-family: var(--font-title);
+        font-size: 2.8rem;
+        font-weight: 800;
+        text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8),
+          0 0 20px var(--egyptian-gold);
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 15px;
+        padding: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      /* --- البيانات --- */
+.interactive-book .profile-card {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 20px;
+        border-radius: 20px;
+        width: 100%;
+        border: 1px solid var(--egyptian-gold);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+.interactive-book .profile-img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 3px solid var(--egyptian-gold);
+        box-shadow: 0 0 15px rgba(198, 166, 100, 0.3);
+        object-fit: cover;
+        margin: 0 auto 10px;
+      }
+.interactive-book .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border-bottom: 1px dashed #dcdcdc;
+        font-size: 0.95rem;
+      }
+.interactive-book .info-label {
+        font-weight: bold;
+        color: var(--egyptian-blue);
+      }
+
+      /* --- التوصيف الجديد (محسن) --- */
+.interactive-book .desc-wrapper {
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+        padding-right: 5px; /* Scrollbar space */
+      }
+      /* تصميم شريط التمرير */
+.interactive-book .desc-wrapper::-webkit-scrollbar {
+        width: 6px;
+      }
+.interactive-book .desc-wrapper::-webkit-scrollbar-thumb {
+        background-color: var(--egyptian-gold);
+        border-radius: 10px;
+      }
+
+.interactive-book .desc-box {
+        width: 100%;
+        text-align: right;
+      }
+.interactive-book .desc-header {
+        color: var(--egyptian-blue);
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 1.8rem;
+        font-family: var(--font-title);
+        border-bottom: 2px solid var(--egyptian-gold);
+        padding-bottom: 10px;
+      }
+.interactive-book .desc-section {
+        margin-bottom: 12px;
+        background: rgba(255, 255, 255, 0.5);
+        padding: 8px;
+        border-radius: 10px;
+        border-right: 4px solid var(--egyptian-gold);
+      }
+.interactive-book .desc-key {
+        color: var(--egyptian-red);
+        font-weight: 900;
+        font-family: var(--font-title);
+        margin-left: 5px;
+        font-size: 1.1rem;
+      }
+.interactive-book .desc-val {
+        color: #2d3436;
+        font-weight: 600;
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+
+      /* --- لعبة الذاكرة الفرعونية --- */
+.interactive-book .game-title {
+        color: var(--egyptian-blue);
+        font-family: var(--font-title);
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        text-shadow: 1px 1px 0 var(--egyptian-gold);
+      }
+.interactive-book .memory-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        width: 100%;
+        margin-top: 15px;
+        perspective: 1000px;
+      }
+.interactive-book .mem-card {
+        background: linear-gradient(135deg, #2c3e50, #1a237e);
+        height: 90px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        color: var(--egyptian-gold);
+        cursor: pointer;
+        border: 2px solid var(--egyptian-gold);
+        box-shadow: 0 4px 0 #00000030;
+        transition: transform 0.4s, box-shadow 0.2s;
+        position: relative;
+      }
+.interactive-book .mem-card:hover {
+        transform: translateY(-3px);
+      }
+.interactive-book .mem-card.flipped {
+        background: #fffbf2;
+        border-color: var(--egyptian-blue);
+        transform: rotateY(180deg);
+      }
+.interactive-book .mem-card.flipped i {
+        transform: rotateY(180deg);
+        color: var(--egyptian-blue);
+      }
+.interactive-book .mem-card.matched {
+        background: var(--egyptian-gold);
+        border-color: #fff;
+        animation: pulse-gold 1s infinite;
+      }
+.interactive-book .mem-card.matched i {
+        color: #fff;
+        transform: rotateY(180deg);
+      }
+
+      @keyframes pulse-gold {
+        0% {
+          box-shadow: 0 0 0 0 rgba(198, 166, 100, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(198, 166, 100, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(198, 166, 100, 0);
+        }
+      }
+
+      /* --- الأسئلة --- */
+.interactive-book .quiz-option {
+        background: #fff;
+        border: 2px solid var(--egyptian-gold);
+        color: var(--text-color);
+        padding: 10px 15px;
+        margin: 6px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+.interactive-book .quiz-option:hover {
+        background: var(--paper-color);
+        transform: scale(1.02);
+      }
+.interactive-book .quiz-option.correct {
+        background: #27ae60;
+        color: white;
+        border-color: #27ae60;
+      }
+.interactive-book .quiz-option.wrong {
+        background: #c0392b;
+        color: white;
+        border-color: #c0392b;
+      }
+
+      /* --- اختيار الإجابة من الصورتين --- */
+.interactive-book .pic-page.choosable {
+        cursor: pointer;
+      }
+      .pic-page.choosable::before,
+      .pic-page.pick-right::before,
+.interactive-book .pic-page.pick-wrong::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        border: 1.2cqw solid transparent;
+        box-sizing: border-box;
+        transition: border-color 0.25s, box-shadow 0.25s;
+      }
+.interactive-book .pic-page.choosable::before {
+        animation: choosePulse 1.4s ease-in-out infinite;
+      }
+.interactive-book .pic-page.choosable:hover::before {
+        border-color: var(--egyptian-gold);
+        box-shadow: inset 0 0 4cqw rgba(198, 166, 100, 0.8);
+        animation: none;
+      }
+.interactive-book .pic-page.pick-right::before {
+        animation: none;
+        border-color: #27ae60;
+        box-shadow: inset 0 0 5cqw rgba(39, 174, 96, 0.8);
+      }
+.interactive-book .pic-page.pick-wrong::before {
+        animation: none;
+        border-color: #c0392b;
+        box-shadow: inset 0 0 5cqw rgba(192, 57, 43, 0.8);
+      }
+      @keyframes choosePulse {
+        0%, 100% { border-color: rgba(198, 166, 100, 0); }
+        50% { border-color: rgba(198, 166, 100, 0.9); }
+      }
+.interactive-book .pic-page.ans-hidden {
+        visibility: hidden;
+      }
+.interactive-book .quiz-hint {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--egyptian-gold);
+        color: var(--egyptian-blue);
+        font-weight: 700;
+        padding: 8px 22px;
+        border-radius: 30px;
+        border: 2px solid #fff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        z-index: 2000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+.interactive-book .quiz-hint.show {
+        opacity: 1;
+      }
+
+      /* ===== نافذة السؤال: طبقة مموّهة (blur) فوق الكتاب فقط ===== */
+.interactive-book .quiz-overlay {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: var(--book-w);
+        height: var(--book-h);
+        transform: translate(-50%, -50%);
+        container-type: size; /* كل المقاسات بالنسبة لحجم الكتاب */
+        z-index: 1500;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1cqh;
+        padding: 1.2cqh 3cqw;
+        box-sizing: border-box;
+        border-radius: 12px;
+        background: radial-gradient(circle at 50% 20%, rgba(150, 118, 215, 0.42), rgba(34, 20, 66, 0.62));
+        -webkit-backdrop-filter: blur(10px) saturate(1.15);
+        backdrop-filter: blur(10px) saturate(1.15);
+        box-shadow: 0 0 0 3px rgba(244, 201, 122, 0.8), 0 20px 50px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s;
+        direction: ltr;
+      }
+.interactive-book .quiz-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+.interactive-book .qz-head {
+        display: flex;
+        align-items: center;
+        gap: 2cqw;
+        background: var(--paper-color);
+        border: 0.6cqh solid var(--egyptian-gold);
+        border-radius: 60px;
+        padding: 0.5cqh 1.2cqw 0.5cqh 3.5cqw;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      }
+.interactive-book .qz-title {
+        font-family: "Fredoka", var(--font-main);
+        font-weight: 600;
+        color: #884a29;
+        font-size: 3.8cqh;
+        line-height: 1.1;
+        text-align: center;
+      }
+.interactive-book .qz-sub {
+        font-family: var(--font-main);
+        direction: rtl;
+        color: var(--egyptian-blue);
+        font-weight: 700;
+        font-size: 2.3cqh;
+      }
+.interactive-book .qz-sound {
+        width: 7cqh;
+        height: 7cqh;
+        flex: none;
+        border-radius: 50%;
+        border: 2px solid var(--egyptian-gold);
+        background: var(--egyptian-blue);
+        color: var(--egyptian-gold);
+        font-size: 3.4cqh;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+.interactive-book .qz-sound:hover {
+        transform: scale(1.12);
+        color: #fff;
+      }
+.interactive-book .qz-stage {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 3cqw;
+      }
+      /* الصورتان للاختيار تحت اللوحة */
+.interactive-book .qz-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 1cqh;
+        justify-content: center;
+      }
+      /* الزر "Next" والرسالة تحت الاختيارات */
+.interactive-book .qz-foot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8cqh;
+        min-height: 9cqh;
+      }
+      /* إخفاء لوحة التحكم أثناء نافذة السؤال */
+.interactive-book.quiz-open .controls-bar {
+        display: none;
+      }
+.interactive-book .qz-card {
+        position: relative;
+        width: 34.5cqh;
+        aspect-ratio: 1;
+        padding: 0;
+        border: 4px solid #fffaf0;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #fff;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+        transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s, filter 0.3s;
+        animation: qzFloat 3s ease-in-out infinite;
+      }
+.interactive-book .qz-card:nth-of-type(2) {
+        animation-delay: 1.5s;
+      }
+.interactive-book .qz-card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+.interactive-book .qz-card:hover:not(:disabled) {
+        transform: translateY(-4px) scale(1.04);
+        border-color: var(--egyptian-gold);
+        box-shadow: 0 14px 34px rgba(198, 166, 100, 0.6);
+        animation: none;
+      }
+.interactive-book .qz-num {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 6.5cqh;
+        height: 6.5cqh;
+        border-radius: 50%;
+        background: var(--egyptian-gold);
+        color: var(--egyptian-blue);
+        font-family: "Fredoka", var(--font-main);
+        font-weight: 600;
+        font-size: 3.8cqh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #fff;
+      }
+.interactive-book .qz-badge {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 14cqh;
+        color: #fff;
+      }
+.interactive-book .qz-card.right {
+        border-color: #27ae60;
+        box-shadow: 0 0 0 4px rgba(39, 174, 96, 0.45), 0 10px 30px rgba(39, 174, 96, 0.7);
+        animation: none;
+      }
+.interactive-book .qz-card.right .qz-badge {
+        display: flex;
+        background: rgba(39, 174, 96, 0.55);
+      }
+.interactive-book .qz-card.wrong {
+        border-color: #c0392b;
+        animation: qzShake 0.5s;
+        filter: grayscale(0.6) brightness(0.8);
+        cursor: default;
+      }
+.interactive-book .qz-card.wrong .qz-badge {
+        display: flex;
+        background: rgba(192, 57, 43, 0.55);
+      }
+.interactive-book .qz-card:disabled:not(.right):not(.wrong) {
+        cursor: default;
+        filter: brightness(0.65);
+        animation: none;
+      }
+.interactive-book .qz-answer {
+        height: 70cqh;
+        aspect-ratio: 4 / 3;
+        border-radius: 20px;
+        border: 4px dashed var(--egyptian-gold);
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+        transition: border-color 0.4s, background 0.4s;
+      }
+.interactive-book .qz-answer .qz-q {
+        font-family: "Fredoka", var(--font-main);
+        font-weight: 600;
+        color: var(--egyptian-gold);
+        font-size: 34cqh;
+        animation: qzBeat 1.6s ease-in-out infinite;
+      }
+.interactive-book .qz-answer img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+.interactive-book .qz-answer.reveal {
+        border: 5px solid #27ae60;
+        background: #000;
+        box-shadow: 0 0 40px rgba(39, 174, 96, 0.7);
+      }
+.interactive-book .qz-answer.reveal.wrong {
+        border-color: #c0392b;
+        box-shadow: 0 0 40px rgba(192, 57, 43, 0.75);
+      }
+.interactive-book .qz-answer.reveal .qz-q {
+        display: none;
+      }
+.interactive-book .qz-answer.reveal img {
+        display: block;
+        animation: qzReveal 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      }
+.interactive-book .qz-msg {
+        font-family: "Fredoka", var(--font-main);
+        font-weight: 600;
+        font-size: 5cqh;
+        color: #fff;
+        text-align: center;
+        background: rgba(26, 35, 126, 0.88);
+        border: 3px solid var(--egyptian-gold);
+        border-radius: 50px;
+        padding: 0.8cqh 4cqw;
+      }
+.interactive-book .qz-msg:empty {
+        display: none;
+      }
+.interactive-book .qz-msg.good {
+        color: #6ee79b;
+      }
+.interactive-book .qz-msg.bad {
+        color: #ff8f84;
+      }
+.interactive-book .qz-next {
+        display: none;
+        font-family: var(--font-main);
+        font-weight: 700;
+        font-size: 4.8cqh;
+        color: var(--egyptian-blue);
+        background: var(--egyptian-gold);
+        border: 3px solid #fff;
+        border-radius: 50px;
+        padding: 0.9cqh 6cqw;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        animation: qzBeat 1.4s ease-in-out infinite;
+      }
+.interactive-book .qz-next.show {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      @keyframes qzFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+      @keyframes qzBeat {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+      }
+      @keyframes qzShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-12px); }
+        40% { transform: translateX(12px); }
+        60% { transform: translateX(-8px); }
+        80% { transform: translateX(8px); }
+      }
+      @keyframes qzReveal {
+        0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
+        100% { transform: scale(1) rotate(0); opacity: 1; }
+      }
+      /* --- أدوات التحكم --- */
+.interactive-book .controls-bar {
+        position: fixed;
+        bottom: 20px;
+        background: rgba(26, 35, 126, 0.9);
+        padding: 10px 25px;
+        border-radius: 50px;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        z-index: 1600;
+        border: 2px solid var(--egyptian-gold);
+      }
+.interactive-book .ctrl-btn {
+        color: var(--egyptian-gold);
+        font-size: 1.4rem;
+        transition: 0.2s;
+      }
+.interactive-book .ctrl-btn:hover {
+        color: #fff;
+        transform: scale(1.2);
+      }
+.interactive-book .page-num {
+        color: #fff;
+        font-family: monospace;
+        font-weight: bold;
+      }
+
+.interactive-book .score-board {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: white;
+        padding: 8px 15px;
+        border-radius: 30px;
+        font-weight: bold;
+        color: var(--egyptian-blue);
+        border: 2px solid var(--egyptian-gold);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      @media (max-width: 768px) {
+.interactive-book {
+          --book-w: 92vw;
+          --book-h: 60vw;
+        }
+.interactive-book .book-title {
+          font-size: 1.8rem;
+          padding: 10px;
+          top: 10%;
+        }
+.interactive-book .text-container {
+          padding: 1rem;
+          margin: 8px;
+          border-width: 2px;
+        }
+.interactive-book .text-content {
+          font-size: 0.95rem;
+          line-height: 1.4;
+        }
+.interactive-book .mem-card {
+          height: 60px;
+          font-size: 1.5rem;
+        }
+.interactive-book .info-row {
+          font-size: 0.8rem;
+          padding: 4px;
+        }
+.interactive-book .controls-bar {
+          padding: 8px 15px;
+          gap: 15px;
+          bottom: 15px;
+        }
+.interactive-book .desc-header {
+          font-size: 1.4rem;
+        }
+.interactive-book .desc-key {
+          font-size: 1rem;
+        }
+      }
+
+/* Native React book additions (no CDN fonts, icons, or three.js). */
+.interactive-book {
+  --font-main: var(--poppins), "Segoe UI", sans-serif;
+  --font-title: var(--fredoka), var(--cairo), sans-serif;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  direction: ltr;
+  touch-action: manipulation;
+}
+.child-shell:has(.interactive-book) [data-child-header] {
+  display: none;
+}
+.interactive-book .ib-exit {
+  position: fixed;
+  z-index: 2100;
+  right: 20px;
+  top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 2px solid var(--egyptian-gold);
+  border-radius: 999px;
+  background: rgba(26, 35, 126, 0.92);
+  color: #ffd77a;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.interactive-book .ib-exit:hover {
+  color: #fff;
+  transform: translateY(-1px);
+}
+.interactive-book .ib-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 1.25rem;
+  vertical-align: middle;
+}
+.interactive-book .ib-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.interactive-book .ib-badge-icon {
+  font-size: 10cqh;
+  font-weight: 900;
+}
+
+/* Landscape phones: show the whole cover (title included) instead of cropping it. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .interactive-book .cover-img.cover-art {
+    object-fit: contain;
+    object-position: center;
+    top: -8px;
+    height: calc(100% + 16px);
+  }
+}
+
+/* Landscape phones: size the book by the viewport height so the cover title is never cut. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .interactive-book {
+    --book-h: min(60vw, 78vh);
+    --book-w: min(92vw, calc(78vh * 1.5333));
+  }
+}

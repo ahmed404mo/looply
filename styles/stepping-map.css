@@ -1,0 +1,277 @@
+/* Stepping-stones map: the explorer boy walks a dotted trail through the sky.
+   Geometry lives here so the scene keeps its composition at every size. */
+
+.sm-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100dvh;
+  padding: 0;
+}
+
+.sm-head {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  inset-inline: 12px;
+  z-index: 5;
+  margin-inline: auto;
+  max-width: 560px;
+  padding: 10px 18px 12px;
+  text-align: center;
+  border-radius: 24px;
+  background: rgba(255, 253, 248, 0.88);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 28px -14px rgba(48, 33, 79, 0.4);
+}
+.sm-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #B45309;
+}
+@media (min-width: 640px) { .sm-eyebrow { font-size: 12px; } }
+.sm-title {
+  margin-top: 8px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #30214F;
+}
+@media (min-width: 640px) { .sm-title { font-size: 38px; } }
+.sm-sub {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #625575;
+}
+@media (min-width: 640px) { .sm-sub { font-size: 15px; } }
+
+.sm-stage {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  border: 0;
+  background: #a99bd6 url("/child-islands/sky-map.jpg") center / cover no-repeat;
+  box-shadow: 0 24px 48px -24px rgba(48, 33, 79, 0.35);
+}
+
+.sm-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.sm-trail path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 9;
+  vector-effect: non-scaling-stroke;
+}
+
+.sm-island {
+  position: absolute;
+  z-index: 2;
+  width: clamp(180px, 30%, 300px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: sm-float 7s ease-in-out infinite;
+}
+.sm-island img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 24px rgba(48, 33, 79, 0.25));
+}
+
+.sm-stone {
+  position: absolute;
+  z-index: 3;
+  width: clamp(84px, 15%, 132px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: 6px;
+}
+.sm-stone:disabled { cursor: default; }
+.sm-stone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.25s ease, filter 0.25s ease;
+  filter: drop-shadow(0 10px 14px rgba(48, 33, 79, 0.28));
+}
+.sm-stone.is-active img {
+  animation: sm-stone-bob 2.6s ease-in-out infinite;
+}
+.sm-stone.is-active:hover img,
+.sm-stone.is-active:focus-visible img {
+  transform: scale(1.08);
+  filter: drop-shadow(0 12px 18px rgba(48, 33, 79, 0.34)) brightness(1.06);
+}
+.sm-stone.is-done img { filter: drop-shadow(0 8px 12px rgba(48, 33, 79, 0.2)) saturate(0.9); }
+
+.sm-check {
+  position: absolute;
+  top: -14px;
+  inset-inline-end: 6px;
+  width: 26px;
+  height: 26px;
+  fill: #FFD23F;
+  stroke: #B45309;
+  stroke-width: 1;
+}
+
+.sm-label {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #5B1FB0;
+  box-shadow: 0 2px 6px rgba(48, 33, 79, 0.12);
+}
+@media (min-width: 640px) { .sm-label { font-size: 11px; } }
+
+/* The explorer boy: GSAP owns the wrapper's x/y; the inner element owns the
+   stand-on-point offset, and the img owns the walk waddle + facing flip. */
+.sm-boy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform;
+}
+.sm-boy.faces-left .sm-boy-sprite { scale: -1 1; }
+.sm-boy-inner {
+  transform: translate(-50%, -96%);
+}
+/* Frame-by-frame boy: a 16-frame side-view walk cycle in one sprite strip.
+   Standing = one still frame; walking = the strip stepped at 30 fps. */
+.sm-boy { --bh: clamp(104px, calc(16 * var(--lvw)), 150px); --bw: calc(var(--bh) * 149 / 302); }
+.sm-boy-sprite {
+  width: var(--bw);
+  height: var(--bh);
+  background: url("/child-islands/boy-walk.webp") 0 0 / calc(var(--bw) * 16) var(--bh) no-repeat;
+  background-position-x: 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 8px 10px rgba(48, 33, 79, 0.3));
+}
+.sm-boy.is-walking .sm-boy-sprite {
+  animation: sm-cycle 0.85s steps(16) infinite;
+}
+@keyframes sm-cycle {
+  from { background-position-x: 0; }
+  to { background-position-x: calc(var(--bw) * -16); }
+}
+
+.sm-arrived {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.sm-arrived-chip {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5B1FB0;
+  box-shadow: 0 2px 6px rgba(48, 33, 79, 0.12);
+}
+@media (min-width: 640px) { .sm-arrived-chip { font-size: 13px; } }
+
+@keyframes sm-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(1deg); }
+}
+@keyframes sm-walk {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-7px) rotate(4deg); }
+}
+@keyframes sm-stone-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sm-float {
+  0%, 100% { transform: translate(-50%, -50%); }
+  50% { transform: translate(-50%, calc(-50% - 8px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-boy-sprite,
+  .sm-stone.is-active img,
+  .sm-island { animation: none; }
+  .sm-stone img { transition: none; }
+}
+
+/* Soften the source art's hard top edge into the stage. */
+.sm-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30%;
+  z-index: 1;
+  background: linear-gradient(rgba(164, 148, 214, 0.85), rgba(164, 148, 214, 0));
+  pointer-events: none;
+}
+
+/* Wooden plank bridges: one per hop, laid along the stone-to-stone line. */
+.sm-bridge {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 50% 52%;
+  filter: drop-shadow(0 12px 12px rgba(48, 33, 79, 0.3));
+}
+.sm-bridge img { display: block; width: 100%; height: auto; }
+
+/* Standing = front-facing idle (breathing, smile); arrived = waving.
+   Walking swaps to the side-view cycle above. */
+.sm-boy-idle {
+  height: calc(var(--bh) * 0.947);
+  width: calc(var(--bh) * 0.947 * 146 / 284);
+  margin-inline: auto;
+  background: url("/child-islands/boy-idle-front.webp") 0 0 / 800% 100% no-repeat;
+  filter: drop-shadow(0 8px 10px rgba(48, 33, 79, 0.3));
+  animation: sm-idle 4.8s step-end infinite;
+}
+.sm-boy[data-arrived="true"] .sm-boy-idle { animation: sm-wave 0.7s step-end infinite; }
+.sm-boy.is-walking .sm-boy-idle { display: none; }
+.sm-boy:not(.is-walking) .sm-boy-sprite { display: none; }
+@keyframes sm-idle {
+  0% { background-position-x: 0; }
+  17% { background-position-x: 14.2857%; }
+  33% { background-position-x: 28.5714%; }
+  50% { background-position-x: 71.4286%; }
+  67% { background-position-x: 85.7143%; }
+  83% { background-position-x: 100%; }
+}
+@keyframes sm-wave {
+  0% { background-position-x: 42.8571%; }
+  50% { background-position-x: 57.1429%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-boy-idle { animation: none; }
+  .sm-boy[data-arrived="true"] .sm-boy-idle { animation: none; background-position-x: 42.8571%; }
+}

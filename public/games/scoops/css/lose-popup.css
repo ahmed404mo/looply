@@ -1,0 +1,35 @@
+/* LosePopup - structure only. All sizes inside the popup are percentages so the art never stretches. */
+.lp-root { position: absolute; inset: 0; z-index: 1000; display: none; touch-action: manipulation; }
+.lp-root.is-open { display: block; }
+
+/* Dim overlay: swallows taps, does nothing else. */
+.lp-dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+.lp-popup { position: absolute; opacity: 0; transform-origin: 50% 8%; will-change: transform, opacity; }
+.lp-popup > * { position: absolute; }
+.lp-fill, .lp-fill > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lp-popup img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.lp-panel { filter: drop-shadow(0 1.2% 1.6% rgba(40, 10, 70, .35)); }
+
+.lp-title { display: flex; align-items: center; justify-content: center; pointer-events: none; overflow: visible; }
+.lp-title span {
+  white-space: nowrap; line-height: 1; letter-spacing: .01em;
+  paint-order: stroke fill; user-select: none;
+}
+.lp-title-patch { border-radius: 14%; }
+
+.lp-star-sway { transform-origin: 50% 62%; }
+.lp-star-in { transform-origin: 50% 55%; }
+.lp-drop { position: absolute; }
+
+.lp-btn-press, .lp-btn-pulse { transform-origin: 50% 50%; }
+
+/* Invisible tap targets */
+.lp-hit {
+  position: absolute; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; border-radius: 22%;
+}
+.lp-hit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.lp-root.lp-debug .lp-hit { outline: 2px dashed #ff2d55; background: rgba(255, 45, 85, .15); }
+
+@media (prefers-reduced-motion: reduce) { .lp-popup * { animation: none !important; } }

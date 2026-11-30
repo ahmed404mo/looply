@@ -1,0 +1,386 @@
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 0% 0%, #f3c9e6 0%, transparent 55%),
+    radial-gradient(110% 90% at 100% 0%, #c9b8f5 0%, transparent 55%),
+    radial-gradient(120% 100% at 50% 100%, #bfe0f7 0%, transparent 60%),
+    #d9c9f3;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---------- Stage (الإطار) ---------- */
+.stage {
+  --gap: 0px;
+  --radius: 0px;
+  position: relative;
+  width: min(
+    calc(100vw - 2 * var(--gap)),
+    calc((100dvh - 2 * var(--gap)) * 16 / 9)
+  );
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  container-type: inline-size;
+  box-shadow: none;
+}
+
+.stage::after {
+  content: "";
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+    pointer-events: none;
+  z-index: 50;
+}
+
+.stage__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- كل العناصر ----------
+   --x و --y = مركز العنصر بالنسبة المئوية من الشاشة
+   --w       = عرض العنصر بالنسبة المئوية من عرض الشاشة
+   --s       = تكبير/تصغير (للـ hover والأنيميشن) */
+.item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: auto;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+}
+
+/* ---------- الكب كيك جوه الميكروويف ---------- */
+.oven-cake {
+  z-index: 2;
+  cursor: pointer;
+  filter: drop-shadow(0 0.35cqw 0.3cqw rgba(110, 60, 30, 0.28));
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+.oven-cake--1 { --w: 7.3%; --x: 13.3%; --y: 44.3%; }
+.oven-cake--2 { --w: 6.2%; --x: 18.3%; --y: 43.7%; }
+
+.oven-cake:hover,
+.oven-cake:focus-visible {
+  --s: 1.1;
+  filter: drop-shadow(0 4px 6px rgba(80, 40, 120, 0.35)) brightness(1.05);
+  outline: none;
+}
+
+.oven-cake.is-taken {
+  --s: 0.5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- الطبق اللي في النص ---------- */
+.turntable {
+  --x: 45.5%;
+  --y: 56.5%;
+  --w: 25.5%;
+  z-index: 3;
+}
+
+/* ---------- الكب كيك على الطبق ---------- */
+.plated-cake {
+  --x: 45.5%;
+  --y: 50%;
+  --w: 12%;            /* الـ JS بيغيرها حسب الكب كيك */
+  z-index: 5;
+  pointer-events: none;
+}
+
+.plated-cake.pop {
+  animation: drop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -150%) scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* الكيك بيتمطط ويتضغط لما الكريمة تتحط عليه */
+.plated-cake.frost-pop {
+  animation: frost-pop 0.65s ease-out;
+}
+
+@keyframes frost-pop {
+  0%   { transform: translate(-50%, -50%) scale(1, 1);       filter: brightness(1.25); }
+  25%  { transform: translate(-50%, -50%) scale(1.15, 0.88); filter: brightness(1.1); }
+  55%  { transform: translate(-50%, -50%) scale(0.94, 1.1);  filter: brightness(1); }
+  80%  { transform: translate(-50%, -50%) scale(1.04, 0.98); }
+  100% { transform: translate(-50%, -50%) scale(1, 1); }
+}
+
+/* ---------- قمع الكريمة المتحرك ---------- */
+.cone {
+  --x: 45.5%;
+  --y: 37%;
+  --w: 20%;            /* الـ JS بيغيرها - الحجم الفعلي من CONE_W في game3.js */
+  z-index: 8;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(80, 40, 120, 0.3));
+}
+
+/* ---------- نقط الكريمة اللي بتظهر وقت الدهان ---------- */
+.dollop {
+  position: absolute;
+  width: 2.2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.75), var(--c, #fff) 58%);
+  box-shadow: 0 0.2cqw 0.4cqw rgba(60, 30, 90, 0.3);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* ---------- النجوم ---------- */
+.spark {
+  position: absolute;
+  width: 1.5%;
+  aspect-ratio: 1;
+  background: var(--c, #fff);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9;
+  animation: spark 0.8s ease-out forwards;
+}
+
+@keyframes spark {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(200deg);
+  }
+}
+
+/* ---------- فتات الإضافات (بيتنثر من الطبق على الكيك) ---------- */
+.crumb {
+  position: absolute;
+  width: 1.1%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.65), var(--c, #c33) 62%);
+  box-shadow: 0 1px 2px rgba(60, 30, 90, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* ---------- الكريمات ---------- */
+.cream {
+  --w: 7%;
+  --y: 51%;
+  z-index: 4;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.2s ease,
+    filter 0.2s ease;
+}
+.cream--chocolate  { --x: 68.6%; }
+.cream--vanilla    { --x: 76.2%; }
+.cream--strawberry { --x: 83.8%; }
+.cream--lotus      { --x: 91.2%; }
+
+.cream:hover,
+.cream:focus-visible {
+  --s: 1.08;
+  filter: drop-shadow(0 6px 8px rgba(80, 40, 120, 0.3)) brightness(1.05);
+  outline: none;
+}
+
+/* الكيس اللي اتاخد (القمع مكانه دلوقتي) */
+.cream.is-used {
+  --s: 0.5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* الكيس بيرجع بقفزة */
+.cream.bounce-back {
+  animation: bag-back 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bag-back {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(-14deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+}
+
+/* هزة لو دوسنا على كريمة والطبق فاضي */
+.cream.nope,
+.topping.nope,
+.lock.nope {
+  animation: nope 0.45s ease;
+}
+
+@keyframes nope {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+  20% { transform: translate(-50%, -50%) rotate(-8deg); }
+  40% { transform: translate(-50%, -50%) rotate(8deg); }
+  60% { transform: translate(-50%, -50%) rotate(-5deg); }
+  80% { transform: translate(-50%, -50%) rotate(5deg); }
+}
+
+/* ---------- أطباق الإضافات ---------- */
+.topping {
+  --w: 12%;
+  --y: 76%;
+  z-index: 4;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.2s ease;
+}
+
+.topping:hover,
+.topping:focus-visible {
+  --s: 1.07;
+  filter: drop-shadow(0 6px 8px rgba(80, 40, 120, 0.3)) brightness(1.05);
+  outline: none;
+}
+.topping--1 { --x: 24.5%; }
+.topping--2 { --x: 38.9%; }
+.topping--3 { --x: 53.3%; }
+.topping--4 { --x: 65.9%; }
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .oven-cake,
+  .cream,
+  .topping,
+  .plated-cake.pop,
+  .plated-cake.frost-pop,
+  .cream.bounce-back,
+  .cream.nope,
+  .topping.nope,
+  .lock.nope,
+  .dollop,
+  .spark {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* =====================================================
+   الأقفال: أي كريمة أو إضافة مش مفتوحة (من OPEN في game3.js)
+   ===================================================== */
+.cream.is-locked,
+.topping.is-locked {
+  filter: grayscale(0.9) brightness(0.78);
+  cursor: not-allowed;
+}
+
+.cream.is-locked:hover,
+.cream.is-locked:focus-visible,
+.topping.is-locked:hover,
+.topping.is-locked:focus-visible {
+  --s: 1;
+  filter: grayscale(0.9) brightness(0.78);
+}
+
+.lock {
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 0.3cqw 0.4cqw rgba(60, 30, 90, 0.4));
+}
+/* =====================================================
+   التعديلات الجديدة: أقفال مقفولة بالكامل + زرار Done
+   ===================================================== */
+
+/* العنصر المقفول: مفيش ضغط ولا hover ولا نقل بالكيبورد */
+.cream.is-locked,
+.topping.is-locked {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* زرار Done (على اليمين) - مكانه من --x و --y */
+.done-btn {
+  --x: 88.5%;
+  --y: 72%;
+  --s: 1;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%) scale(var(--s));
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.7cqw;
+  padding: 0.55cqw 1.9cqw 0.55cqw 1.3cqw;
+  border: 0.35cqw solid #fff;
+  border-radius: 99px;
+  background: linear-gradient(#b995ff, #8a5fe6);
+  color: #fff;
+  font: 800 clamp(16px, 2.5cqw, 42px) "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  text-shadow: 0 0.2cqw 0 rgba(80, 30, 150, 0.5);
+  box-shadow: 0 0.5cqw 0 #6a3fc4, 0 1cqw 1.6cqw rgba(60, 20, 110, 0.35);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s, opacity 0.3s;
+}
+.done-btn:hover,
+.done-btn:focus-visible { --s: 1.07; outline: none; filter: brightness(1.07); }
+.done-btn:active { --s: 0.95; }
+.done-btn:disabled { opacity: 0.55; cursor: default; pointer-events: none; }
+
+/* الجرس الدهبي (متقصوص من الصورة الأصلية عشان مفيش فراغ حواليه) */
+.done-btn__bell {
+  width: 3.4cqw;
+  aspect-ratio: 380 / 328;
+  background: url("cupcake/cupcake/game%20play%20screen/Glossy_Golden_Service_Bell-removebg-preview.webp") no-repeat;
+  background-size: 161.05% auto;
+  background-position: 50.4% 50%;
+  filter: drop-shadow(0 0.2cqw 0.3cqw rgba(80, 40, 0, 0.35));
+}

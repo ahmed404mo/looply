@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Scoops &amp; Smiles</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 16:9 stage: everything inside is positioned in % so it scales as one piece -->
+  <main class="stage" id="stage">
+    <img class="bg" src="assets/background.webp" alt="" draggable="false" />
+
+    <div class="truck-shadow" aria-hidden="true"></div>
+    <div class="boy-shadow" aria-hidden="true"></div>
+
+    <section class="truck" aria-label="Ice cream truck">
+      <img class="truck-body" src="assets/layers/truck_base.webp" alt="" draggable="false" />
+
+      <div class="logo" style="left:25.250%;top:-0.198%;width:59.500%">
+        <img class="logo-body" src="assets/layers/logo_body.webp" alt="Scoops &amp; Smiles" draggable="false" />
+          <img class="sparkle s1" src="assets/layers/sparkle_1.webp" alt="" draggable="false" style="left:4.097%;top:18.873%;width:5.357%" />
+          <img class="sparkle s2" src="assets/layers/sparkle_2.webp" alt="" draggable="false" style="left:0.000%;top:30.423%;width:6.723%" />
+          <img class="sparkle s3" src="assets/layers/sparkle_3.webp" alt="" draggable="false" style="left:92.017%;top:38.873%;width:5.777%" />
+          <img class="sparkle s4" src="assets/layers/sparkle_4.webp" alt="" draggable="false" style="left:1.366%;top:47.606%;width:3.151%" />
+          <img class="sparkle s5" src="assets/layers/sparkle_5.webp" alt="" draggable="false" style="left:93.592%;top:52.958%;width:6.618%" />
+          <img class="sparkle s6" src="assets/layers/sparkle_6.webp" alt="" draggable="false" style="left:94.958%;top:65.915%;width:3.256%" />
+      </div>
+    </section>
+
+    <img class="boy" src="assets/boy.webp" alt="A happy boy holding a double-scoop ice cream cone" draggable="false" />
+
+    <nav class="menu" aria-label="Main menu">
+      <button class="btn" id="btn-play" type="button" aria-label="Play">
+        <img src="assets/btn_play.webp" alt="" draggable="false" />
+      </button>
+      <button class="btn" id="btn-exit" type="button" aria-label="Exit">
+        <img src="assets/btn_exit.webp" alt="" draggable="false" />
+      </button>
+    </nav>
+  </main>
+
+  <p class="rotate-hint">Please rotate your device to landscape</p>
+
+  <script src="js/fit-stage.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

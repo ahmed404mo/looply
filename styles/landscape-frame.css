@@ -1,0 +1,92 @@
+/* Landscape frame for phones: map + island rooms.
+   --lvw / --lvh are the scene's own viewport units; they swap when the CSS
+   fallback turns the scene sideways inside a portrait phone. */
+:root { --lvw: 1vw; --lvh: 1vh; }
+
+.ls-frame { display: contents; }
+.ls-frame.is-forced {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  width: 100dvh;
+  height: 100dvw;
+  overflow: hidden;
+  transform-origin: top left;
+  transform: translateX(100dvw) rotate(90deg);
+  --lvw: 1dvh;
+  --lvh: 1dvw;
+}
+.ls-frame.is-forced .sm-page { height: 100%; }
+.ls-frame.is-forced .ci-game { width: min(calc(31 * var(--lvw)), calc(var(--ar) * 52 * var(--lvh))); }
+
+.ls-prompt {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(48, 33, 79, 0.6);
+  backdrop-filter: blur(6px);
+}
+.ls-card {
+  width: min(340px, 100%);
+  padding: 24px 22px 18px;
+  text-align: center;
+  border-radius: 28px;
+  background: #fff9e9;
+  box-shadow: 0 24px 48px -16px rgba(18, 10, 40, 0.55);
+  color: #30214f;
+}
+.ls-card h2 { margin-top: 14px; font-size: 22px; font-weight: 800; }
+.ls-card p { margin-top: 8px; font-size: 14px; line-height: 1.7; color: #625575; }
+.ls-card button {
+  margin-top: 16px;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #7b2fe0;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #5b1fb0;
+  cursor: pointer;
+}
+.ls-card small { display: block; margin-top: 12px; font-size: 12px; color: #8a7d9c; }
+.ls-phone {
+  margin: 0 auto;
+  width: 44px;
+  height: 76px;
+  border: 5px solid #7b2fe0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  animation: ls-turn 2.6s ease-in-out infinite;
+}
+.ls-phone span { width: 10px; height: 10px; border-radius: 50%; background: #ffd23f; }
+@keyframes ls-turn {
+  0%, 25% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+@media (prefers-reduced-motion: reduce) { .ls-phone { animation: none; transform: rotate(-90deg); } }
+
+/* Phones in landscape: use the wide desktop-style composition. */
+.ls-frame.is-compact .sm-head {
+  top: max(6px, env(safe-area-inset-top));
+  max-width: 330px;
+  padding: 5px 14px 7px;
+  border-radius: 16px;
+}
+.ls-frame.is-compact .sm-eyebrow { font-size: 9px; }
+.ls-frame.is-compact .sm-title { margin-top: 2px; font-size: 20px; line-height: 1.2; }
+.ls-frame.is-compact .sm-sub { margin-top: 2px; font-size: 11px; line-height: 1.4; }
+.ls-frame.is-compact .sm-island { width: clamp(150px, 24%, 230px); }
+.ls-frame.is-compact .sm-stone { width: clamp(80px, 12%, 120px); }
+.ls-frame.is-compact .sm-boy { --bh: clamp(84px, calc(30 * var(--lvh)), 120px); }
+.ls-frame.is-compact .sm-label { font-size: 10px; padding: 3px 8px; bottom: -24px; }
+.ls-frame.is-compact .sm-arrived { bottom: 8px; }
+.ls-frame.is-compact .ci-back { width: clamp(52px, 8vw, 90px); }
+.ls-frame.is-compact .ci-hud { width: clamp(150px, 24vw, 260px); }

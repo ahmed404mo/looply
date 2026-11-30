@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Baker</title>
+  <link rel="stylesheet" href="startScreen.css">
+</head>
+<body>
+
+  <main class="stage">
+    <!-- الخلفية -->
+    <img class="stage__bg"
+         src="cupcake/cupcake/main%20screen/startScreen.webp"
+         alt="Little Baker" draggable="false">
+
+    <!-- زرار الخروج -->
+    <button class="btn btn--exit" id="exitBtn" type="button" aria-label="Exit">
+      <img src="cupcake/cupcake/main%20screen/Exit_button_1.webp" alt="" draggable="false">
+    </button>
+
+    <!-- زرار اللعب -->
+    <button class="btn btn--play" id="playBtn" type="button" aria-label="Play">
+      <img src="cupcake/cupcake/main%20screen/playButton.webp" alt="" draggable="false">
+    </button>
+  </main>
+
+  <script>
+    document.getElementById('playBtn').addEventListener('click', () => {
+      // Play -> شاشة اختيار الليفل
+      window.location.href = 'level_select/index.html';
+    });
+
+    document.getElementById('exitBtn').addEventListener('click', () => {
+      window.close(); // ممكن المتصفح يمنعها لو الصفحة مش اتفتحت بالسكريبت
+    });
+  </script>
+</body>
+</html>

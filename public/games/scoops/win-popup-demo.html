@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Scoops &amp; Smiles – Win popup demo</title>
+  <link rel="stylesheet" href="css/win-popup.css" />
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; font: 700 15px system-ui, sans-serif; }
+    .bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .panel { position: fixed; left: 50%; bottom: 4vh; translate: -50% 0; display: flex; flex-wrap: wrap; gap: 8px;
+             align-items: center; justify-content: center; padding: 10px 14px; border-radius: 14px;
+             background: rgba(255,255,255,.85); color: #5a2a86; }
+    .panel button, .panel select { font: inherit; padding: 8px 12px; border-radius: 10px; border: 0; background: #ffd24d; color: #4a2a00; cursor: pointer; }
+    #log { min-width: 220px; }
+  </style>
+</head>
+<body>
+  <img class="bg" src="assets/background.webp" alt="" />
+
+  <div class="panel">
+    <label>Level <select id="lvl"><option>1</option><option>2</option><option>3</option><option>12</option></select></label>
+    <button data-stars="0">0★</button><button data-stars="1">1★</button>
+    <button data-stars="2">2★</button><button data-stars="3">3★</button>
+    <span id="log">Pick a result to show the popup.</span>
+  </div>
+
+  <script src="js/level-select/config.js"></script>
+  <script src="js/level-select/progress.js"></script>
+  <script src="js/level-select/audio.js"></script>
+  <script src="js/win-popup/win-popup.js"></script>
+  <script>
+    const log = t => document.getElementById('log').textContent = t;
+    document.querySelectorAll('[data-stars]').forEach(b => b.addEventListener('click', () => {
+      const level = +document.getElementById('lvl').value, stars = +b.dataset.stars;
+      // show(levelNumber, starsEarned, onNext, onClose): demo callbacks just print what happened
+      Scoops.WinPopup.show(level, stars,
+        info => log('NEXT -> ' + (info.isLast ? 'back to levels screen' : 'load level ' + info.nextLevel)),
+        ()   => log('X -> back to levels screen'),
+        { save: false });                       // demo: don't touch saved progress
+    }));
+  </script>
+</body>
+</html>

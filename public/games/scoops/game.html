@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Scoops &amp; Smiles — Ice Cream Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/win-popup.css" />
+  <link rel="stylesheet" href="css/lose-popup.css" />
+</head>
+<body>
+  <div id="viewport-bg"></div>
+
+  <div id="stage-wrapper">
+    <div id="game-stage">
+
+      <!-- GAMEPLAY SCENE -->
+      <section id="screen-game" class="screen">
+
+        <!-- TOP HUD -->
+        <button id="btn-back" type="button" title="Back to Level Select" aria-label="Back to Level Select">
+          <img src="assets/game/btn_back.webp" alt="Back" draggable="false" />
+        </button>
+
+        <div id="hud-timer-box">
+          <img src="assets/game/hud_timer.webp" alt="Level Timer" draggable="false" />
+          <div id="level-timer-text">10:00</div>
+        </div>
+
+        <button id="btn-mute-hud" type="button" title="Mute / Unmute Sound" aria-label="Mute / Unmute Sound">🔊</button>
+
+        <div id="hud-stars-wrapper">
+          <div class="star-bar-track">
+            <div id="star-bar-fill"></div>
+          </div>
+          <div class="star-slots">
+            <div class="star-slot" data-star="1"><img src="assets/game/star_empty.webp" alt="Star 1" /></div>
+            <div class="star-slot" data-star="2"><img src="assets/game/star_empty.webp" alt="Star 2" /></div>
+            <div class="star-slot" data-star="3"><img src="assets/game/star_empty.webp" alt="Star 3" /></div>
+          </div>
+          <div id="orders-count-badge">Orders: 0 / 5</div>
+        </div>
+
+        <!-- CUSTOMER BEHIND COUNTER -->
+        <div id="customer-clip-zone">
+          <div id="customer-actor" title="Drag ice cream here or click to serve">
+            <img id="customer-img" src="assets/game/cust_girl_glasses_happy.webp" alt="Customer" draggable="false" />
+          </div>
+        </div>
+
+        <!-- VERTICAL PATIENCE BAR + ORDER SPEECH BUBBLE -->
+        <div id="order-ui-group" class="hidden-bubble">
+          <div id="patience-bar-container" data-mood="happy">
+            <img class="banner-img on" data-mood="happy" src="assets/game/banner_happy.webp" alt="" draggable="false" />
+            <img class="banner-img" data-mood="mid" src="assets/game/banner_mid.webp" alt="" draggable="false" />
+            <img class="banner-img" data-mood="angry" src="assets/game/banner_angry.webp" alt="" draggable="false" />
+            <div class="patience-liquid-mask"><div id="patience-liquid-fill"></div></div>
+            <img id="patience-heart-img" src="assets/game/heart_happy.webp" alt="" draggable="false" hidden />
+          </div>
+
+          <div id="speech-bubble-box">
+            <img id="speech-bubble-bg" src="assets/game/speech_bubble.webp" alt="Order Bubble" draggable="false" />
+            <div id="order-preview-icecream"></div>
+          </div>
+        </div>
+
+        <!-- LEFT ZONE: PURPLE ICE CREAM MACHINE -->
+        <div id="machine-top-panel">
+          <img id="machine-panel-bg" src="assets/game/machine_panel_blank.webp" alt="Machine Panel" draggable="false" />
+          <div class="machine-badge-icon">🍦</div>
+          <div id="flavor-buttons-row"></div>
+        </div>
+
+        <div id="pour-stream-box">
+          <img id="pour-stream-img" src="assets/game/pour_chocolate.webp" alt="Pouring" draggable="false" />
+        </div>
+
+        <div id="machine-pad-zone">
+          <div id="active-icecream-holder"></div>
+        </div>
+
+        <!-- CENTER ZONE: CONES & BISCUITS TRAY -->
+        <div id="cones-tray">
+          <div class="cones-tray-title">Cones &amp; Biscuits</div>
+          <div id="cones-items-row" class="cones-items-row"></div>
+        </div>
+
+        <!-- RIGHT ZONE: TOPPINGS STATION -->
+        <div id="toppings-station"></div>
+
+        <!-- BOTTOM RIGHT: TRASH BIN -->
+        <button id="trash-bin-zone" type="button" title="Trash bin (drag wrong order here or click)" aria-label="Trash bin">
+          <img src="assets/game/trash_bin.webp" alt="Trash Bin" draggable="false" />
+        </button>
+
+        <!-- HELPER PILL & TOAST & PARTICLES -->
+        <div id="step-hint-pill">1. Drag the requested cone to the ice cream machine 🍦</div>
+        <div id="feedback-toast"></div>
+        <div id="particles-layer"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Full-viewport host for the LosePopup -->
+  <div id="lose-popup-host"></div>
+
+  <button id="btn-fullscreen" type="button" title="Full screen" aria-label="Full screen">⛶</button>
+
+  <!-- FLOATING DRAG GHOST -->
+  <div id="drag-ghost"></div>
+
+  <!-- Shared Level Select / Progress / Audio + WinPopup -->
+  <script src="js/level-select/config.js"></script>
+  <script src="js/level-select/progress.js"></script>
+  <script src="js/level-select/audio.js"></script>
+  <script src="js/win-popup/win-popup.js"></script>
+
+  <!-- LosePopup -->
+  <script src="js/lose-popup/config.js"></script>
+  <script src="js/lose-popup/LosePopup.js"></script>
+
+  <!-- Gameplay Engine -->
+  <script src="js/game/config.js"></script>
+  <script src="js/game/audio.js"></script>
+  <script src="js/game/game.js"></script>
+</body>
+</html>

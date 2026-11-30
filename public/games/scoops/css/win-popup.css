@@ -1,0 +1,144 @@
+/* ==========================================================
+   Win popup (Level Complete)
+   The popup is a 1928 x 1349 "design box" measured from the mockups.
+   Child positions/sizes are set in % by js/win-popup/win-popup.js (single LAYOUT table),
+   so the whole thing scales uniformly: no stretching, any aspect ratio.
+   Sizes inside the box use cqw (1cqw = 1% of the box width).
+   ========================================================== */
+
+.win-overlay {
+  --win-margin: max(3vmin, 12px);           /* safe margin around the popup */
+  --win-max-width: 1760px;                  /* don't blow up on huge monitors */
+  --win-dim: rgba(24, 10, 48, .62);         /* overlay colour */
+
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  background: var(--win-dim);
+  touch-action: none;                       /* swallow touches: nothing behind can be dragged */
+  overscroll-behavior: none;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+}
+.win-overlay[hidden] { display: none; }
+.win-overlay * { box-sizing: border-box; }
+.win-overlay img { display: block; max-width: none; pointer-events: none; -webkit-user-drag: none; }
+
+/* ---------- Responsive design box ---------- */
+.win-box {
+  --avail-w: calc(100vw - 2 * var(--win-margin) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  --avail-h: calc(100vh - 2 * var(--win-margin) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  position: relative;
+  width: min(var(--avail-w), calc(var(--avail-h) * 1928 / 1349), var(--win-max-width));
+  aspect-ratio: 1928 / 1349;
+  container-type: size;
+  outline: none;
+}
+@supports (height: 100dvh) {
+  .win-box { --avail-h: calc(100dvh - 2 * var(--win-margin) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+}
+
+.win-pop { position: absolute; inset: 0; transform-origin: 50% 55%; opacity: 0; }
+.win-el  { position: absolute; }              /* left/top/width set from JS */
+img.win-el, .win-btn > img { width: 100%; height: auto; }
+
+/* Stacking (as in the mockups): close X tucks BEHIND the panel frame < panel < label/stars/next < ribbon */
+.win-panel  { z-index: 1; }
+.win-label  { z-index: 2; }
+.win-stars  { z-index: 2; position: absolute; inset: 0; pointer-events: none; }   /* decorative: never intercept taps */
+.win-next   { z-index: 2; }
+.win-ribbon { z-index: 3; opacity: 0; }
+.win-close  { z-index: 0; }
+
+/* ---------- Dynamic "level N" label ---------- */
+.win-label { display: flex; align-items: baseline; justify-content: center; translate: -50% -50%; white-space: nowrap; }
+.win-label-baked { width: 100%; height: auto; }            /* exact artwork when a baked image exists for that level */
+.win-label-word  { width: 30.3cqw; height: auto; }          /* the original "level" lettering */
+.win-label-num {
+  margin-left: 3.4cqw;
+  font: 900 13.4cqw/1 "Nunito", "Arial Rounded MT Bold", ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  color: #f58e25;                                           /* same orange as the artwork */
+  -webkit-text-stroke: .95cqw #b84c03;                      /* same darker outline */
+  paint-order: stroke fill;
+  text-shadow: 0 .3cqw 0 rgba(184, 76, 3, .35);
+}
+
+/* ---------- Stars: each slot is a centre point; images centre on it ---------- */
+.win-slot { position: absolute; width: 0; height: 0; }
+.win-slot > img { position: absolute; left: 0; top: 0; translate: -50% -50%; height: auto; }
+
+/* ---------- Buttons ---------- */
+.win-btn {
+  background: none; border: 0; padding: 0; cursor: pointer; display: block;
+  transition: scale .09s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.win-btn:active { scale: .95; }                            /* press effect */
+.win-btn:focus-visible { outline: .5cqw solid #fff; outline-offset: .4cqw; border-radius: 4cqw; }
+.win-next { opacity: 0; pointer-events: none; }
+.win-overlay.next-ready .win-next { pointer-events: auto; }
+
+/* ---------- Particles ---------- */
+.win-fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.win-spark {
+  position: absolute; width: 2.4cqw; height: 2.4cqw; translate: -50% -50%;
+  background: radial-gradient(circle, #fff 0 25%, #ffe66b 60%, #ffc933);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: win-spark-fly .8s ease-out forwards;
+}
+
+/* ==========================================================
+   Animations (delays/durations come from the JS timeline via custom properties)
+   ========================================================== */
+.win-overlay.is-open    { animation: win-fade-in var(--t-overlay) ease-out forwards; }
+.win-overlay.is-open .win-pop {
+  animation: win-pop var(--t-pop-dur) cubic-bezier(.3, 1, .5, 1) var(--t-pop-delay) both;
+}
+.win-overlay.is-open .win-ribbon {
+  animation: win-ribbon-drop var(--t-ribbon-dur) cubic-bezier(.3, 1.4, .5, 1) var(--t-ribbon-delay) both;
+}
+.win-overlay.is-open .win-star-filled {
+  animation: win-star-pop var(--t-star-dur) cubic-bezier(.3, 1.5, .5, 1) var(--delay) both;   /* scale 0 -> 1.2 -> 1 */
+}
+.win-overlay.is-open .win-next {
+  animation: win-next-in var(--t-next-dur) ease-out var(--t-next-delay) both;
+}
+.win-overlay.is-open .win-next img {
+  animation: win-pulse 1.7s ease-in-out calc(var(--t-next-delay) + var(--t-next-dur)) infinite;
+}
+.win-overlay.is-closing { animation: win-fade-out .2s ease-in forwards; }
+.win-overlay.is-closing .win-pop { animation: win-pop-out .2s ease-in forwards; }
+
+@keyframes win-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes win-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes win-pop {                       /* scale .6 -> 1.05 -> 1.0 */
+  0%   { transform: scale(.6);  opacity: 0; }
+  20%  { opacity: 1; }
+  70%  { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+@keyframes win-pop-out { to { transform: scale(.92); opacity: 0; } }
+@keyframes win-ribbon-drop {               /* slides down slightly into place */
+  from { opacity: 0; transform: translateY(-9%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes win-star-pop {
+  0%   { scale: 0; }
+  60%  { scale: 1.2; }
+  100% { scale: 1; }
+}
+@keyframes win-next-in {
+  from { opacity: 0; translate: 0 2cqw; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@keyframes win-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes win-spark-fly {
+  from { opacity: 1; transform: translate(0, 0) scale(.3) rotate(0); }
+  to   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(140deg); }
+}
+
+/* Reduced motion: the JS also compresses the timeline */
+@media (prefers-reduced-motion: reduce) {
+  .win-overlay.is-open .win-next img { animation: none; }
+  .win-spark { display: none; }
+}

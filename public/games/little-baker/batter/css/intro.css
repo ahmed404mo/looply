@@ -1,0 +1,41 @@
+/* ===== Intro chat (WhatsApp-style) over blurred game ===== */
+#intro{position:absolute;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;
+  background:rgba(140,100,215,.30);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);
+  opacity:0;pointer-events:none;transition:opacity .6s;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+#intro.show{opacity:1;pointer-events:auto}
+.chat{width:min(520px,92vw);height:min(720px,calc(100% - 150px));margin-bottom:70px;display:flex;flex-direction:column;
+  border-radius:34px;overflow:hidden;border:6px solid #fff;box-shadow:0 22px 50px rgba(70,25,130,.45);
+  background:#f1e9ff;animation:chatIn .55s cubic-bezier(.3,1.3,.5,1)}
+@keyframes chatIn{from{transform:translateY(40px) scale(.92);opacity:0}}
+.chat-head{display:flex;align-items:center;gap:12px;padding:12px 18px;color:#fff;
+  background:linear-gradient(135deg,#9b6df0,#c78bf0);box-shadow:0 3px 10px rgba(80,30,140,.25);z-index:2}
+.chat-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.chat-ava{overflow:hidden;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:28px;border:3px solid #ffd0ea}
+.chat-name{font-weight:800;font-size:21px;line-height:1.1}
+.chat-status{font-size:14px;opacity:.9}
+.chat-body{flex:1;overflow-y:auto;padding:16px 14px 20px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth;
+  background:
+   radial-gradient(circle at 20% 15%,rgba(255,190,225,.35) 0 60px,transparent 61px),
+   radial-gradient(circle at 85% 40%,rgba(190,160,255,.30) 0 80px,transparent 81px),
+   radial-gradient(circle at 25% 80%,rgba(255,215,170,.30) 0 70px,transparent 71px),
+   #f1e9ff}
+.chat-body::-webkit-scrollbar{width:0}
+.msg{max-width:80%;padding:9px 13px 6px;border-radius:20px;font-size:19px;line-height:1.35;font-weight:600;position:relative;
+  box-shadow:0 2px 5px rgba(90,40,150,.18);animation:msgIn .35s cubic-bezier(.3,1.4,.5,1);word-wrap:break-word}
+@keyframes msgIn{from{transform:translateY(14px) scale(.85);opacity:0}}
+.msg.mom{align-self:flex-start;background:#fff;color:#4b2f86;border-top-left-radius:6px}
+.msg.me{align-self:flex-end;background:linear-gradient(#e2c9ff,#d3b3ff);color:#3f2377;border-top-right-radius:6px}
+.msg .t{display:block;text-align:right;font-size:12px;font-weight:700;color:#a38acb;margin-top:2px}
+.msg.me .t{color:#8a63c9}
+.msg.me .t::after{content:" ✓✓";color:#e0549f}
+.msg img{display:block;width:100%;max-width:250px;border-radius:14px;margin-bottom:6px;background:#f6ecff}
+.msg .noimg{display:grid;place-items:center;width:200px;height:150px;font-size:70px;background:#f6ecff;border-radius:14px;margin-bottom:6px}
+.typing{align-self:flex-start;background:#fff;border-radius:20px;border-top-left-radius:6px;padding:12px 16px;display:flex;gap:5px;box-shadow:0 2px 5px rgba(90,40,150,.18)}
+.typing i{width:9px;height:9px;border-radius:50%;background:#b08af0;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+#introNext{position:absolute;right:24px;bottom:22px;border:5px solid #fff;border-radius:36px;
+  background:linear-gradient(#b995ff,#8a5fe6);color:#fff;font:800 clamp(24px,3vw,32px) "Trebuchet MS",Arial,sans-serif;
+  padding:12px 38px;cursor:pointer;box-shadow:0 7px 0 #6a3fc4,0 12px 18px rgba(60,20,110,.3);animation:float 1.6s ease-in-out infinite;transition:opacity .2s,filter .2s}
+#introNext:active{transform:translateY(5px);box-shadow:0 2px 0 #6a3fc4}
+#introNext:disabled{opacity:.45;filter:grayscale(.4);animation:none;cursor:default}

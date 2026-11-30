@@ -1,0 +1,1617 @@
+/* Scoped port of exporting/loobly-landing/site/styles.css.
+   Every selector lives under .lobly-landing so the rest of the app is untouched.
+   The four patterns Claude's version was missing (activity dots, story scallops,
+   feature zigzags, plan dots) are rebuilt from the original Figma geometry and
+   served from /landing/img. */
+
+.lobly-landing {
+  --navy: #12315c;
+  --orchid: #7b2fe0;
+  --lime: #8bd43a;
+  --mango: #ffc93c;
+  --coral: #7b2fe0;
+  --teal: #14b8a6;
+  --palm: #1d7a2c;
+  --mist: #e3f4ff;
+  --sand: #fff6e5;
+  --cream: #fff9e9;
+  /* Cairo across the whole landing page (display + body copy). */
+  --f: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  --b: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+
+  color: var(--navy);
+  background: var(--sand);
+  font: 500 16px/1.5 var(--b);
+  overflow-x: hidden;
+  isolation: isolate;
+}
+
+/* The site nav is no longer sticky, so anchor targets need no offset. */
+
+.lobly-landing *,
+.lobly-landing *::before,
+.lobly-landing *::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.lobly-landing h1,
+.lobly-landing h2,
+.lobly-landing h3,
+.lobly-landing .btn,
+.lobly-landing .logo {
+  font-family: var(--f);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.lobly-landing img {
+  display: block;
+  max-width: 100%;
+}
+
+.lobly-landing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lobly-landing .btn {
+  --btn-hover-ink: #fff; /* white marker fill over the orchid button */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  cursor: pointer;
+  background: var(--orchid);
+  color: #fff;
+  font-size: 1rem;
+  border-radius: 22px;
+  box-shadow: 0 4px 0 #5319b0;
+  padding: 0 22px;
+  height: 44px;
+  transition: transform 0.15s;
+}
+
+.lobly-landing .btn-label {
+  position: relative;
+  z-index: 1;
+  transition: color 0.25s ease;
+}
+
+.lobly-landing .btn-scribble {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lobly-landing .btn-scribble-path {
+  fill: none;
+  stroke: var(--btn-hover-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  stroke-width: 0;
+  transition:
+    stroke-dashoffset 0.5s cubic-bezier(0.45, 0, 0.55, 1),
+    stroke-width 0.5s cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+.lobly-landing .btn:hover .btn-scribble-path,
+.lobly-landing .btn:focus-visible .btn-scribble-path {
+  stroke-dashoffset: 0;
+  stroke-width: 24;
+}
+
+/* The white marker hides white text, so swap the label to the button's own
+   orchid while hovered — the copy stays legible instead of vanishing. */
+.lobly-landing .btn:hover .btn-label,
+.lobly-landing .btn:focus-visible .btn-label {
+  color: var(--orchid);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobly-landing .btn-scribble-path,
+  .lobly-landing .btn-label,
+  .lobly-landing .tab > span { transition: none; }
+}
+
+.lobly-landing .btn:hover {
+  transform: translateY(-2px);
+}
+
+.lobly-landing .btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #5319b0;
+}
+
+.lobly-landing .btn.sm {
+  height: 38px;
+  padding: 0 18px;
+}
+
+.lobly-landing .btn.block {
+  width: 100%;
+}
+
+.lobly-landing .wrap {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 40px;
+}
+
+.lobly-landing .pat {
+  position: relative;
+  isolation: isolate;
+}
+
+.lobly-landing .pat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--pc, var(--navy));
+  opacity: var(--po, 0.1);
+  -webkit-mask: var(--pm) 0 0 / var(--ps, 420px);
+  mask: var(--pm) 0 0 / var(--ps, 420px);
+}
+
+.lobly-landing .kick {
+  font: 800 0.72rem var(--b);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--orchid);
+}
+
+.lobly-landing .title {
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  margin: 8px 0 6px;
+}
+
+.lobly-landing .sub {
+  opacity: 0.8;
+  margin-bottom: 34px;
+}
+
+/* ── nav ─────────────────────────────────────────────────────────────── */
+/* Figma: 144px tall, 40px logo, 150×124 tabs. The site's EN / عربي switcher
+   sits directly above the 100×50 sign-in pill; the grid keeps the tabs centred
+   and the stacked controls clear of both the tabs and the logo (also in RTL). */
+.lobly-landing nav {
+  position: relative;
+  top: auto;
+  z-index: 50;
+  height: 144px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 64px;
+  background: #fff9ee;
+  border-bottom: 4px solid var(--orchid);
+}
+
+.lobly-landing .logo {
+  grid-column: 1;
+  justify-self: start;
+  align-self: start;
+  padding-top: 30px;
+  font-size: 3rem;
+  line-height: 1;
+  color: #6433c3;
+  display: flex;
+  flex-direction: column;
+}
+
+.lobly-landing .logo small {
+  font: 800 0.75rem var(--b);
+  letter-spacing: 0.14em;
+  color: #173a82;
+  margin-top: 10px;
+}
+
+.lobly-landing .tabs-slot {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.lobly-landing .tabs {
+  display: flex;
+  gap: 16px;
+}
+
+/* DripButton supplies the paint and the drips. Never clip the tab: the drip
+   layer sits below the pill and needs to hang out of it. */
+.lobly-landing .tab {
+  position: relative;
+  width: 150px;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: transparent;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font: 800 1.25rem var(--f);
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.lobly-landing .tab > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: color 0.2s ease;
+}
+
+.lobly-landing .tab img {
+  width: 100px;
+  height: 91px;
+  object-fit: contain;
+}
+
+.lobly-landing .tab.on {
+  outline: none;
+}
+
+.lobly-landing .actions {
+  grid-column: 3;
+  justify-self: end;
+  align-self: end;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.lobly-landing .lang-slot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* The language switcher is rendered by the shared SiteNav and styled in
+   styles/site-nav.css, exactly like the sign-in button beside it. */
+
+.lobly-landing nav .btn {
+  width: 100px;
+  height: 50px;
+  padding: 0;
+  border-radius: 26px;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 0 #5c16b6;
+}
+
+[dir="rtl"] .lobly-landing nav .btn {
+  font-size: 0.9rem;
+}
+
+/* ── hero ────────────────────────────────────────────────────────────── */
+.lobly-landing .hero {
+  position: relative;
+  aspect-ratio: 1440 / 878;
+  background: url(/landing/img/hero-bg.webp) center / cover;
+  overflow: hidden;
+}
+
+.lobly-landing .hero > * {
+  position: absolute;
+}
+
+/* :where() keeps this rule at Claude's original (0,1,1) specificity. Adding a
+   plain .lobly-landing class here made it outrank `.hero .h-kid`/`.h-fox` and
+   stretched those artwork images across the whole hero. */
+:where(.lobly-landing) .hero img {
+  width: 100%;
+}
+
+.lobly-landing .hero .lb {
+  display: grid;
+  place-items: center;
+}
+
+.lobly-landing .hero .lb img {
+  grid-area: 1 / 1;
+}
+
+.lobly-landing .hero .lb span {
+  grid-area: 1 / 1;
+  font: 800 clamp(0.8rem, 1.4vw, 1.25rem) var(--f);
+  color: var(--navy);
+  z-index: 1;
+  text-align: center;
+}
+
+.lobly-landing .welcome {
+  aspect-ratio: 485 / 390;
+  transform: rotate(-2deg);
+  background: var(--cream);
+  border: 3px solid #e2c39d;
+  border-radius: clamp(24px, 3.3vw, 48px);
+  box-shadow: 0 14px 30px #12315c33;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4%;
+  gap: 3%;
+}
+
+.lobly-landing .welcome h1 {
+  font-size: clamp(1.6rem, 3.6vw, 3.1rem);
+}
+
+.lobly-landing .welcome p {
+  font-size: clamp(0.7rem, 1vw, 0.95rem);
+}
+
+.lobly-landing .welcome .badge {
+  font: 800 0.72rem var(--b);
+  letter-spacing: 0.1em;
+  position: absolute;
+  top: 8%;
+  inset-inline-start: 7%;
+}
+
+.lobly-landing .journey {
+  background: var(--mango);
+  border-radius: 12px;
+  text-align: center;
+  padding: 10px;
+  font: 800 clamp(1rem, 1.9vw, 1.7rem) var(--f);
+  transform: rotate(-3deg);
+  box-shadow: 0 5px 0 #c99a1f;
+}
+
+.lobly-landing .signin {
+  background: var(--cream);
+  border: 3px solid #e2c39d;
+  border-radius: 24px;
+  padding: 10px 14px;
+  min-width: 170px;
+  text-align: center;
+  box-shadow: 0 10px 24px #12315c33;
+}
+
+.lobly-landing .signin img {
+  width: 36%;
+  margin: 0 auto;
+}
+
+.lobly-landing .signin b {
+  display: block;
+  font: 800 clamp(1rem, 1.6vw, 1.4rem) var(--f);
+}
+
+.lobly-landing .signin small {
+  display: block;
+  font-size: 0.7rem;
+  margin: 2px 0 8px;
+}
+
+.lobly-landing .star {
+  color: #ffd369;
+  font-size: clamp(1rem, 2vw, 1.8rem);
+  text-shadow: 0 2px 0 #c99a1f;
+}
+
+.lobly-landing .h-kid { left: 5.90%; top: 26.42%; width: 10.14%; }
+.lobly-landing .h-welcome { left: 4.58%; top: 42.03%; width: 33.68%; }
+.lobly-landing .h-isl-f { left: 49.72%; top: 42.14%; width: 34.03%; }
+.lobly-landing .h-isl-h { left: 42.15%; top: 15.83%; width: 24.58%; }
+.lobly-landing .h-isl-b { left: 68.19%; top: 16.74%; width: 30.97%; }
+.lobly-landing .h-lb-h { left: 48.26%; top: 35.99%; width: 12.71%; }
+.lobly-landing .h-lb-b { left: 77.29%; top: 40.32%; width: 12.71%; }
+.lobly-landing .h-lb-f { left: 61.11%; top: 66.97%; width: 12.71%; }
+.lobly-landing .h-fox { left: 35.00%; top: 73.69%; width: 7.43%; }
+.lobly-landing .h-journey { left: 58.40%; top: 12.64%; width: 19.65%; }
+.lobly-landing .h-signin { left: 84.58%; top: 69.70%; width: 13.19%; }
+
+/* ── activity strip ─────────────────────────────────────────────────────
+   Figma: #7B2FE0 band + #FFC93C polka dots at 16% (51.2px staggered grid). */
+.lobly-landing .strip {
+  background: var(--orchid);
+  color: #fff;
+  padding: 32px 0;
+  --pc: #ffc93c;
+  --po: 0.16;
+  --pm: url(/landing/img/pat-dots-mango.webp);
+  --ps: 51px 102px;
+}
+
+.lobly-landing .strip .wrap {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.lobly-landing .strip h2 {
+  font-size: 1.7rem;
+  flex: 0 0 190px;
+}
+
+.lobly-landing .chips {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.lobly-landing .chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
+  padding: 0 20px;
+  border-radius: 20px;
+  background: var(--cream);
+  color: var(--navy);
+  font: 800 1.05rem var(--f);
+  box-shadow: 0 5px 0 #0003;
+}
+
+.lobly-landing .chip:nth-child(2) {
+  background: var(--mist);
+}
+
+.lobly-landing .chip img {
+  width: 60px;
+  height: 50px;
+  object-fit: contain;
+}
+
+/* ── play / islands ─────────────────────────────────────────────────────
+   Figma leaves, 10% ink, kept from Claude's export. */
+.lobly-landing .play {
+  background: var(--lime);
+  padding: 70px 0;
+  --pc: #1d7a2c;
+  --po: 0.32;
+  --pm: url(/landing/img/pat-leaf.webp);
+}
+
+.lobly-landing .play .wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.lobly-landing .play h2 {
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  line-height: 0.95;
+  color: var(--navy);
+}
+
+.lobly-landing .play .tag {
+  font: 800 0.8rem var(--b);
+  letter-spacing: 0.1em;
+  margin-top: 22px;
+}
+
+.lobly-landing .col {
+  display: grid;
+  gap: 22px;
+}
+
+.lobly-landing .icard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border-radius: 28px;
+  padding: 14px 18px 14px 14px;
+  box-shadow: 0 10px 0 #0002;
+}
+
+.lobly-landing .icard .im {
+  position: relative;
+  border-radius: 20px;
+  background: var(--mist);
+  padding: 8px;
+  aspect-ratio: 1.15;
+}
+
+.lobly-landing .icard .im img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+
+.lobly-landing .icard:nth-child(1) .im {
+  background: #eee3fc;
+}
+
+.lobly-landing .icard small {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 10px;
+  font: 800 0.7rem var(--b);
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.lobly-landing .icard h3 {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+
+.lobly-landing .icard .btn {
+  width: 56px;
+  height: 40px;
+  padding: 0;
+}
+
+/* ── stories ────────────────────────────────────────────────────────────
+   Figma uses scallops here (10% navy), not clouds. */
+.lobly-landing .stories {
+  background: var(--mist);
+  padding: 50px 0;
+  --pc: #12315c;
+  --po: 0.1;
+  --pm: url(/landing/img/pat-scallop.webp);
+  --ps: 358px 358px;
+}
+
+.lobly-landing .stories .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.lobly-landing .story-heading {
+  text-align: center;
+}
+
+.lobly-landing .story-books {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.lobly-landing .scard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: var(--cream);
+  border-radius: 30px;
+  padding: 30px;
+  box-shadow: 0 8px 24px #12315c1f;
+}
+
+.lobly-landing .scard h3 {
+  font-size: 1.9rem;
+  margin: 8px 0;
+}
+
+.lobly-landing .scard p {
+  font-size: 0.9rem;
+  margin-bottom: 18px;
+}
+
+.lobly-landing .scard img {
+  width: 36%;
+}
+
+.lobly-landing .scard#watch {
+  background: #fff;
+}
+
+/* The three exported e-books (ADHD, autism, Down) as native landing cards. */
+.lobly-landing .scard--book {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 10px;
+  padding: 18px 18px 22px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.lobly-landing .scard--book:hover,
+.lobly-landing .scard--book:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 30px #12315c33;
+}
+
+.lobly-landing .scard--book .book-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.lobly-landing .scard--book .book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.lobly-landing .scard--book h3 {
+  font-size: 1.25rem;
+  margin: 2px 0 6px;
+}
+
+.lobly-landing .scard--book p {
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  opacity: 0.85;
+}
+
+.lobly-landing .scard--book .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+[dir="rtl"] .lobly-landing .scard--book {
+  text-align: right;
+}
+
+[dir="rtl"] .lobly-landing .scard--book .btn {
+  align-self: flex-end;
+}
+
+/* ── features / games / plans ────────────────────────────────────────── */
+.lobly-landing section.s {
+  padding: 80px 0;
+}
+
+/* Figma: spaced zigzags, 3px ink #12315C, 144×112px grid, 9% opacity. */
+.lobly-landing .feat {
+  background: var(--sand);
+  --pc: #12315c;
+  --po: 0.09;
+  --pm: url(/landing/img/pat-zigzag.webp);
+  --ps: 144px 112px;
+}
+
+.lobly-landing .games {
+  background: var(--mist);
+  --pc: var(--teal);
+  --po: 0.3;
+  --pm: url(/landing/img/pat-wave.webp);
+  --ps: 380px;
+}
+
+/* Figma: spaced polka dots, r=6 ink #12315C, 112px staggered grid, 9%. */
+.lobly-landing .plans {
+  background: var(--sand);
+  --pc: #12315c;
+  --po: 0.09;
+  --pm: url(/landing/img/pat-dots-navy.webp);
+  --ps: 224px 224px;
+}
+
+/* Choosing a plan jumps here. The site nav no longer sticks, so the heading
+   does not need an offset. */
+.lobly-landing .plan-gate {
+  background: var(--cream);
+  --pc: var(--orchid);
+  --po: 0.08;
+  --pm: url(/landing/img/pat-dots-navy.webp);
+  --ps: 224px 224px;
+  text-align: center;
+}
+
+.lobly-landing .plan-gate .btn {
+  width: auto;
+  min-width: 220px;
+  margin: 0 auto;
+}
+
+.lobly-landing .g3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+.lobly-landing .card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 16px;
+  box-shadow: 0 8px 24px #12315c1a;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid #0000;
+  transition: transform 0.2s;
+}
+
+.lobly-landing .card:hover {
+  transform: translateY(-6px);
+}
+
+.lobly-landing .thumb {
+  border-radius: 20px;
+  background: var(--mist);
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  margin-bottom: 6px;
+}
+
+.lobly-landing .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.lobly-landing .feat .card:nth-child(-n + 3) .thumb {
+  background: #faf3e4;
+}
+
+.lobly-landing .feat .card:nth-child(-n + 3) {
+  background: var(--cream);
+  border-color: #ffe3a8;
+}
+
+.lobly-landing .feat .card:nth-child(n + 4) {
+  background: #eaf6ff;
+  border-color: #a8e4dc;
+}
+
+.lobly-landing .feat .thumb {
+  background: #fff8;
+}
+
+.lobly-landing .feat h3,
+.lobly-landing .game h3 {
+  font-size: 1.45rem;
+}
+
+.lobly-landing .feat p {
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
+
+.lobly-landing .game .tg {
+  font: 800 0.72rem var(--b);
+  letter-spacing: 0.08em;
+  color: var(--orchid);
+  text-transform: uppercase;
+}
+
+.lobly-landing .game .m {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+
+.lobly-landing .game .btn {
+  margin-top: auto;
+}
+
+.lobly-landing .game {
+  background: var(--cream);
+}
+
+.lobly-landing .hint {
+  text-align: center;
+  margin-top: 44px;
+  font-weight: 700;
+}
+
+.lobly-landing .plan {
+  border: 3px solid #a8e4dc;
+  background: #eaf6ff;
+  padding: 18px 24px 24px;
+  text-align: left;
+}
+
+.lobly-landing[dir="rtl"] .plan,
+[dir="rtl"] .lobly-landing .plan {
+  text-align: right;
+}
+
+.lobly-landing .plan:nth-child(2) {
+  border-color: var(--orchid);
+  background: var(--cream);
+  transform: translateY(-10px);
+}
+
+.lobly-landing .plan:nth-child(3) {
+  border-color: #bfe38d;
+  background: #f4fbe8;
+}
+
+.lobly-landing .pill {
+  text-align: center;
+  border-radius: 10px;
+  font: 800 0.7rem var(--b);
+  letter-spacing: 0.08em;
+  padding: 6px;
+  text-transform: uppercase;
+  background: var(--teal);
+  color: var(--navy);
+}
+
+.lobly-landing .plan:nth-child(2) .pill {
+  background: var(--mango);
+  color: var(--navy);
+}
+
+.lobly-landing .plan:nth-child(3) .pill {
+  background: var(--lime);
+  color: var(--navy);
+}
+
+.lobly-landing .pi {
+  width: 110px;
+  height: 110px;
+  margin: 6px auto;
+  border-radius: 50%;
+  background: #fff9;
+  display: grid;
+  place-items: center;
+}
+
+.lobly-landing .pi img {
+  height: 96px;
+  object-fit: contain;
+}
+
+.lobly-landing .plan h3 {
+  font-size: 1.5rem;
+}
+
+.lobly-landing .price {
+  font: 800 2.1rem var(--f);
+  margin: 2px 0;
+}
+
+.lobly-landing .per {
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin-bottom: 12px;
+}
+
+.lobly-landing .plan ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 22px;
+  flex: 1;
+}
+
+.lobly-landing .plan li::before {
+  content: "✓";
+  color: var(--palm);
+  font-weight: 800;
+  margin-inline-end: 8px;
+}
+
+.lobly-landing .note {
+  text-align: center;
+  font-size: 0.8rem;
+  margin-top: 36px;
+  opacity: 0.8;
+}
+
+.lobly-landing footer {
+  background: var(--navy);
+  color: #fff;
+  text-align: center;
+  padding: 50px 20px 36px;
+  --pc: #fff;
+  --po: 0.14;
+  --pm: url(/landing/img/pat-star.webp);
+  --ps: 300px;
+}
+
+.lobly-landing footer .logo {
+  align-items: center;
+  color: #fff;
+  font-size: 2.2rem;
+  margin: 0;
+}
+
+.lobly-landing footer p {
+  margin: 6px 0 22px;
+  opacity: 0.9;
+}
+
+.lobly-landing footer nav {
+  all: unset;
+}
+
+.lobly-landing footer .links {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.lobly-landing footer small {
+  opacity: 0.8;
+}
+
+/* ── responsive ───────────────────────────────────────────────────────── */
+/* Tablet & Medium screens (768px to 1100px) */
+@media (max-width: 1100px) and (min-width: 768px) {
+  .lobly-landing nav {
+    height: auto;
+    min-height: 96px;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .lobly-landing .logo {
+    font-size: 2rem;
+    align-self: center;
+    padding-top: 0;
+    line-height: 1;
+  }
+  .lobly-landing .tabs-slot {
+    display: flex;
+    justify-content: center;
+    order: 2;
+  }
+  .lobly-landing .tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .lobly-landing .tab {
+    width: clamp(92px, 10vw, 110px);
+    height: clamp(78px, 8.5vw, 92px);
+    border-radius: 20px;
+    font-size: clamp(0.78rem, 1vw, 0.92rem);
+  }
+  .lobly-landing .tab img {
+    width: clamp(48px, 5.5vw, 62px);
+    height: clamp(40px, 4.8vw, 52px);
+  }
+  .lobly-landing .actions {
+    align-self: center;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    order: 3;
+  }
+  .lobly-landing nav .btn {
+    width: 84px;
+    height: 42px;
+    font-size: 1rem;
+  }
+  .lobly-landing .wrap { padding: 0 24px; }
+
+  /* Tablet Hero */
+  .lobly-landing .hero {
+    aspect-ratio: 16 / 10;
+  }
+  /* The sign-in card keeps the exact same physical slot in EN and AR. */
+  .lobly-landing .h-signin {
+    left: auto !important;
+    right: 2% !important;
+    min-width: 145px;
+  }
+  .lobly-landing .welcome h1 {
+    font-size: clamp(1.45rem, 2.5vw, 2.2rem);
+  }
+  .lobly-landing .welcome p {
+    font-size: clamp(0.82rem, 1.1vw, 0.95rem);
+  }
+  .lobly-landing .welcome .badge {
+    font-size: 0.72rem;
+  }
+  .lobly-landing .hero .lb span {
+    font-size: clamp(0.75rem, 1.2vw, 1.1rem);
+  }
+
+  /* Tablet Strip */
+  .lobly-landing .strip h2 {
+    font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+    flex: 0 0 auto;
+  }
+  .lobly-landing .chips {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .lobly-landing .chip {
+    height: 64px;
+    padding: 0 12px;
+    font-size: 0.88rem;
+    gap: 8px;
+  }
+  .lobly-landing .chip img {
+    width: 48px;
+    height: 40px;
+  }
+
+  /* Tablet Play / Islands */
+  .lobly-landing .play .wrap {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .lobly-landing .play .wrap > div:first-child {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .lobly-landing .play h2 {
+    font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  }
+  .lobly-landing .play .tag {
+    margin-top: 8px;
+  }
+  .lobly-landing .col {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  /* Tablet Stories */
+  .lobly-landing .stories .wrap {
+    gap: 20px;
+  }
+  .lobly-landing .story-books {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .lobly-landing .scard--book {
+    padding: 14px 14px 18px;
+  }
+  .lobly-landing .scard {
+    padding: 22px 18px;
+    border-radius: 24px;
+  }
+  .lobly-landing .scard h3 {
+    font-size: clamp(1.3rem, 1.9vw, 1.6rem);
+  }
+  .lobly-landing .scard p {
+    font-size: 0.88rem;
+  }
+
+  /* Tablet Features & Plans */
+  .lobly-landing .g3 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  .lobly-landing .plans .g3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .lobly-landing .plan {
+    padding: 18px 14px;
+    border-radius: 22px;
+    transform: none !important;
+  }
+  .lobly-landing .pi {
+    width: 80px;
+    height: 80px;
+    margin: 4px auto;
+  }
+  .lobly-landing .pi img {
+    height: 68px;
+  }
+  .lobly-landing .price {
+    font-size: 1.8rem;
+  }
+  .lobly-landing .plan h3 {
+    font-size: 1.25rem;
+  }
+  .lobly-landing .plan li {
+    font-size: 0.84rem;
+  }
+}
+
+/* Mobile & Small screens (under 768px) */
+@media (max-width: 767px) {
+  .lobly-landing nav {
+    height: auto;
+    min-height: 76px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+  .lobly-landing .logo {
+    font-size: 1.8rem;
+    padding-top: 0;
+    line-height: 1;
+  }
+  .lobly-landing .logo small {
+    font-size: 0.68rem;
+    margin-top: 2px;
+  }
+  .lobly-landing .actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+  .lobly-landing nav .btn {
+    width: 78px;
+    height: 38px;
+    padding: 0;
+    border-radius: 20px;
+    font-size: 0.85rem;
+  }
+  [dir="rtl"] .lobly-landing nav .btn {
+    font-size: 0.72rem;
+  }
+
+  /* Mobile scrollable tabs bar */
+  .lobly-landing .tabs-slot {
+    width: 100%;
+    order: 3;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 0 4px;
+  }
+  .lobly-landing .tabs-slot::-webkit-scrollbar {
+    display: none;
+  }
+  .lobly-landing .tabs {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    min-width: 100%;
+    justify-content: center;
+    padding: 0 16px;
+  }
+  .lobly-landing .tab {
+    width: 84px;
+    height: 76px;
+    border-radius: 18px;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+  .lobly-landing .tab img {
+    width: 48px;
+    height: 42px;
+  }
+  .lobly-landing .wrap { padding: 0 16px; }
+
+  /* Mobile Sections General */
+  .lobly-landing section.s {
+    padding: 52px 0;
+  }
+  .lobly-landing .title {
+    font-size: clamp(1.6rem, 5vw, 2.1rem);
+    text-align: center;
+  }
+  .lobly-landing .sub {
+    text-align: center;
+    margin-bottom: 24px;
+    font-size: 0.92rem;
+  }
+  .lobly-landing .play .wrap,
+  .lobly-landing .g3 { grid-template-columns: 1fr; }
+  .lobly-landing .story-books { grid-template-columns: 1fr; }
+  .lobly-landing .chips { grid-template-columns: 1fr; gap: 10px; }
+  .lobly-landing .strip .wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .lobly-landing .strip h2 {
+    text-align: center;
+    font-size: 1.45rem;
+    flex: none;
+  }
+  .lobly-landing .chip {
+    height: 60px;
+    padding: 0 16px;
+    font-size: 0.98rem;
+    border-radius: 18px;
+  }
+  .lobly-landing .chip img {
+    width: 48px;
+    height: 42px;
+  }
+
+  /* Mobile Play */
+  .lobly-landing .play {
+    padding: 48px 0;
+  }
+  .lobly-landing .play h2 {
+    font-size: clamp(2rem, 7.5vw, 2.8rem);
+    text-align: center;
+  }
+  .lobly-landing .play .tag {
+    text-align: center;
+    margin: 8px 0 20px;
+  }
+  .lobly-landing .icard {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 14px;
+    border-radius: 20px;
+    gap: 10px;
+  }
+  .lobly-landing .icard h3 {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+  }
+
+  /* Mobile Stories */
+  .lobly-landing .stories {
+    padding: 44px 0;
+  }
+  .lobly-landing .scard {
+    padding: 20px 16px;
+    border-radius: 24px;
+    gap: 12px;
+  }
+  .lobly-landing .scard h3 {
+    font-size: 1.45rem;
+    margin: 6px 0;
+  }
+  .lobly-landing .scard p {
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+  }
+
+  /* Mobile Plans */
+  .lobly-landing .plans .g3 {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+  .lobly-landing .plan {
+    padding: 20px 18px;
+    border-radius: 24px;
+    transform: none !important;
+  }
+  .lobly-landing .pi {
+    width: 90px;
+    height: 90px;
+  }
+
+  /* Mobile Buttons */
+  .lobly-landing .btn.block {
+    min-height: 46px;
+  }
+  
+  /* Mobile Hero — the welcome card leads, the kid peeks out of its top-left
+     corner and the sign-in card is folded into its base. The big fox is gone;
+     the three islands take over the old mascot row, labels underneath. */
+  .lobly-landing .hero {
+    aspect-ratio: auto;
+    min-height: 0;
+    padding: 8px 14px 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px 6px;
+  }
+  .lobly-landing .hero > * {
+    position: relative;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    width: auto !important;
+  }
+  .lobly-landing .hero .h-journey {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+  /* Decorative stars and the large fox would crowd the card at this size. */
+  .lobly-landing .hero .star,
+  .lobly-landing .hero .fox { display: none; }
+
+  /* Row 2: one card holds the copy, the peeking kid and the sign-in panel.
+     The three elements share the same grid cell so the latter two layer onto
+     the welcome card instead of forming their own cramped row. */
+  .lobly-landing .hero .h-welcome,
+  .lobly-landing .hero .kid,
+  .lobly-landing .hero .signin {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .lobly-landing .hero .h-welcome {
+    justify-self: center;
+    width: 100%;
+    max-width: 420px;
+    padding: 42px 18px 214px;
+  }
+  .lobly-landing .hero .kid {
+    justify-self: start;
+    align-self: start;
+    width: 58px !important;
+    margin-left: 4px;
+    z-index: 3;
+    transform: translateY(-46%);
+    animation: none;
+  }
+  .lobly-landing .hero .signin {
+    justify-self: center;
+    align-self: end;
+    width: calc(100% - 36px) !important;
+    max-width: 384px;
+    min-width: 0;
+    margin-bottom: 12px;
+    padding: 10px 12px 12px;
+    border: 0;
+    border-top: 2px dashed rgb(226 195 157 / 85%);
+    border-radius: 0 0 26px 26px;
+    background: transparent;
+    box-shadow: none;
+    z-index: 3;
+  }
+  .lobly-landing .hero .signin img {
+    width: 30px;
+    margin-bottom: 2px;
+  }
+  .lobly-landing .hero .signin b { font-size: 0.9rem; }
+  .lobly-landing .hero .signin small {
+    font-size: 0.7rem;
+    margin: 1px 0 6px;
+  }
+  .lobly-landing .hero .signin .btn {
+    min-height: 36px;
+    padding: 0 6px;
+    font-size: 0.78rem;
+  }
+
+  /* Rows 3–4: the islands + labels now sit in the old mascot row. */
+  .lobly-landing .hero .isl-h {
+    grid-column: 1;
+    grid-row: 3;
+    display: block;
+  }
+  .lobly-landing .hero .isl-b {
+    grid-column: 2;
+    grid-row: 3;
+    display: block;
+  }
+  .lobly-landing .hero .isl-f {
+    grid-column: 3;
+    grid-row: 3;
+    display: block;
+  }
+  .lobly-landing .h-lb-h {
+    grid-column: 1;
+    grid-row: 4;
+    display: grid !important;
+    z-index: 2;
+    margin-bottom: 4px;
+  }
+  .lobly-landing .h-lb-b {
+    grid-column: 2;
+    grid-row: 4;
+    display: grid !important;
+    z-index: 2;
+    margin-bottom: 4px;
+  }
+  .lobly-landing .h-lb-f {
+    grid-column: 3;
+    grid-row: 4;
+    display: grid !important;
+    z-index: 2;
+    margin-bottom: 4px;
+  }
+  .lobly-landing .welcome {
+    transform: none;
+    aspect-ratio: auto;
+    padding: 42px 18px 164px;
+    gap: 12px;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 28px;
+  }
+  .lobly-landing .welcome h1 {
+    font-size: clamp(1.4rem, 5.5vw, 1.85rem);
+    line-height: 1.25;
+  }
+  .lobly-landing .welcome p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    opacity: 0.9;
+    margin: 4px 0;
+  }
+  .lobly-landing .welcome small {
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+  .lobly-landing .journey {
+    display: inline-block;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 12px;
+    margin-bottom: 4px;
+  }
+  .lobly-landing .welcome .badge { position: static; }
+
+  /* Mobile Footer */
+  .lobly-landing footer {
+    padding: 40px 16px 28px;
+  }
+  .lobly-landing footer .links {
+    gap: 16px 20px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .lobly-landing .logo small { display: none; }
+  .lobly-landing .logo { font-size: 1.65rem; }
+  .lobly-landing .tab {
+    width: 78px;
+    height: 70px;
+    border-radius: 16px;
+    font-size: 0.74rem;
+  }
+  .lobly-landing .tab img {
+    width: 44px;
+    height: 38px;
+  }
+  .lobly-landing .scard {
+    flex-direction: column-reverse;
+    text-align: center;
+    align-items: center;
+  }
+  .lobly-landing .scard img {
+    width: 110px;
+    margin: 0 auto 8px;
+  }
+  .lobly-landing .scard--book,
+  [dir="rtl"] .lobly-landing .scard--book {
+    flex-direction: column;
+    text-align: left;
+    align-items: stretch;
+  }
+  .lobly-landing .scard--book .book-cover img {
+    width: 100%;
+    margin: 0;
+  }
+  [dir="rtl"] .lobly-landing .scard--book {
+    text-align: right;
+  }
+  .lobly-landing .icard {
+    padding: 10px;
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobly-landing .isl,
+  .lobly-landing .h-lb-h {
+    animation: lobly-bob 6s ease-in-out infinite;
+  }
+  .lobly-landing .isl-b,
+  .lobly-landing .h-lb-b {
+    animation: lobly-bob 6s ease-in-out infinite;
+    animation-delay: -2s;
+  }
+  .lobly-landing .isl-f,
+  .lobly-landing .h-lb-f {
+    animation: lobly-bob 6s ease-in-out infinite;
+    animation-delay: -4s;
+  }
+  @keyframes lobly-bob {
+    50% { transform: translateY(-10px); }
+  }
+}
+
+/* Arabic copy is slightly longer than English; give the welcome card room. */
+[dir="rtl"] .lobly-landing .welcome h1 { font-size: clamp(1.4rem, 3.1vw, 2.7rem); }
+[dir="rtl"] .lobly-landing .strip h2 { flex-basis: 220px; }
+
+/* Redesign: the "ready to play?" band reads as one heading over one tidy row
+   of three equal island cards instead of two ragged columns. */
+@media (min-width: 1051px) {
+  .lobly-landing .play .wrap {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: stretch;
+    row-gap: 28px;
+  }
+  .lobly-landing .play .wrap > div:first-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .lobly-landing .play .tag { margin-top: 0; font-size: 0.95rem; }
+  .lobly-landing .play h2 { font-size: clamp(2.6rem, 4.6vw, 4.2rem); }
+  .lobly-landing .play .col { display: contents; }
+  .lobly-landing .icard { grid-template-columns: 1fr; text-align: center; padding: 16px; gap: 12px; }
+  .lobly-landing .icard .im { aspect-ratio: 1.5; }
+  .lobly-landing .icard h3 { margin-bottom: 8px; }
+  .lobly-landing .icard .btn { width: 64px; margin-inline: auto; }
+}
+
+/* Audit: nothing on the landing page below ~11px, and touch targets >= 40px. */
+.lobly-landing .play .icard small { font-size: 0.7rem; opacity: 0.85; }
+.lobly-landing .logo small { font-size: max(0.68rem, 11px); }
+@media (max-width: 700px) {
+  .lobly-landing .hero .signin .btn, .site-nav a.btn:not(.landing-locale__pill), .site-nav .btn:not(.landing-locale__pill) { min-height: 44px; }
+}
+
+/* Mobile fixes: the Arabic 220px flex-basis became a 220px tall gap once the
+   strip stacks; hero islands get breathing room above their wooden labels. */
+@media (max-width: 700px) {
+  [dir="rtl"] .lobly-landing .strip h2,
+  .lobly-landing .strip h2 { flex: none; flex-basis: auto; }
+  .lobly-landing .strip { padding: 26px 0; }
+  .lobly-landing .hero { padding-bottom: 64px; row-gap: 6px; }
+  .lobly-landing .hero .isl-h,
+  .lobly-landing .hero .isl-b,
+  .lobly-landing .hero .isl-f { margin-bottom: 14px; align-self: end; }
+  .lobly-landing .h-lb-h,
+  .lobly-landing .h-lb-b,
+  .lobly-landing .h-lb-f { margin-top: 0; margin-bottom: 8px; }
+}
+
+/* Hero boy: 48-frame sprite (8 key poses, 6 eased in-betweens each), closed loop. */
+.lobly-landing .hero .hero-boy {
+  aspect-ratio: 150 / 288;
+  height: auto;
+  background: url("/landing/img/hero-boy-sprite.webp") 0 0 / 4800% 100% no-repeat;
+  animation: hero-boy-frames 4s steps(48) infinite;
+}
+@keyframes hero-boy-frames { from { background-position: 0 0; } to { background-position: 102.0833% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lobly-landing .hero .hero-boy { animation: none; background-position: 0 0; }
+}
+@media (max-width: 700px) {
+  .lobly-landing .hero .hero-boy { justify-self: start; margin-left: 4px; margin-right: 0; width: 66px !important; }
+  .lobly-landing .hero .hero-boy:dir(rtl), :dir(rtl) > .hero .hero-boy { justify-self: end; margin-left: 0; margin-right: 4px; }
+}
+
+/* Tablet portrait (768-1000): the welcome card and sign-in card were too
+   small for their content. Taller hero, content-height cards. */
+@media (min-width: 768px) and (max-width: 1000px) {
+  .lobly-landing .hero { aspect-ratio: 4 / 3; }
+  .lobly-landing .hero .h-welcome { width: 44%; top: 40%; }
+  .lobly-landing .hero .welcome {
+    aspect-ratio: auto;
+    padding: 20px 16px 18px;
+    gap: 8px;
+  }
+  .lobly-landing .hero .welcome .badge { position: static; }
+  .lobly-landing .hero .welcome h1 { font-size: clamp(1.35rem, 3.4vw, 1.9rem); line-height: 1.15; }
+  .lobly-landing .hero .welcome .btn { height: 46px !important; padding: 0 22px !important; font-size: 1.02rem !important; }
+  .lobly-landing .hero .welcome p { font-size: 0.82rem; line-height: 1.4; }
+  .lobly-landing .hero .welcome small { display: none; }
+  .lobly-landing .hero .h-signin { top: 68%; }
+  .lobly-landing .hero > .star:nth-of-type(3) { display: none; }
+  .lobly-landing .hero .h-signin .btn { white-space: nowrap; font-size: 0.82rem; padding: 0 10px; }
+}
+
+.lobly-landing .signin-link {
+  display: block;
+  margin-top: 6px;
+  padding: 10px 0;
+  min-height: 44px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--navy);
+}
+.lobly-landing .signin small { font-size: 0.8rem; }

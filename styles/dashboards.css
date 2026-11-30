@@ -1,0 +1,219 @@
+/* Parent + admin dashboards: a scoped copy of exporting/style.css.
+   Class names, sizes, colours and spacing follow the supplied design exactly.
+   Only the typeface variables, RTL alignment, and the light-only palette are
+   adapted for the app. */
+
+.dashboard-shell{
+  --font-display: var(--fredoka), var(--cairo), ui-rounded, sans-serif;
+  --font-body: var(--nunito), var(--cairo), ui-sans-serif, system-ui, sans-serif;
+--bg:#FFF6E5;--side:#FFFAF2;--card:#FFFDF8;--line:#EADFCC;--ink:#12315C;--mute:#625975;--pur:#7B2FE0;--lil:#EEE3FC;--sand:#F5F0E9;--mint:#E4F1E7;--sun:#FFF0C9;--peach:#FBE3DB;--grn:#28674D;--sky:#E3F4FF}
+
+/* The export also ships a prefers-color-scheme:dark palette, but the rest of
+   Looply is light-only. Keep the dashboard on the export's light palette so
+   parent/admin screens never flip to dark when the visitor's OS does. */
+
+.dashboard-shell *{box-sizing:border-box;margin:0}
+.dashboard-shell{font:600 14px var(--font-body);color:var(--ink);background:var(--bg);padding:env(safe-area-inset-top,0) 0 0;min-height:100svh}
+
+.dashboard-shell h1,
+.dashboard-shell h2,
+.dashboard-shell h3,
+.dashboard-shell .logo,
+.dashboard-shell .big{font-family:var(--font-display),var(--font-body),system-ui,sans-serif;font-weight:700}
+
+.dashboard-shell .screen{display:none;position:relative;min-height:100vh}
+.dashboard-shell .screen.on{display:block}
+
+/* LAYER 1 background / LAYER 2 sidebar / LAYER 3 header / LAYER 4 content / LAYER 5 overlay */
+
+.dashboard-shell .L-bg{position:absolute;inset:0;background:var(--bg);z-index:0}
+
+.dashboard-shell .L-nav{position:absolute;left:0;top:0;bottom:0;width:232px;background:var(--side);z-index:2;padding:22px 14px}
+
+.dashboard-shell .L-top{position:absolute;left:232px;right:0;top:0;height:72px;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:var(--side)}
+
+.dashboard-shell .L-main{position:relative;z-index:1;margin-left:232px;padding:104px 32px 40px;display:grid;gap:18px}
+
+/* Laptop: the chrome stays put and only the content column scrolls. */
+@media(min-width:901px){
+.dashboard-shell{height:100vh;overflow:hidden}
+.dashboard-shell .screen{height:100vh;min-height:0;overflow:hidden}
+.dashboard-shell .L-nav{position:fixed;left:0;top:0;bottom:0;overflow-y:auto;overscroll-behavior:contain}
+.dashboard-shell .L-top{position:fixed;left:232px;right:0;top:0}
+.dashboard-shell .L-main{height:100vh;overflow-y:auto;overscroll-behavior:contain}
+.dashboard-shell .L-main [id]{scroll-margin-top:88px}
+}
+
+.dashboard-shell .L-over{position:fixed;inset:auto 0 0 0;z-index:9;pointer-events:none}
+
+.dashboard-shell .logo{font-size:30px;color:var(--pur);line-height:1}
+.dashboard-shell .logo small{display:block;font:800 8px var(--font-body);color:var(--ink);letter-spacing:.12em;margin-top:3px}
+
+.dashboard-shell .eyebrow{font:800 10px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--pur)}
+
+.dashboard-shell .nav a{position:relative;display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:16px;margin-bottom:5px;font-weight:800;color:var(--ink);text-decoration:none}
+
+.dashboard-shell .nav a.on{background:var(--pur);color:#fff}
+.dashboard-shell .nav-item{display:inline-flex;align-items:center;gap:12px}
+.dashboard-shell .nav svg:not(.dash-scribble){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.dashboard-shell .nav i{font-style:normal;color:var(--pur);font-size:11px;margin-left:2px}
+
+.dashboard-shell .sidecard{margin-top:22px;border-radius:24px;background:var(--lil);padding:112px 16px 16px;position:relative;overflow:hidden}
+.dashboard-shell .sidecard::before{content:"";position:absolute;inset:0 0 auto;height:96px;background:var(--img) center/cover no-repeat}
+
+.dashboard-shell .sidecard h3{font-size:17px;line-height:1.25}
+.dashboard-shell .sidecard p{font-size:12px;margin-top:6px}
+
+.dashboard-shell .sidecard.fox{background-image:none;padding-top:64px}
+.dashboard-shell .sidecard.fox img{position:absolute;top:-4px;right:6px;width:70px}
+
+.dashboard-shell .card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px}
+
+.dashboard-shell .card h2{font-size:21px}
+.dashboard-shell .sub{color:var(--mute);font-size:12.5px;margin-top:6px}
+
+.dashboard-shell .pill{display:inline-block;border-radius:99px;padding:7px 13px;background:var(--lil);color:var(--pur);font-weight:800;font-size:12px}
+
+.dashboard-shell .pill.on{background:var(--pur);color:#fff}
+.dashboard-shell a.btn,
+.dashboard-shell a.pill{text-decoration:none}
+.dashboard-shell input.search{border:0;outline:none;font:inherit}
+.dashboard-shell .btn{display:inline-block;border:0;border-radius:99px;padding:12px 22px;background:var(--pur);color:#fff;font:800 14px var(--font-body);box-shadow:0 4px 0 #5b21b6;cursor:pointer}
+
+.dashboard-shell .btn.s{padding:8px 14px;font-size:12px;box-shadow:none}
+.dashboard-shell .btn.g{background:var(--lil);color:var(--pur);box-shadow:none}
+
+/* The site's original marker-scribble hover, reused on dashboard controls.
+   The sidebar is deliberately excluded: its only state is the active `.on`
+   item, with no hover paint and therefore no animation on refresh. */
+.dashboard-shell .btn,
+.dashboard-shell .pill,
+.dashboard-shell .dash-locale a,
+.dashboard-shell button{position:relative;overflow:hidden}
+.dashboard-shell .dash-scribble{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.dashboard-shell .dash-scribble path{fill:none;stroke-dasharray:1 2;stroke-dashoffset:1;stroke-width:0;transition:stroke-dashoffset .357s cubic-bezier(.45,0,.55,1),stroke-width .357s cubic-bezier(.45,0,.55,1)}
+.dashboard-shell :is(.btn,.pill,.dash-locale a,button):is(:hover,:focus-visible) > .dash-scribble path{stroke-dashoffset:0;stroke-width:24;transition-duration:.5s}
+.dashboard-shell :is(.btn,.pill,.dash-locale a,button) > :is(span,.nav-item){position:relative;z-index:1;transition:color .25s ease}
+
+/* White marker over a purple pill: the label turns purple. Purple marker over
+   a light pill: the label turns white — exactly like the landing buttons. */
+.dashboard-shell :is(.btn,.pill.on,.dash-locale a.on):is(:hover,:focus-visible) > :is(span,.nav-item){color:var(--pur)}
+.dashboard-shell :is(.btn.g,.pill:not(.on),.dash-locale a:not(.on)):is(:hover,:focus-visible) > :is(span,.nav-item){color:#fff}
+
+.dashboard-shell .nav a{transition:none}
+.dashboard-shell .nav a .nav-item{transition:none}
+
+.dashboard-shell .icon-btn{padding:8px 10px}
+.dashboard-shell .icon-btn > svg:not(.dash-scribble){display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+@media(prefers-reduced-motion:reduce){
+.dashboard-shell .dash-scribble path{transition:none}
+.dashboard-shell :is(.btn,.pill,.dash-locale a,button) > :is(span,.nav-item){transition:none}
+}
+
+/* EN / عربي toggle: one shared track, the active pill is the thumb. */
+.dashboard-shell .dash-locale{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--lil)}
+.dashboard-shell .dash-locale a{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:6px 10px;border-radius:99px;color:var(--pur);font:800 12px var(--font-body);text-decoration:none}
+.dashboard-shell .dash-locale a.on{background:var(--pur);color:#fff}
+
+/* Children are the point of the dashboard: one clear card per explorer. */
+.dashboard-shell .child-list{display:grid;gap:12px;margin-top:16px}
+.dashboard-shell .child-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.dashboard-shell .child-who{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dashboard-shell .child-actions{justify-content:flex-end}
+
+.dashboard-shell .row{display:flex;align-items:center;gap:10px}
+.dashboard-shell .sp{justify-content:space-between}
+.dashboard-shell .g2{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+.dashboard-shell .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+.dashboard-shell .stat{border-radius:22px;padding:18px;border:1px solid var(--line)}
+.dashboard-shell .stat b{display:block;font:700 30px var(--font-display);margin:6px 0}
+.dashboard-shell .stat small{color:var(--mute);font-size:11.5px}
+
+.dashboard-shell .hero{position:relative;overflow:hidden;background:var(--lil);min-height:210px;height:max-content;display:flex;align-items:center;padding-block:26px}
+.dashboard-shell .hero img{position:absolute;top:0;height:100%;width:46%;object-fit:cover}
+[dir="ltr"] .dashboard-shell .hero img{right:0;mask:linear-gradient(90deg,transparent,#000 45%)}
+[dir="rtl"] .dashboard-shell .hero img{left:0;mask:linear-gradient(-90deg,transparent,#000 45%)}
+
+.dashboard-shell .hero>div{position:relative;max-width:50%}
+.dashboard-shell .hero h1{font-size:34px;margin:8px 0}
+
+.dashboard-shell .bars{display:flex;align-items:flex-end;gap:14px;height:130px;margin:18px 0 6px}
+.dashboard-shell .bars div{flex:1;text-align:center;font-size:11px}
+.dashboard-shell .bars i{display:block;border-radius:10px;background:#C8A4EF;margin:4px 0}
+.dashboard-shell .bars .hi i{background:var(--pur)}
+
+.dashboard-shell .dn{display:flex;gap:16px;margin-top:18px}
+.dashboard-shell .dn div{text-align:center;font-size:12px;flex:1}
+.dashboard-shell .ring{width:72px;height:72px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--lil) 0)}
+.dashboard-shell .ring b{width:56px;height:56px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 15px var(--font-display)}
+
+.dashboard-shell .sw{display:flex;justify-content:space-between;padding:9px 0}
+.dashboard-shell .sw i{width:40px;height:24px;border-radius:99px;background:var(--pur);position:relative}
+.dashboard-shell .sw i:after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.dashboard-shell .sw i.off{background:#c9c1d1}
+.dashboard-shell .sw i.off:after{right:auto;left:3px}
+
+.dashboard-shell .meter{height:10px;border-radius:9px;background:#D3E4D7;margin:14px 0}
+.dashboard-shell .meter i{display:block;width:50%;height:100%;border-radius:9px;background:#397A5D}
+
+.dashboard-shell .circ{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--font-display);margin:0 auto 6px}
+
+.dashboard-shell table{width:100%;border-collapse:collapse;font-size:13px}
+.dashboard-shell th{text-align:left;color:var(--mute);font-size:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.dashboard-shell td{padding:14px 4px;border-bottom:1px solid var(--line);font-weight:800}
+.dashboard-shell td small{display:block;color:var(--mute);font-weight:600;font-size:11px}
+
+.dashboard-shell tr.sel td{background:var(--lil)}
+.dashboard-shell .tag{border-radius:99px;padding:4px 10px;font-size:11px;font-weight:800;background:var(--mint);color:var(--grn)}
+.dashboard-shell .tag.w{background:var(--sun);color:#805917}
+.dashboard-shell .tag.d{background:var(--sand);color:var(--mute)}
+.dashboard-shell .tag.h{background:var(--peach);color:#91432C}
+
+.dashboard-shell .thumb{width:40px;height:34px;border-radius:10px;object-fit:contain;background:var(--sky);margin-right:10px;vertical-align:middle}
+
+.dashboard-shell .search{background:var(--sand);border-radius:99px;padding:13px 20px;color:var(--mute);width:min(420px,100%)}
+
+.dashboard-shell .chart svg{width:100%;height:190px}
+.dashboard-shell .donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(#7B2FE0 0 42%,#AE8BD8 0 70%,#639C91 0 90%,#E8B35E 0);display:grid;place-items:center}
+.dashboard-shell .donut b{width:96px;height:96px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 20px var(--font-display)}
+
+.dashboard-shell .skel{background:#E9E2EC;border-radius:14px}
+.dashboard-shell .sk{display:grid;gap:12px;margin-top:16px}
+
+.dashboard-shell .hov{padding:14px;border-radius:14px}
+.dashboard-shell .hov.on{background:var(--lil);display:flex;justify-content:space-between;align-items:center}
+
+.dashboard-shell .phone{max-width:390px;margin:0 auto;position:relative;background:var(--bg);display:grid;gap:16px;padding:0 16px 30px}
+.dashboard-shell .phone .top{position:sticky;top:0;z-index:3;background:var(--side);margin:0 -16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+
+.dashboard-shell .phone .g2,
+.dashboard-shell .phone .g4{grid-template-columns:1fr 1fr}
+.dashboard-shell .phone .hero>div{max-width:100%}
+.dashboard-shell .phone .hero img{width:100%;opacity:.35}
+
+@media(max-width:900px){
+.dashboard-shell .L-nav,
+.dashboard-shell .L-top{display:none}
+.dashboard-shell .L-main{margin:0;padding:20px 14px}
+.dashboard-shell .g2,
+.dashboard-shell .g4{grid-template-columns:1fr 1fr}
+.dashboard-shell .hero>div{max-width:100%}
+}
+
+@media(max-width:560px){
+.dashboard-shell .g2,
+.dashboard-shell .g4{grid-template-columns:1fr}
+}
+
+
+/* Arabic keeps the supplied physical layout; only text direction changes. */
+[dir="rtl"] .dashboard-shell {
+  --font-display: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--cairo), ui-sans-serif, system-ui, sans-serif;
+}
+[dir="rtl"] .dashboard-shell th { text-align: right; }
+[dir="rtl"] .dashboard-shell .thumb { margin-right: 0; margin-left: 10px; }
+

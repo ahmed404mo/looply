@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Baker - Game</title>
+  <link rel="stylesheet" href="game3.css?v=3">
+  <link rel="stylesheet" href="ending.css?v=1">
+</head>
+<body>
+
+  <main class="stage" id="stage">
+
+    <!-- الخلفية -->
+    <img class="stage__bg"
+         src="cupcake/cupcake/game play screen/Pastel Kitchen with Flavor Labels.webp"
+         alt="" draggable="false">
+
+    <!-- الكب كيك اللي جوه الميكروويف (دوسي عليه عشان يروح للطبق)
+         data-flavor = نوع الكيك (chocolate / vanilla)
+         الحجم والمكان بيتظبطوا من game3.js -->
+    <img class="item oven-cake oven-cake--1" data-oven="1" data-flavor="vanilla"
+         src="cupcake/cupcake/cake%20bss/image%20%282%29.webp" alt="Vanilla cupcake"
+         role="button" tabindex="0" draggable="false">
+    <img class="item oven-cake oven-cake--2" data-oven="2" data-flavor="vanilla"
+         src="cupcake/cupcake/cake%20bss/image%20%282%29.webp" alt="Vanilla cupcake"
+         role="button" tabindex="0" draggable="false">
+
+    <!-- الطبق اللي في النص -->
+    <img class="item turntable" id="turntable"
+         src="cupcake/cupcake/plates/plate_center_turntable_HQ_4x_round.webp" alt="Turntable" draggable="false">
+
+    <!-- الكب كيك اللي بيظهر على الطبق (مخفي في الأول) -->
+    <img class="item plated-cake" id="platedCake" alt="Cupcake on plate" hidden draggable="false">
+
+    <!-- قمع الكريمة اللي بيتحرك فوق الكيك (مخفي في الأول) -->
+    <img class="item cone" id="cone" alt="" hidden draggable="false">
+
+    <!-- الكريمات (من الشمال لليمين) - دوسي عليها عشان تتحط على الكيك -->
+    <img class="item cream cream--chocolate" data-cream="chocolate"
+         src="cupcake/cupcake/four_bags_separate_transparent/chocolate.webp" alt="Chocolate cream"
+         role="button" tabindex="0" draggable="false">
+    <img class="item cream cream--vanilla" data-cream="vanilla"
+         src="cupcake/cupcake/four_bags_separate_transparent/vanilla.webp" alt="Vanilla cream"
+         role="button" tabindex="0" draggable="false">
+    <img class="item cream cream--strawberry" data-cream="strawberry"
+         src="cupcake/cupcake/four_bags_separate_transparent/strawberry.webp" alt="Strawberry cream"
+         role="button" tabindex="0" draggable="false">
+    <img class="item cream cream--lotus" data-cream="lotus"
+         src="cupcake/cupcake/four_bags_separate_transparent/lotus.webp" alt="Lotus cream"
+         role="button" tabindex="0" draggable="false">
+
+    <!-- أطباق الإضافات (من الشمال لليمين)
+         data-topping = نوع الإضافة (raspberry / strawberry / oreo / blueberry) -->
+    <img class="item topping topping--1" data-topping="raspberry"
+         src="cupcake/cupcake/plates/Pastel%20Dessert%20Topping%20Plates%20%286%29%281%29.webp" alt="Raspberry"
+         role="button" tabindex="0" draggable="false">
+    <img class="item topping topping--2" data-topping="strawberry"
+         src="cupcake/cupcake/plates/Pastel%20Dessert%20Topping%20Plates%20%287%29%282%29.webp" alt="Strawberry"
+         role="button" tabindex="0" draggable="false">
+    <img class="item topping topping--3" data-topping="oreo"
+         src="cupcake/cupcake/plates/Pastel%20Dessert%20Topping%20Plates%20%288%29%281%29.webp" alt="Oreo"
+         role="button" tabindex="0" draggable="false">
+    <img class="item topping topping--4" data-topping="blueberry"
+         src="cupcake/cupcake/plates/Pastel%20Dessert%20Topping%20Plates%20%285%29%281%29.webp" alt="Blueberry"
+         role="button" tabindex="0" draggable="false">
+
+    <!-- زرار Done على اليمين -->
+    <button class="done-btn" id="doneBtn" type="button" aria-label="Done">
+      <span class="done-btn__bell" aria-hidden="true"></span>
+      <span>Done</span>
+    </button>
+
+    <!-- النهاية: Winner / You lose + شات مع الماما (بيتشغل من ending.js) -->
+    <div class="ending" id="ending" hidden>
+      <div class="ending__banner" id="endBanner"></div>
+      <div class="ec" id="endChat">
+        <div class="ec__head">
+          <div class="ec__ava"><img src="shared/mom_avatar.webp" alt="Mama" draggable="false"></div>
+          <div><div class="ec__name" id="ecName">Mama</div><div class="ec__status">online</div></div>
+        </div>
+        <div class="ec__body" id="ecBody"></div>
+      </div>
+      <button class="ending__next" id="endNext" type="button">Next ▶</button>
+    </div>
+
+  </main>
+
+  <script src="shared/audio_core.js"></script>
+  <script src="shared/chat_voice.js"></script>
+  <script src="game.js?v=6"></script>
+  <script src="ending.js?v=3"></script>
+</body>
+</html>

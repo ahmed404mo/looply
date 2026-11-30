@@ -1,0 +1,48 @@
+/** The illustrated tabs, in the same top-to-bottom order as the landing sections, rendered inside the shared `SiteNav`. */
+export const NAV_TABS = [
+  {
+    id: "islands",
+    image: "/landing/img/tab-islands.webp",
+    en: "Islands",
+    ar: "الجزر",
+    plate: "#F3EEFD",
+    color: "#F3EEFD",
+    textColor: "#5B21B6",
+  },
+  {
+    id: "stories",
+    image: "/landing/img/tab-story.webp",
+    en: "Story time",
+    ar: "وقت القصص",
+    plate: "#FDF0F6",
+    color: "#FDF0F6",
+    textColor: "#BE185D",
+  },
+  {
+    id: "watch",
+    image: "/landing/img/tab-watch.webp",
+    en: "Watch & learn",
+    ar: "شاهد وتعلّم",
+    plate: "#FEF7E6",
+    color: "#FEF7E6",
+    textColor: "#B45309",
+  },
+  {
+    id: "games",
+    image: "/landing/img/tab-games.webp",
+    en: "Games",
+    ar: "ألعاب",
+    plate: "#E8FAF7",
+    color: "#E8FAF7",
+    textColor: "#0F766E",
+  },
+  {
+    id: "plans",
+    image: "/landing/img/plan-1.webp",
+    en: "Plans",
+    ar: "الباقات",
+    plate: "#EEF3FD",
+    color: "#EEF3FD",
+    textColor: "#12315C",
+  },
+] as const;
