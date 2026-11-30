@@ -148,6 +148,8 @@ describe("getAdminOverview — بوابة الإدارة", () => {
     islandProgressCount.mockResolvedValue(7);
     userCount.mockImplementation((args?: { where?: Record<string, unknown> }) => {
       if (!args?.where) return 5;
+      if (args.where.disabledAt) return 1;
+      if (args.where.role === "PARENT" && args.where.children) return 2;
       if (args.where.role === "PARENT") return 4;
       if (args.where.createdAt && "lt" in (args.where.createdAt as object)) return 1;
       return 3;
@@ -180,6 +182,8 @@ describe("getAdminOverview — بوابة الإدارة", () => {
       previousSignups: 1,
       // Same sitting cap as the parent dashboard: 30 raw minutes count 20.
       avgMinutes: 20,
+      disabled: 1,
+      noKids: 2,
     });
     expect(data.paths).toEqual({ normal: 7, special: 2 });
     expect(data.weeklySignups).toHaveLength(7);
