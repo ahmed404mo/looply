@@ -390,7 +390,11 @@ export default function ChooseIsland({
               }}
               disabled={locked}
               aria-disabled={locked}
-              aria-label={`${label(key)} — ${locale === "ar" ? "مقفل" : "Locked"}`}
+              aria-label={
+                locked
+                  ? `${label(key)} — ${locale === "ar" ? "مقفل" : "Locked"}`
+                  : label(key)
+              }
             >
               <img className="ci-art" src={ISLANDS[key].art} alt="" />
               <IslandPlate
