@@ -11,7 +11,9 @@ async function ChildGate({
   locale: Locale;
   children: React.ReactNode;
 }) {
-  await requireSession(locale);
+  // Content is for families with an account: a logged-out visitor who opens
+  // a content URL directly is asked to register rather than to log in.
+  await requireSession(locale, undefined, `/${locale}/register`);
   return (
     <>{children}</>
   );

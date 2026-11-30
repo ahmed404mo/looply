@@ -43,6 +43,20 @@ function localize(html: string, locale: Locale): string {
     .replace(/\sdata-ar="[^"]*"/g, "");
 }
 
+/**
+ * Content never opens straight from the public landing. Every content link
+ * (book covers, chapter chips, island play buttons, game cards, watch and
+ * plan cards) leads to the parent dashboard when signed in, and to
+ * registration when signed out. Section chips (#games/#watch/#stories) are
+ * in-page navigation, not content, so they keep scrolling.
+ */
+function gateContentLinks(html: string, target: string): string {
+  return html
+    .replace(/href="\/__LOCALE__\/book[^"]*"/g, `href="${target}"`)
+    .replace(/href="#register-required"/g, `href="${target}"`)
+    .replace(/href="#games"( aria-label="Play )/g, `href="${target}"$1`);
+}
+
 export default async function HomePage({ params, searchParams }: HomeProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -67,13 +81,23 @@ export default async function HomePage({ params, searchParams }: HomeProps) {
     redirect(homeForRole(session.user.role ?? "PARENT", locale));
   }
 
+  const contentTarget = session?.user?.id
+    ? homeForRole(session.user.role ?? "PARENT", locale)
+    : `/${locale}/register`;
+
   return (
     <>
       <SiteNav locale={locale} />
       <div
         className="lobly-landing"
         dangerouslySetInnerHTML={{
-          __html: localize(LANDING_HTML.replace(/__LOCALE__/g, locale), locale),
+          __html: localize(
+            gateContentLinks(LANDING_HTML, contentTarget).replace(
+              /__LOCALE__/g,
+              locale,
+            ),
+            locale,
+          ),
         }}
       />
       <SiteFooter locale={locale} />
