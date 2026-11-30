@@ -247,3 +247,30 @@
 .dashboard-shell :is(a,button,input,select,textarea):focus-visible{
   outline:3px solid var(--pur);outline-offset:2px;
 }
+
+/* r45 mobile chrome: below 900px the sidebar and header are hidden, so
+   parents get a compact top strip (logo, language, sign out) and a bottom
+   tab bar with the same destinations as the sidebar. */
+.dash-mobile-top,
+.dash-mobile-nav{display:none}
+@media(max-width:900px){
+  .dash-mobile-top{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:sticky;top:0;z-index:5;background:var(--side);
+    padding:10px 14px;border-bottom:2px solid var(--line);
+  }
+  .dash-mobile-nav{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;
+    background:var(--side);border-top:2px solid var(--line);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -8px 24px -18px rgba(91,31,176,.35);
+  }
+  .dash-mobile-nav a{
+    flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:6px 2px;border-radius:12px;color:var(--ink);
+    font:800 10.5px var(--font-body);text-decoration:none;text-align:center;
+  }
+  .dash-mobile-nav a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .dash-mobile-nav a:active{background:var(--lil)}
+  .dashboard-shell .L-main{padding-bottom:96px}
+}

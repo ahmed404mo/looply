@@ -17,7 +17,10 @@ import { Suspense } from "react";
 
 import "@/styles/dashboards.css";
 
-type DashboardProps = { params: Promise<{ locale: string }> };
+type DashboardProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ child?: string | string[] }>;
+};
 
 export async function generateMetadata({ params }: DashboardProps): Promise<Metadata> {
   const { locale } = await params;
@@ -26,22 +29,34 @@ export async function generateMetadata({ params }: DashboardProps): Promise<Meta
     : {};
 }
 
-export default async function DashboardPage({ params }: DashboardProps) {
+export default async function DashboardPage({ params, searchParams }: DashboardProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const { child } = await searchParams;
 
   return (
     <Suspense fallback={<DashboardLoading section="parent" locale={locale} />}>
-      <DashboardContent locale={locale} />
+      <DashboardContent
+        locale={locale}
+        childParam={typeof child === "string" ? child : undefined}
+      />
     </Suspense>
   );
 }
 
-async function DashboardContent({ locale }: { locale: Locale }) {
+async function DashboardContent({
+  locale,
+  childParam,
+}: {
+  locale: Locale;
+  childParam?: string;
+}) {
   const { userName, children, totals } = await getDashboardData(locale);
   const copy = explorerContent[locale].dashboard;
   const design = copy.design;
-  const first = children[0];
+  // The header switcher picks which explorer this page is about; an
+  // unknown or missing ?child= falls back to the first explorer.
+  const first = children.find((child) => child.id === childParam) ?? children[0];
   const firstName = first?.name ?? "";
   const week = first?.week ?? [];
   const maxMinutes = Math.max(1, ...week.map((day) => day.minutes));
@@ -76,19 +91,19 @@ async function DashboardContent({ locale }: { locale: Locale }) {
     {
       label: design.stats.lessons,
       value: totals.lessons,
-      note: `${design.stats.lessons} ${copy.children.stars}`,
+      note: design.stats.lessonsNote,
       background: "var(--mint)",
     },
     {
       label: design.stats.stars,
       value: totals.stars,
-      note: `${copy.children.stars} ${copy.stats.stars.toLowerCase()}`,
+      note: design.stats.starsNote,
       background: "var(--sun)",
     },
     {
       label: design.stats.streak,
       value: `${totals.streak} ${design.stats.days}`,
-      note: `${totals.streak} ${design.stats.days}`,
+      note: design.stats.streakNote,
       background: "var(--peach)",
     },
   ];
@@ -98,7 +113,8 @@ async function DashboardContent({ locale }: { locale: Locale }) {
       locale={locale}
       section="parent"
       name={userName}
-      explorerNames={children.map((child) => child.name)}
+      explorers={children.map((child) => ({ id: child.id, name: child.name }))}
+      selectedExplorerId={first?.id}
     >
       <div className="row sp" id="dash-home">
         <h1 style={{ fontSize: 28 }}>{design.familyTitle}</h1>
@@ -154,6 +170,49 @@ async function DashboardContent({ locale }: { locale: Locale }) {
             <small>{stat.note}</small>
           </div>
         ))}
+      </div>
+
+      <div className="card" id="dash-children">
+        <div className="row sp">
+          <h2>{copy.children.title}</h2>
+          <span className="eyebrow">
+            {children.length} {copy.stats.children.toLowerCase()}
+          </span>
+        </div>
+        {children.length === 0 ? (
+          <p className="sub">{copy.children.empty}</p>
+        ) : (
+          <div className="child-list">
+            {children.map((child) => (
+              <div key={child.id} className="child-row">
+                <div className="child-who">
+                  <b>{child.name}</b>
+                  <span className="pill">
+                    {child.path === "NORMAL"
+                      ? copy.add.ordinary
+                      : copy.add.unordinary}
+                  </span>
+                  {child.conditions && (
+                    <span className="sub">{child.conditions}</span>
+                  )}
+                </div>
+                <div className="row child-actions" style={{ flexWrap: "wrap" }}>
+                  <span className="sub">
+                    {child.tokens} {copy.children.stars} · {child.energy}/
+                    {MAX_ENERGY} {copy.children.energy}
+                  </span>
+                  <Link
+                    href={`/${locale}/child/${child.id}`}
+                    className="btn s"
+                  >
+                    <DashboardScribble color="#FFFFFF" />
+                    <span className="relative">{copy.children.openChild}</span>
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="g2" data-layer="progress" id="dash-progress">
@@ -286,119 +345,11 @@ async function DashboardContent({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="g2" data-layer="badges">
-        <div className="card">
-          <div className="row sp">
-            <h2>{design.badgesTitle.replace("{name}", firstName || design.familyTitle)}</h2>
-            <span className="eyebrow">{design.progressHint}</span>
-          </div>
-          <div className="dn">
-            <div>
-              <div className="circ" style={{ background: "var(--sun)", color: "var(--pur)" }}>
-                ★
-              </div>
-              {design.stats.stars}
-            </div>
-            <div>
-              <div className="circ" style={{ background: "var(--mint)", color: "var(--grn)" }}>
-                ✓
-              </div>
-              {design.stats.lessons}
-            </div>
-            <div>
-              <div className="circ" style={{ background: "var(--lil)", color: "var(--pur)" }}>
-                {totals.streak}
-              </div>
-              {design.stats.streak}
-            </div>
-          </div>
-        </div>
-
-        <div className="card" style={{ background: "var(--sun)" }} id="dash-states">
+      <div className="card" style={{ background: "var(--sun)" }} id="dash-states">
           <span className="eyebrow">{design.tipKicker}</span>
           <h2 style={{ margin: "10px 0" }}>{design.tipTitle}</h2>
           <p>{design.tipText}</p>
         </div>
-      </div>
-
-      <div className="card row sp" id="dash-messages">
-        <div>
-          <h2>{design.moreTitle}</h2>
-          <p className="sub">{design.moreHint}</p>
-        </div>
-        <Link href="#dash-add" className="pill">
-          <DashboardScribble color="#7B2FE0" />
-          <span className="relative">{design.addChild}</span>
-        </Link>
-      </div>
-
-      <div className="card row sp" id="dash-play">
-        <div>
-          <h2>{design.playTitle}</h2>
-          <p className="sub">{design.playHint}</p>
-        </div>
-        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-          {children.length === 0 ? (
-            <span className="sub">{design.empty}</span>
-          ) : (
-            children.map((child) => (
-              <Link
-                key={child.id}
-                href={`/${locale}/child/${child.id}`}
-                className="btn"
-              >
-                <DashboardScribble color="#FFFFFF" />
-                <span className="relative">
-                  {design.playNow.replace("{name}", child.name)}
-                </span>
-              </Link>
-            ))
-          )}
-        </div>
-      </div>
-
-      <div className="card" id="dash-children">
-        <div className="row sp">
-          <h2>{copy.children.title}</h2>
-          <span className="eyebrow">
-            {children.length} {copy.stats.children.toLowerCase()}
-          </span>
-        </div>
-        {children.length === 0 ? (
-          <p className="sub">{copy.children.empty}</p>
-        ) : (
-          <div className="child-list">
-            {children.map((child) => (
-              <div key={child.id} className="child-row">
-                <div className="child-who">
-                  <b>{child.name}</b>
-                  <span className="pill">
-                    {child.path === "NORMAL"
-                      ? copy.add.ordinary
-                      : copy.add.unordinary}
-                  </span>
-                  {child.conditions && (
-                    <span className="sub">{child.conditions}</span>
-                  )}
-                </div>
-                <div className="row child-actions" style={{ flexWrap: "wrap" }}>
-                  <span className="sub">
-                    {child.tokens} {copy.children.stars} · {child.energy}/
-                    {MAX_ENERGY} {copy.children.energy}
-                  </span>
-                  <Link
-                    href={`/${locale}/child/${child.id}`}
-                    className="btn s"
-                  >
-                    <DashboardScribble color="#FFFFFF" />
-                    <span className="relative">{copy.children.openChild}</span>
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
 
       <AddChildForm locale={locale} resetKey={children.length} />
 

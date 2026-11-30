@@ -2,6 +2,7 @@
 import { explorerContent } from "@/features/explorer/content";
 import type { Locale } from "@/lib/i18n";
 import type { CSSProperties, ReactNode } from "react";
+import Link from "next/link";
 import DashboardLanguageSwitcher from "./DashboardLanguageSwitcher";
 import DashboardNav, { type DashboardNavItem } from "./DashboardNav";
 import DashboardSignOut from "./DashboardSignOut";
@@ -16,12 +17,17 @@ export default function DashboardShell({
   section,
   name,
   explorerNames = [],
+  explorers,
+  selectedExplorerId,
   children,
 }: {
   locale: Locale;
   section: "parent" | "admin";
   name: string;
   explorerNames?: string[];
+  /** Parent header switcher: real links that re-render the page per child. */
+  explorers?: { id: string; name: string }[];
+  selectedExplorerId?: string;
   children: ReactNode;
 }) {
   const copy = explorerContent[locale];
@@ -39,8 +45,7 @@ export default function DashboardShell({
         { id: "progress", label: parentDesign.nav.progress, href: `${currentPath}#dash-progress`, icon: "chart" },
         { id: "plan", label: parentDesign.nav.plan, href: `${currentPath}#dash-plan`, icon: "book" },
         { id: "energy", label: parentDesign.nav.energy, href: `${currentPath}#dash-energy`, icon: "clock" },
-        { id: "messages", label: parentDesign.nav.messages, href: `${currentPath}#dash-messages`, icon: "chat" },
-        { id: "settings", label: parentDesign.nav.settings, href: `${currentPath}#dash-add`, icon: "gear" },
+        { id: "add", label: parentDesign.addChild, href: `${currentPath}#dash-add`, icon: "plus" },
       ]
     : [
         { id: "overview", label: adminDesign.nav.overview, href: `${currentPath}#dash-home`, icon: "home" },
@@ -85,17 +90,29 @@ export default function DashboardShell({
         <p className="sub" style={{ margin: 0 }}>{parentDesign.greetingSub}</p>
       </div>
       <div className="row">
-        {bell}
         <span className="row">
-          {explorerNames.map((explorerName, index) => (
-            <span
-              key={explorerName}
-              className={`pill${index === 0 ? " on" : ""}`}
-              style={{ padding: "9px 12px" }}
-            >
-              {explorerName}
-            </span>
-          ))}
+          {(explorers ?? explorerNames.map((n) => ({ id: n, name: n }))).map(
+            (explorer) =>
+              explorers ? (
+                <Link
+                  key={explorer.id}
+                  href={`${currentPath}?child=${encodeURIComponent(explorer.id)}`}
+                  className={`pill${explorer.id === selectedExplorerId ? " on" : ""}`}
+                  style={{ padding: "9px 12px" }}
+                  aria-current={explorer.id === selectedExplorerId ? "true" : undefined}
+                >
+                  {explorer.name}
+                </Link>
+              ) : (
+                <span
+                  key={explorer.id}
+                  className="pill"
+                  style={{ padding: "9px 12px" }}
+                >
+                  {explorer.name}
+                </span>
+              ),
+          )}
         </span>
         {languageToggle}
       </div>
@@ -139,9 +156,30 @@ export default function DashboardShell({
 
         {header}
 
+        {isParent && (
+          <div className="dash-mobile-top">
+            <img src="/brand/looply-logo.svg" alt="Looply" style={{ height: 34, width: "auto" }} />
+            <span className="row" style={{ gap: 8 }}>
+              {languageToggle}
+              <DashboardSignOut locale={locale} label={copy.dashboard.signOut} />
+            </span>
+          </div>
+        )}
+
         <main className="L-main" data-layer="content" id="dash-mobile">
           {children}
         </main>
+
+        {isParent && (
+          <nav className="dash-mobile-nav" aria-label={navLabel}>
+            {nav.slice(0, 5).map((item) => (
+              <a key={item.id} href={item.href}>
+                {dashboardIcon(item.icon)}
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        )}
       </section>
     </div>
   );
