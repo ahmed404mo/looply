@@ -213,14 +213,14 @@ export default function JourneyMap({
    * lean of the head. The turn is a CSS transition on `scale`, so he
    * rotates through the side instead of snapping to a mirror image.
    */
-  const settleFacing = useCallback(
-    (point: Point) => {
-      const node = boy.current;
-      const art = sprite.current;
-      if (!node || !art) return;
-      const here = toPixels(ROUTE[boyRouteIdx.current]);
-      const there = toPixels(point);
-      node.classList.toggle("faces-left", there.x < here.x);
+  const settleFacing = useCallback(() => {
+    const node = boy.current;
+    const art = sprite.current;
+    if (!node) return;
+      // Every house sits to the left of the road, so he always looks left
+      // when he gets there - even at the pool, where the star pad is right
+      // of his stand but the water is up and to the left.
+      node.classList.add("faces-left");
       if (prefersReducedMotion()) return;
       gsap.killTweensOf(art);
       gsap.set(art, { y: 0, rotate: 0 });
@@ -233,9 +233,7 @@ export default function JourneyMap({
         ],
         delay: 0.24,
       });
-    },
-    [toPixels],
-  );
+  }, []);
 
   /**
    * Walk the cobblestone ribbon to a station: a Catmull-Rom spline through
@@ -243,7 +241,7 @@ export default function JourneyMap({
    * around bends, with a soft start and stop and the walk cycle running.
    */
   const walkTo = useCallback(
-    (targetIdx: number, onArrive?: () => void, faceAt?: Point) => {
+    (targetIdx: number, onArrive?: () => void) => {
       const node = boy.current;
       if (!node || walkingRef.current) return;
       const fromIdx = boyRouteIdx.current;
@@ -355,7 +353,7 @@ export default function JourneyMap({
           walkingRef.current = false;
           setWalking(false);
           boyRouteIdx.current = targetIdx;
-          if (faceAt) settleFacing(faceAt);
+          settleFacing();
           onArrive?.();
         },
       });
@@ -378,11 +376,7 @@ export default function JourneyMap({
     autoWalked.current = true;
     park(GATE_IDX);
     const timer = window.setTimeout(() => {
-      walkTo(
-        STATIONS[currentIndex].standIdx,
-        () => setAtStation(currentIndex),
-        STATIONS[currentIndex].pad,
-      );
+      walkTo(STATIONS[currentIndex].standIdx, () => setAtStation(currentIndex));
     }, 650);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -441,16 +435,12 @@ export default function JourneyMap({
       window.setTimeout(() => openGame(i), 380);
       return;
     }
-    walkTo(
-      STATIONS[i].standIdx,
-      () => {
-        setAtStation(i);
-        // Long enough for the turn toward the house to land before the
-        // game covers the map.
-        window.setTimeout(() => openGame(i), 520);
-      },
-      STATIONS[i].pad,
-    );
+    walkTo(STATIONS[i].standIdx, () => {
+      setAtStation(i);
+      // Long enough for the turn toward the house to land before the game
+      // covers the map.
+      window.setTimeout(() => openGame(i), 520);
+    });
   };
 
   const BackIcon = rtl ? ArrowRight : ArrowLeft;
