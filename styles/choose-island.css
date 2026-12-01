@@ -463,13 +463,13 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
   font-family: var(--baloo-arabic), var(--baloo), "Trebuchet MS", system-ui, sans-serif;
 }
 
-/* Per-tile optical centers of the free area on each cloud plate: the region
+/* Per-tile x is the centre of the cloud's visible silhouette (alpha extent over the label rows, r40), so the label sits dead centre in the cloud. Earlier: the region
    between the front star (left) and the partial star (right edge), measured
    from the label-free art at label height (~74-93% of tile height). r31: raised
    halfway back toward the r29 height per user feedback. */
-.ci-cloud-label-happy-0 { --lbl-x: 55.8%; --lbl-bottom: 13%; }
-.ci-cloud-label-happy-1 { --lbl-x: 63.1%; --lbl-bottom: 13%; }
-.ci-cloud-label-happy-2 { --lbl-x: 54.3%; --lbl-bottom: 13.75%; }
+.ci-cloud-label-happy-0 { --lbl-x: 48%; --lbl-bottom: 11%; width: 44%; white-space: normal; line-height: 1; }
+.ci-cloud-label-happy-1 { --lbl-x: 50%; --lbl-bottom: 13%; }
+.ci-cloud-label-happy-2 { --lbl-x: 47.5%; --lbl-bottom: 13.75%; }
 
 /* Blue room name plates: baked Arabic text was removed from the art in r31;
    labels center on each plate (measured plate centers, x / vcenter). */
@@ -561,7 +561,6 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
 .ci-game:not([data-ready="true"]) .ci-tag { opacity: 0; }
 .ci-cloud-label { transition: opacity 0.2s ease; }
 /* Happy "Watch & learn" is wider than its cloud plate: shrink to fit. */
-.ci-cloud-label-happy-0 { font-size: clamp(14px, 2.2vw, 29px); }
 
 /* Locked islands: the two unfinished ones stay on the picker, dimmed, wearing
    the same lock chip as a locked milestone tile, and never travel. */
