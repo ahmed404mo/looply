@@ -545,3 +545,19 @@
 @media (max-width: 1023px), (hover: none) {
   .site-nav .tab > svg { display: none !important; }
 }
+
+/* Laptop and up: the language toggle sits above the sign-in button, a clean
+   column beside the logo. Phones and tablets keep the single row. */
+@media (min-width: 1024px) {
+  .site-nav .site-nav__actions,
+  .site-nav--slim .site-nav__actions {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+  }
+  .site-nav .site-nav__lang,
+  .site-nav--slim .site-nav__lang { justify-content: flex-end; }
+  [dir="rtl"] .site-nav .site-nav__actions,
+  [dir="rtl"] .site-nav--slim .site-nav__actions { align-items: flex-start; }
+}
