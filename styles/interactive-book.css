@@ -1209,3 +1209,25 @@
 @keyframes ib-rot {
   to { transform: rotate(360deg); }
 }
+
+/* ===== Fit the book (and its frame) to the screen, at every size ===== */
+.interactive-book {
+  --book-h: min(550px, calc(100vh - 100px), calc((100vw - 92px) / 1.4545));
+  --book-h: min(550px, calc(100dvh - 100px), calc((100vw - 92px) / 1.4545));
+  --book-w: calc(var(--book-h) * 1.4545);
+}
+
+/* ===== Closed cover: the frame hugs the cover art ===== */
+.interactive-book .book.on-front .book-frame {
+  top: -27px;
+  right: -2px;
+  bottom: -38px;
+  left: calc(50% - 12px);
+}
+.interactive-book[data-book="omar"] .book.on-front .book-frame,
+.interactive-book[data-book="tala"] .book.on-front .book-frame {
+  top: -30px;
+  right: -4px;
+  bottom: -40px;
+  left: calc(50% - 14px);
+}
