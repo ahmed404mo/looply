@@ -198,14 +198,19 @@
     var(--bh) no-repeat;
   background-position-x: 0;
   transform-origin: 50% 100%;
-  scale: 1 1;
-  /* Turning to face a house, or the next stretch of road, rotates through
-     the side instead of snapping to a mirror image. */
-  transition: scale 260ms cubic-bezier(0.34, 1.06, 0.4, 1);
   filter: drop-shadow(0 8px 10px rgba(48, 33, 79, 0.3));
 }
 
-.jm-boy.faces-left .jm-boy-sprite {
+/* Turning to face a house, or the next stretch of road, rotates through the
+   side instead of snapping to a mirror image. It sits on its own wrapper:
+   GSAP drives the sprite's transform and resets the CSS `scale` property. */
+.jm-boy-flip {
+  transform-origin: 50% 100%;
+  scale: 1 1;
+  transition: scale 260ms cubic-bezier(0.34, 1.06, 0.4, 1);
+}
+
+.jm-boy.faces-left .jm-boy-flip {
   scale: -1 1;
 }
 
@@ -238,7 +243,7 @@
   .jm-boy.is-walking .jm-boy-sprite {
     animation: none;
   }
-  .jm-boy-sprite {
+  .jm-boy-flip {
     transition: none;
   }
 }

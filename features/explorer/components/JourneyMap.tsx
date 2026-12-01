@@ -519,7 +519,12 @@ export default function JourneyMap({
               element owns the stand-on-point offset and the walk cycle. */}
           <div ref={boy} className="jm-boy" aria-hidden>
             <div className="jm-boy-inner">
-              <div ref={sprite} className="jm-boy-sprite" />
+              {/* The flip lives on its own element: GSAP owns the sprite's
+                  transform (bob, lean) and clears the CSS `scale` property,
+                  which used to swallow the mirror. */}
+              <div className="jm-boy-flip">
+                <div ref={sprite} className="jm-boy-sprite" />
+              </div>
             </div>
           </div>
         </div>
