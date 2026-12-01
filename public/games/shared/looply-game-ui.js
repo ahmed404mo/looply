@@ -38,10 +38,10 @@
     ".looply-spin{width:54px;height:54px;border-radius:50%;border:6px solid #e7dcfb;border-top-color:#7b2fe0;animation:looply-rot .8s linear infinite}",
     "@keyframes looply-rot{to{transform:rotate(360deg)}}",
     ".looply-load p{margin:0;font-weight:700;font-size:1.05rem;color:#5b21b6}",
-    ".looply-exit{position:fixed;top:12px;left:12px;z-index:99999;display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:0;border-radius:999px;background:#7b2fe0;color:#fff;font-family:system-ui,sans-serif;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 4px 0 #5c16b6,0 8px 18px rgba(30,10,60,.35)}",
+    ".looply-exit{position:fixed;top:12px;left:12px;z-index:99999;display:inline-flex;align-items:center;justify-content:center;gap:0;width:44px;height:44px;padding:0;border:3px solid #fff;border-radius:50%;background:linear-gradient(180deg,#8b47f0 0%,#7b2fe0 100%);color:#fff;font-family:system-ui,sans-serif;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 4px 0 #5c16b6,0 8px 18px rgba(30,10,60,.35)}",
     ".looply-exit.rtl{left:12px;right:auto}",
     ".looply-exit:active{transform:translateY(2px);box-shadow:0 2px 0 #5c16b6}",
-    ".looply-exit svg{width:16px;height:16px;flex:none}",
+    ".looply-exit svg{width:20px;height:20px;flex:none}",
     ".looply-rotate{display:none;position:fixed;inset:0;z-index:100000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:linear-gradient(rgba(48,33,79,.25),rgba(48,33,79,.1)),url(/child-islands/sky-map.jpg) center/cover no-repeat;font-family:system-ui,sans-serif;color:#30214f}",
     ".looply-rotate .lr-card{max-width:320px;padding:20px 22px;border-radius:26px;background:rgba(255,249,233,.97);box-shadow:0 24px 48px -18px rgba(18,10,40,.55),0 0 0 4px rgba(255,255,255,.7)}",
     ".looply-rotate svg{width:64px;height:64px;color:#7b2fe0;animation:lr-turn 2.6s cubic-bezier(.65,0,.35,1) infinite;transform-origin:50% 50%}",
@@ -83,10 +83,8 @@
   btn.type = "button";
   btn.className = "looply-exit" + (ar ? " rtl" : "");
   btn.setAttribute("aria-label", ar ? "خروج" : "Exit");
-  var arrow = ar
-    ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h16m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H4m0 0 6-6m-6 6 6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  btn.innerHTML = arrow + "<span>" + (ar ? "خروج" : "Exit") + "</span>";
+  btn.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   btn.addEventListener("click", function () {
     if (returnTo) location.href = returnTo;
     else if (window.history.length > 1) window.history.back();
@@ -123,6 +121,8 @@
   var TOP_LEFT = '#btn-back, [id*="back" i], [aria-label*="back" i], [aria-label*="رجوع"], [aria-label*="الرجوع"]';
   function placeExit() {
     btn.style.top = "12px";
+    btn.style.left = "12px";
+    var mine = btn.getBoundingClientRect();
     var nodes = document.querySelectorAll(TOP_LEFT);
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
@@ -133,8 +133,14 @@
       if (cs.display === "none" || cs.visibility === "hidden") continue;
       // only a control that really sits in the top-left corner
       if (rect.left > 240 || rect.top > 140) continue;
-      btn.style.top = Math.round(rect.bottom + 8) + "px";
-      return;
+      var overlapsX = rect.right + 8 > mine.left && rect.left < mine.right + 8;
+      var overlapsY = rect.bottom > mine.top - 4 && rect.top < mine.bottom + 4;
+      if (overlapsX && overlapsY) {
+        // sit beside the game's own arrow, same row, never on top of it
+        btn.style.left = Math.round(rect.right + 10) + "px";
+        btn.style.top = Math.round(Math.max(12, rect.top + (rect.height - mine.height) / 2)) + "px";
+        return;
+      }
     }
   }
 
