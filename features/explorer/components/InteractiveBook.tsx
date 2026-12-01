@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 
 import "@/styles/interactive-book.css";
+import "@/styles/interactive-book-frames.css";
 
 import { quizFaces, type BookFace } from "@/features/explorer/book-faces";
 
@@ -598,6 +599,7 @@ export default function InteractiveBook({
   return (
     <section
       className={`interactive-book${quizSpread !== null ? " quiz-open" : ""}`}
+      data-book={book.key}
       aria-label={book.title}
     >
       <div

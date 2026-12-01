@@ -1,0 +1,65 @@
+/* Per-book reader frames, copied from each Drive story (Omar: honey wood frame with leaf pegs, Tala: wood frame with copper pegs). Adam keeps the purple leather frame in interactive-book.css. */
+
+/* ===== omar ===== */
+.interactive-book[data-book="omar"] .book-frame { box-shadow: none; }
+.interactive-book[data-book="omar"] .book-frame i { clip-path: none; filter: none; transform: none; border-top-left-radius: 50%; }
+.interactive-book[data-book="omar"] .book-frame b { display: none; }
+.interactive-book[data-book="omar"] .book-frame { --w: 22px; position: absolute; top: -41px; right: -43px; bottom: -49px; left: -43px;  border: var(--w) solid; border-color: rgba(255, 250, 235, 0.55) rgba(120, 70, 25, 0.22) rgba(110, 62, 20, 0.4) rgba(255, 250, 235, 0.25); border-radius: 16px; transform: translateZ(-3px); pointer-events: none; transition: left 0.8s ease, right 0.8s ease, border-radius 0.8s ease; background: repeating-linear-gradient(90deg, rgba(150, 90, 30, 0.07) 0 2px, transparent 2px 9px), linear-gradient(180deg, #f9dca8 0%, #efbf80 48%, #dd9e5a 100%); box-shadow: 0 30px 50px rgba(110, 70, 25, 0.4), 0 6px 0 #b9783a, 0 0 0 1px rgba(150, 90, 35, 0.65); }
+.interactive-book[data-book="omar"] .book.on-front .book-frame { left: calc(50% - 16px); border-radius: 5px 16px 16px 5px; }
+.interactive-book[data-book="omar"] .book.on-back .book-frame { right: calc(50% - 16px); border-radius: 16px 5px 5px 16px; }
+.interactive-book[data-book="omar"] .book.on-back { transform: translateX(8%) rotateX(0deg) rotateY(-12deg); transform-origin: 50% 50%; }
+.interactive-book[data-book="omar"] .book-frame::before { transition: opacity 0.5s ease; }
+.interactive-book[data-book="omar"] .book.on-front .book-frame::before, .interactive-book[data-book="omar"] .book.on-back .book-frame::before { opacity: 0; }
+.interactive-book[data-book="omar"] #page-0 { background: none; }
+.interactive-book[data-book="omar"] #page-0 .front { background: none; border: none; }
+.interactive-book[data-book="omar"] .book-frame::before { content: ""; position: absolute; inset: 9px 9px 15px; border-radius: 6px; background: #f8efd6; box-shadow: 0 0 0 2px #f3e8cc, 0 0 0 3px #c9b98f, 0 0 0 5px #f3e8cc, 0 0 0 6px #c9b98f, 0 0 0 8px #f3e8cc, 0 0 0 9px #c9b98f, 0 2px 0 9px #f3e8cc, 0 3px 0 9px #c9b98f, 0 5px 0 9px #f3e8cc, 0 0 0 10px rgba(150, 90, 35, 0.5), 0 5px 0 10px rgba(150, 90, 35, 0.5); }
+.interactive-book[data-book="omar"] .book-frame::after { content: ""; position: absolute; inset: calc(var(--w) * -1 + 7px); border-radius: 9px; border: 3px dashed #8fdcb9; box-shadow: 0 1px 0 rgba(120, 70, 25, 0.3), inset 0 1px 0 rgba(120, 70, 25, 0.18); }
+.interactive-book[data-book="omar"] .book-frame { --pk: -18px; }
+.interactive-book[data-book="omar"] .book-frame i { position: absolute; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e4f9b8 0%, #86cc55 55%, #438f2e 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 1px 3px rgba(110, 70, 25, 0.55), 0 0 0 2px #fff4dc; z-index: 2; }
+.interactive-book[data-book="omar"] .book-frame i::before, .interactive-book[data-book="omar"] .book-frame i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 26px; height: 12px; background: linear-gradient(135deg, #b4e373 0%, #5aa63a 100%); border-radius: 0 100% 0 100%; box-shadow: 0 1px 2px rgba(60, 100, 30, 0.45); transform-origin: 0 50%; transform: rotate(var(--a1, 0deg)) translate(9px, -50%); z-index: -1; }
+.interactive-book[data-book="omar"] .book-frame i::after { transform: rotate(var(--a2, 90deg)) translate(9px, -50%); background: linear-gradient(135deg, #9fdc8c 0%, #3f9a6a 100%); }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(1) { --a1: 4deg;   --a2: 86deg; }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(2) { --a1: 176deg; --a2: 94deg; }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(3) { --a1: -4deg;  --a2: -86deg; }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(4) { --a1: 184deg; --a2: -94deg; }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(1) { top: var(--pk); left: var(--pk); }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(2) { top: var(--pk); right: var(--pk); }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(3) { bottom: var(--pk); left: var(--pk); }
+.interactive-book[data-book="omar"] .book-frame i:nth-child(4) { bottom: var(--pk); right: var(--pk); }
+@media (max-width: 768px) {
+.interactive-book[data-book="omar"] .book-frame { --w: 8px; top: -16px; right: -15px; bottom: -22px; left: -15px; border-radius: 10px; }
+.interactive-book[data-book="omar"] .book-frame::before { inset: 5px 5px 8px; box-shadow: 0 0 0 2px #f3e8cc, 0 0 0 3px #c9b98f, 0 0 0 4px #f3e8cc, 0 0 0 5px #c9b98f, 0 3px 0 5px #f3e8cc, 0 0 0 6px rgba(150, 90, 35, 0.5), 0 3px 0 6px rgba(150, 90, 35, 0.5); }
+.interactive-book[data-book="omar"] .book-frame::after { inset: calc(var(--w) * -1 + 3px); border-width: 1px; border-radius: 6px; }
+.interactive-book[data-book="omar"] .book-frame i { display: none; }
+}
+.interactive-book[data-book="omar"] .page.closing-sheet .back { border: none; background: #1f7a43; }
+.interactive-book[data-book="omar"] .back-leather { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 6px), linear-gradient(180deg, #4fbf74 0%, #2e9a58 45%, #176b3a 100%); }
+
+/* ===== tala ===== */
+.interactive-book[data-book="tala"] .book-frame { box-shadow: none; }
+.interactive-book[data-book="tala"] .book-frame i { clip-path: none; filter: none; transform: none; border-top-left-radius: 50%; }
+.interactive-book[data-book="tala"] .book-frame b { display: none; }
+.interactive-book[data-book="tala"] .book-frame { --w: 22px; position: absolute; top: -41px; right: -43px; bottom: -49px; left: -43px;  border: var(--w) solid; border-color: rgba(255, 247, 224, 0.5) rgba(96, 48, 8, 0.2) rgba(84, 40, 4, 0.42) rgba(255, 238, 200, 0.2); border-radius: 16px; transform: translateZ(-3px); pointer-events: none; transition: left 0.8s ease, right 0.8s ease, border-radius 0.8s ease; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.025 0.3' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0.40  0 0 0 0 0.19  0 0 0 0 0.03  0 0 0 1.1 -0.38'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"), linear-gradient(180deg, #f6c27a 0%, #e8a354 45%, #d68e40 100%); box-shadow: 0 30px 50px rgba(70, 36, 10, 0.5), 0 6px 0 #9a5a1c, 0 0 0 1px rgba(120, 62, 12, 0.55); }
+.interactive-book[data-book="tala"] .book.on-front .book-frame { left: calc(50% - 16px); border-radius: 5px 16px 16px 5px; }
+.interactive-book[data-book="tala"] .book.on-back .book-frame { right: calc(50% - 16px); border-radius: 16px 5px 5px 16px; }
+.interactive-book[data-book="tala"] .book.on-back { transform: translateX(8%) rotateX(0deg) rotateY(-12deg); transform-origin: 50% 50%; }
+.interactive-book[data-book="tala"] .book-frame::before { transition: opacity 0.5s ease; }
+.interactive-book[data-book="tala"] .book.on-front .book-frame::before, .interactive-book[data-book="tala"] .book.on-back .book-frame::before { opacity: 0; }
+.interactive-book[data-book="tala"] #page-0 { background: none; }
+.interactive-book[data-book="tala"] #page-0 .front { background: none; border: none; }
+.interactive-book[data-book="tala"] .book-frame::before { content: ""; position: absolute; inset: 9px 9px 15px; border-radius: 6px; background: #f8efd6; box-shadow: 0 0 0 2px #f3e8cc, 0 0 0 3px #c9b98f, 0 0 0 5px #f3e8cc, 0 0 0 6px #c9b98f, 0 0 0 8px #f3e8cc, 0 0 0 9px #c9b98f, 0 2px 0 9px #f3e8cc, 0 3px 0 9px #c9b98f, 0 5px 0 9px #f3e8cc, 0 0 0 10px rgba(96, 48, 8, 0.5), 0 5px 0 10px rgba(96, 48, 8, 0.5); }
+.interactive-book[data-book="tala"] .book-frame::after { content: ""; position: absolute; inset: calc(var(--w) * -1 + 7px); border-radius: 9px; border: 2px solid rgba(120, 62, 12, 0.38); box-shadow: 0 1px 0 rgba(255, 240, 200, 0.65), inset 0 1px 0 rgba(255, 240, 200, 0.35); }
+.interactive-book[data-book="tala"] .book-frame { --pk: -16.5px; }
+.interactive-book[data-book="tala"] .book-frame i { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #dfa862 0%, #b87634 58%, #8f5420 100%); box-shadow: inset 0 1px 1px rgba(255, 236, 196, 0.45), 0 1px 0 rgba(255, 240, 200, 0.7), 0 0 0 1px rgba(100, 50, 8, 0.4); z-index: 2; }
+.interactive-book[data-book="tala"] .book-frame i:nth-child(1) { top: var(--pk); left: var(--pk); }
+.interactive-book[data-book="tala"] .book-frame i:nth-child(2) { top: var(--pk); right: var(--pk); }
+.interactive-book[data-book="tala"] .book-frame i:nth-child(3) { bottom: var(--pk); left: var(--pk); }
+.interactive-book[data-book="tala"] .book-frame i:nth-child(4) { bottom: var(--pk); right: var(--pk); }
+@media (max-width: 768px) {
+.interactive-book[data-book="tala"] .book-frame { --w: 8px; top: -16px; right: -15px; bottom: -22px; left: -15px; border-radius: 10px; }
+.interactive-book[data-book="tala"] .book-frame::before { inset: 5px 5px 8px; box-shadow: 0 0 0 2px #f3e8cc, 0 0 0 3px #c9b98f, 0 0 0 4px #f3e8cc, 0 0 0 5px #c9b98f, 0 3px 0 5px #f3e8cc, 0 0 0 6px rgba(96, 48, 8, 0.5), 0 3px 0 6px rgba(96, 48, 8, 0.5); }
+.interactive-book[data-book="tala"] .book-frame::after { inset: calc(var(--w) * -1 + 3px); border-width: 1px; border-radius: 6px; }
+.interactive-book[data-book="tala"] .book-frame i { display: none; }
+}
+.interactive-book[data-book="tala"] .page.closing-sheet .back { border: none; background: #2a5fc8; }
+.interactive-book[data-book="tala"] .back-leather { background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 6px), linear-gradient(180deg, #5c9cf5 0%, #2f6fe0 45%, #1d4fb8 100%); }
