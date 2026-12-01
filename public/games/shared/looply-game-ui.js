@@ -42,6 +42,10 @@
     ".looply-exit.rtl{left:12px;right:auto}",
     ".looply-exit:active{transform:translateY(2px);box-shadow:0 2px 0 #5c16b6}",
     ".looply-exit svg{width:20px;height:20px;flex:none}",
+    ".looply-back{position:fixed;z-index:99999;right:14px;top:var(--lb-top,14px);display:inline-flex;align-items:center;gap:8px;padding:9px 18px 9px 14px;border:2px solid #c6a664;border-radius:999px;background:rgba(26,35,126,.92);color:#ffd77a;font-family:system-ui,sans-serif;font-weight:700;font-size:.9rem;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;transition:transform .12s ease,color .12s ease}",
+    ".looply-back:hover,.looply-back:focus-visible{color:#fff;transform:translateY(-1px)}",
+    ".looply-back:active{transform:translateY(1px)}",
+    ".looply-back svg{width:18px;height:18px;flex:none}",
     ".looply-rotate{display:none;position:fixed;inset:0;z-index:100000;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:linear-gradient(rgba(48,33,79,.25),rgba(48,33,79,.1)),url(/child-islands/sky-map.jpg) center/cover no-repeat;font-family:system-ui,sans-serif;color:#30214f}",
     ".looply-rotate .lr-card{max-width:320px;padding:20px 22px;border-radius:26px;background:rgba(255,249,233,.97);box-shadow:0 24px 48px -18px rgba(18,10,40,.55),0 0 0 4px rgba(255,255,255,.7)}",
     ".looply-rotate svg{width:64px;height:64px;color:#7b2fe0;animation:lr-turn 2.6s cubic-bezier(.65,0,.35,1) infinite;transform-origin:50% 50%}",
@@ -170,9 +174,40 @@
     if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
   } catch (e) {}
 
+  // ---- story-style Back pill (opt-in: <html data-looply-back>) ----------
+  // The same pill the story books use: arrow + "Back", top-right, straight
+  // back to the app screen that opened the game (the 3-game journey). It does
+  // not flip in Arabic; only the label and arrow direction follow the language.
+  var backPill = null;
+  if (document.documentElement.hasAttribute("data-looply-back")) {
+    backPill = document.createElement("button");
+    backPill.type = "button";
+    backPill.className = "looply-back";
+    backPill.setAttribute("aria-label", ar ? "رجوع" : "Back");
+    var arrow = ar
+      ? '<path d="M5 12h14M13 6l6 6-6 6" />'
+      : '<path d="M19 12H5M11 6l-6 6 6 6" />';
+    backPill.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      arrow + "</svg><span>" + (ar ? "رجوع" : "Back") + "</span>";
+    var top = document.documentElement.getAttribute("data-looply-back");
+    if (top) backPill.style.setProperty("--lb-top", top);
+    backPill.addEventListener("click", function () {
+      if (returnTo) location.href = returnTo;
+      else if (window.history.length > 1) window.history.back();
+      else location.href = "/" + lang + "/";
+    });
+  }
+  window.LooplyBack = function () {
+    if (returnTo) location.href = returnTo;
+    else if (window.history.length > 1) window.history.back();
+    else location.href = "/" + lang + "/";
+  };
+
   function mount() {
     document.body.appendChild(overlay);
     document.body.appendChild(btn);
+    if (backPill) document.body.appendChild(backPill);
     document.body.appendChild(rotate);
     syncExitVisibility();
     var observer = new MutationObserver(function () {

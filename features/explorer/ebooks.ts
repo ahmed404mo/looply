@@ -217,7 +217,7 @@ export const EBOOKS = {
         "slide": 13,
         "src": "/ebooks/adam/image/slide_13_2.jpg",
         "ratio": 1,
-        "caption": "He took his bag and said goodbye to his mother."
+        "caption": "he would take his bag and say goodbye to his mother."
       },
       {
         "slide": 14,
@@ -1250,7 +1250,7 @@ export const EBOOKS = {
         "slide": 37,
         "src": "/ebooks/tala/image/image57.jpg",
         "ratio": 1,
-        "caption": "Tala went back home with her mother."
+        "caption": "Tala going back home with her mother."
       }
     ],
     "quizAnswer": {
@@ -1327,6 +1327,8 @@ export type EbookChapter = {
   /** Inclusive original slide range (matches EbookPage.slide). */
   slides: [number, number];
   cover: string;
+  /** The picture on the page before "The End": each original chapter has its own. */
+  back: string;
   title: { en: string; ar: string };
 };
 
@@ -1334,6 +1336,19 @@ const CHAPTER_TITLES: Record<EbookChapterKey, { en: string; ar: string }> = {
   home: { en: "At Home", ar: "في البيت" },
   school: { en: "At School", ar: "في المدرسة" },
   club: { en: "At the Club", ar: "في النادي" },
+};
+
+/** Each Drive chapter's own ending picture (`back:` in its index.html). */
+const CHAPTER_BACKS: Record<`${EbookKey}/${EbookChapterKey}`, string> = {
+  "adam/home": "slide_13_2.jpg",
+  "adam/school": "slide_22_2.jpg",
+  "adam/club": "back.jpg",
+  "omar/home": "omar_s13_1.jpg",
+  "omar/school": "omar_s23_1.jpg",
+  "omar/club": "omar_s33_1.jpg",
+  "tala/home": "image17.jpg",
+  "tala/school": "image34.jpg",
+  "tala/club": "image57.jpg",
 };
 
 function chapter(
@@ -1345,6 +1360,7 @@ function chapter(
   return {
     key,
     slides: [from, to],
+    back: `/ebooks/${book}/image/${CHAPTER_BACKS[`${book}/${key}`]}`,
     cover: `/ebooks/${book}/image/cover_${key}.jpg`,
     title: CHAPTER_TITLES[key],
   };
@@ -1378,6 +1394,7 @@ export function chapterBook(book: EbookData, ch: EbookChapter): EbookData {
   return {
     ...book,
     cover: ch.cover,
+    back: ch.back,
     storyPages: book.storyPages.filter(
       (p) => p.slide >= from && p.slide <= to,
     ),

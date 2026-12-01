@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-looply-back>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -17,9 +17,6 @@
         <!-- Main game canvas: its backing store is resized to the real screen resolution by game.js -->
         <canvas id="gameCanvas" width="1280" height="720"></canvas>
 
-        <!-- Exit back to the Looply island room -->
-        <button id="btn-exit" type="button" aria-label="Exit">&#10005;</button>
-
         <!-- Loading screen -->
         <div id="loading-overlay">
             <div class="spinner"></div>
@@ -32,12 +29,6 @@
     <!-- Main game logic -->
     <script src="game.js"></script>
     <script>
-        // Exit: back to the island room the child came from ('/' fallback
-        // for a direct visit), same pattern as the other Looply games.
-        document.getElementById('btn-exit').addEventListener('click', () => {
-            if (window.history.length > 1) window.history.back();
-            else window.location.href = '/';
-        });
         // Safety net: never leave the loading screen up forever
         window.addEventListener('load', () => {
             setTimeout(() => {

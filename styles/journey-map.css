@@ -194,7 +194,7 @@
 .jm-boy-sprite {
   width: var(--bw);
   height: var(--bh);
-  background: url("/child-islands/boy-walk.webp") 0 0 / calc(var(--bw) * 16)
+  background: url("/child-islands/boy-walk32.webp") 0 0 / calc(var(--bw) * 32)
     var(--bh) no-repeat;
   background-position-x: 0;
   transform-origin: 50% 100%;
@@ -215,14 +215,14 @@
 }
 
 .jm-boy.is-walking .jm-boy-sprite {
-  animation: jm-cycle 0.85s steps(16) infinite;
+  animation: jm-cycle 0.9s steps(32) infinite;
 }
 
 /* Standing still: hold the one frame in the cycle where his feet are
-   together (frame 7 of 16), so an arrival reads as "stopped", not as a
+   together (frame 14 of the 32-frame cycle), so an arrival reads as "stopped", not as a
    walk frozen mid-stride. */
 .jm-boy:not(.is-walking) .jm-boy-sprite {
-  background-position-x: calc(var(--bw) * -7);
+  background-position-x: calc(var(--bw) * -14);
 }
 
 @keyframes jm-cycle {
@@ -230,7 +230,7 @@
     background-position-x: 0;
   }
   to {
-    background-position-x: calc(var(--bw) * -16);
+    background-position-x: calc(var(--bw) * -32);
   }
 }
 
