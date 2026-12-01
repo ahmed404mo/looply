@@ -220,10 +220,15 @@ export default function JourneyMap({
     if (!node) return;
     if (node.classList.contains("faces-left") === left) return;
     if (turn && !prefersReducedMotion()) {
-      node.classList.remove("is-turning");
+      node.classList.remove("is-turning", "turn-left", "turn-right");
       void node.offsetWidth; // restart the animation
-      node.classList.add("is-turning");
-      window.setTimeout(() => node.classList.remove("is-turning"), TURN_MS);
+      // The strip runs forwards when he turns to his right, backwards when
+      // he turns to his left, so it always starts on the pose he is in.
+      node.classList.add("is-turning", left ? "turn-left" : "turn-right");
+      window.setTimeout(
+        () => node.classList.remove("is-turning", "turn-left", "turn-right"),
+        TURN_MS,
+      );
     }
     node.classList.toggle("faces-left", left);
   }, []);
@@ -512,13 +517,13 @@ export default function JourneyMap({
               element owns the stand-on-point offset and the walk cycle. */}
           <div ref={boy} className="jm-boy" aria-hidden>
             <div className="jm-boy-inner">
-              {/* The flip lives on its own element: GSAP owns the sprite's
-                  transform (bob, lean) and clears the CSS `scale` property,
-                  which used to swallow the mirror. */}
+              {/* The turn strip lives on its own element: GSAP owns the
+                  sprite's transform (bob, lean), and the strip is drawn art,
+                  not a mirror, so nothing has to scale -1. */}
               <div className="jm-boy-flip">
                 <div ref={sprite} className="jm-boy-sprite" />
               </div>
-              <div className="jm-boy-front" />
+              <div className="jm-boy-turn" />
             </div>
           </div>
         </div>

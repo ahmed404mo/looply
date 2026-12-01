@@ -201,39 +201,49 @@
   filter: drop-shadow(0 8px 10px rgba(48, 33, 79, 0.3));
 }
 
-/* Turning to face a house, or the next stretch of road, rotates through the
-   side instead of snapping to a mirror image. It sits on its own wrapper:
-   GSAP drives the sprite's transform and resets the CSS `scale` property. */
+/* Facing left uses its own drawn set instead of mirroring the right one, so
+   his face, hair parting, backpack and the light all sit on the correct side.
+   That sheet carries the standing left pose as frame 32, after the 32 walk
+   frames, so it is one cell wider. */
+.jm-boy.faces-left .jm-boy-sprite {
+  background-image: url("/child-islands/boy-walk32-left.webp");
+  background-size: calc(var(--bw) * 33) var(--bh);
+}
+
+/* Turning to face a house, or the next stretch of road: five drawn frames
+   (left idle, three-quarter left, front, three-quarter right, right idle)
+   played over the turn instead of mirroring the sprite. The strip starts and
+   ends on the exact pose the sprite rests on at that facing, so nothing pops.
+   It sits on its own wrapper because GSAP drives the sprite's transform. */
 .jm-boy-flip {
   transform-origin: 50% 100%;
-  scale: 1 1;
-  transition: scale 260ms cubic-bezier(0.34, 1.06, 0.4, 1);
 }
 
-.jm-boy.faces-left .jm-boy-flip {
-  scale: -1 1;
-}
-
-/* The front pose covers the mirror while he turns. */
 .jm-boy-inner { position: relative; }
-.jm-boy-front {
+.jm-boy-turn {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: calc(var(--bh) * 146 / 284);
+  width: var(--bw);
   height: var(--bh);
   transform: translateX(-50%);
-  background: url("/child-islands/boy-idle-front.webp") 0 0 / calc(var(--bh) * 1168 / 284) var(--bh) no-repeat;
+  background: url("/child-islands/boy-turn.webp") 0 0 / calc(var(--bw) * 5)
+    var(--bh) no-repeat;
   filter: drop-shadow(0 8px 10px rgba(48, 33, 79, 0.3));
   opacity: 0;
 }
-.jm-boy.is-turning .jm-boy-flip { animation: jm-turn-side 380ms ease-in-out both; }
-.jm-boy.is-turning .jm-boy-front { animation: jm-turn-front 380ms ease-in-out both; }
-@keyframes jm-turn-side {
-  0% { opacity: 1; } 30% { opacity: 0; } 70% { opacity: 0; } 100% { opacity: 1; }
+.jm-boy.is-turning .jm-boy-sprite { opacity: 0; }
+.jm-boy.is-turning .jm-boy-turn {
+  opacity: 1;
+  animation: jm-turn-strip 380ms steps(5) both;
 }
-@keyframes jm-turn-front {
-  0% { opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; }
+/* Turning towards the houses (right to left) runs the strip backwards. */
+.jm-boy.is-turning.turn-left .jm-boy-turn {
+  animation-direction: reverse;
+}
+@keyframes jm-turn-strip {
+  from { background-position-x: 0; }
+  to { background-position-x: calc(var(--bw) * -5); }
 }
 
 .jm-boy.is-walking .jm-boy-sprite {
@@ -242,9 +252,13 @@
 
 /* Standing still: hold the one frame in the cycle where his feet are
    together (frame 14 of the 32-frame cycle), so an arrival reads as "stopped", not as a
-   walk frozen mid-stride. */
+   walk frozen mid-stride. The left set keeps its standing pose one cell
+   further on, as frame 32. */
 .jm-boy:not(.is-walking) .jm-boy-sprite {
   background-position-x: calc(var(--bw) * -14);
+}
+.jm-boy.faces-left:not(.is-walking) .jm-boy-sprite {
+  background-position-x: calc(var(--bw) * -32);
 }
 
 @keyframes jm-cycle {
@@ -264,9 +278,6 @@
   }
   .jm-boy.is-walking .jm-boy-sprite {
     animation: none;
-  }
-  .jm-boy-flip {
-    transition: none;
   }
 }
 
