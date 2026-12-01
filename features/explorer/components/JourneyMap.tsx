@@ -148,6 +148,8 @@ const COPY = {
  * boy glides along the map to the tapped station — one smooth, curved,
  * distance-paced walk with his walk-cycle sprite — then the game opens.
  */
+const TURN_MS = 380;
+
 export default function JourneyMap({
   locale,
   childId,
@@ -208,32 +210,32 @@ export default function JourneyMap({
   );
 
   /**
-   * Turn on the spot to look at a house, the way a kid pivots when he gets
-   * somewhere, then settle with a soft idle beat: a small bob and a slight
-   * lean of the head. The turn is a CSS transition on `scale`, so he
-   * rotates through the side instead of snapping to a mirror image.
+   * Face left or right. A real turn (standing still) passes through the
+   * front pose, a three-quarter view of him looking at us, instead of
+   * flattening the side view to a sliver. The mirror happens while the
+   * front pose covers it. Mid-walk heading changes just mirror quickly.
+   */
+  const faceTo = useCallback((left: boolean, turn: boolean) => {
+    const node = boy.current;
+    if (!node) return;
+    if (node.classList.contains("faces-left") === left) return;
+    if (turn && !prefersReducedMotion()) {
+      node.classList.remove("is-turning");
+      void node.offsetWidth; // restart the animation
+      node.classList.add("is-turning");
+      window.setTimeout(() => node.classList.remove("is-turning"), TURN_MS);
+    }
+    node.classList.toggle("faces-left", left);
+  }, []);
+
+  /**
+   * Arrive and turn to look at the house. Every house sits to the left of
+   * the road, so he always looks left when he gets there. He stays planted:
+   * no hop or bob, only the turn.
    */
   const settleFacing = useCallback(() => {
-    const node = boy.current;
-    const art = sprite.current;
-    if (!node) return;
-      // Every house sits to the left of the road, so he always looks left
-      // when he gets there - even at the pool, where the star pad is right
-      // of his stand but the water is up and to the left.
-      node.classList.add("faces-left");
-      if (prefersReducedMotion()) return;
-      gsap.killTweensOf(art);
-      gsap.set(art, { y: 0, rotate: 0 });
-      gsap.to(art, {
-        keyframes: [
-          { y: -3, rotate: -1.6, duration: 0.34, ease: "sine.out" },
-          { y: 0, rotate: 0, duration: 0.34, ease: "sine.in" },
-          { y: -2, rotate: -1.1, duration: 0.3, ease: "sine.out" },
-          { y: 0, rotate: 0, duration: 0.3, ease: "sine.in" },
-        ],
-        delay: 0.24,
-      });
-  }, []);
+    faceTo(true, true);
+  }, [faceTo]);
 
   /**
    * Walk the cobblestone ribbon to a station: a Catmull-Rom spline through
@@ -323,8 +325,8 @@ export default function JourneyMap({
       const head = samples[Math.min(samples.length - 1, 3)];
       const goesLeft = head.x < samples[0].x;
       const wasLeft = node.classList.contains("faces-left");
-      node.classList.toggle("faces-left", goesLeft);
-      const turn = !prefersReducedMotion() && wasLeft !== goesLeft ? 0.24 : 0;
+      faceTo(goesLeft, true);
+      const turn = !prefersReducedMotion() && wasLeft !== goesLeft ? TURN_MS / 1000 : 0;
       const art = sprite.current;
       if (art && !prefersReducedMotion()) {
         gsap.killTweensOf(art);
@@ -358,7 +360,7 @@ export default function JourneyMap({
         },
       });
     },
-    [park, settleFacing, toPixels],
+    [park, settleFacing, faceTo, toPixels],
   );
 
   // Read the games' own win records, park the boy at the gate, then let him
@@ -422,16 +424,7 @@ export default function JourneyMap({
       return;
     }
     if (atStation === i) {
-      // Already here: a happy hop, then into the game.
-      const inner = boy.current?.firstElementChild;
-      if (inner && !prefersReducedMotion())
-        gsap.to(inner, {
-          y: -14,
-          duration: 0.16,
-          yoyo: true,
-          repeat: 1,
-          ease: "power2.out",
-        });
+      // Already here: he stays planted and the game opens.
       window.setTimeout(() => openGame(i), 380);
       return;
     }
@@ -525,6 +518,7 @@ export default function JourneyMap({
               <div className="jm-boy-flip">
                 <div ref={sprite} className="jm-boy-sprite" />
               </div>
+              <div className="jm-boy-front" />
             </div>
           </div>
         </div>

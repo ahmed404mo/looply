@@ -214,6 +214,28 @@
   scale: -1 1;
 }
 
+/* The front pose covers the mirror while he turns. */
+.jm-boy-inner { position: relative; }
+.jm-boy-front {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--bh) * 146 / 284);
+  height: var(--bh);
+  transform: translateX(-50%);
+  background: url("/child-islands/boy-idle-front.webp") 0 0 / calc(var(--bh) * 1168 / 284) var(--bh) no-repeat;
+  filter: drop-shadow(0 8px 10px rgba(48, 33, 79, 0.3));
+  opacity: 0;
+}
+.jm-boy.is-turning .jm-boy-flip { animation: jm-turn-side 380ms ease-in-out both; }
+.jm-boy.is-turning .jm-boy-front { animation: jm-turn-front 380ms ease-in-out both; }
+@keyframes jm-turn-side {
+  0% { opacity: 1; } 30% { opacity: 0; } 70% { opacity: 0; } 100% { opacity: 1; }
+}
+@keyframes jm-turn-front {
+  0% { opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; }
+}
+
 .jm-boy.is-walking .jm-boy-sprite {
   animation: jm-cycle 0.9s steps(32) infinite;
 }
