@@ -164,6 +164,7 @@ export default function JourneyMap({
   const rtl = locale === "ar";
   const stage = useRef<HTMLDivElement>(null);
   const boy = useRef<HTMLDivElement>(null);
+  const sprite = useRef<HTMLDivElement>(null);
   const boyRouteIdx = useRef<number>(GATE_IDX);
   const walkingRef = useRef(false);
   const autoWalked = useRef(false);
@@ -207,12 +208,42 @@ export default function JourneyMap({
   );
 
   /**
+   * Turn on the spot to look at a house, the way a kid pivots when he gets
+   * somewhere, then settle with a soft idle beat: a small bob and a slight
+   * lean of the head. The turn is a CSS transition on `scale`, so he
+   * rotates through the side instead of snapping to a mirror image.
+   */
+  const settleFacing = useCallback(
+    (point: Point) => {
+      const node = boy.current;
+      const art = sprite.current;
+      if (!node || !art) return;
+      const here = toPixels(ROUTE[boyRouteIdx.current]);
+      const there = toPixels(point);
+      node.classList.toggle("faces-left", there.x < here.x);
+      if (prefersReducedMotion()) return;
+      gsap.killTweensOf(art);
+      gsap.set(art, { y: 0, rotate: 0 });
+      gsap.to(art, {
+        keyframes: [
+          { y: -3, rotate: -1.6, duration: 0.34, ease: "sine.out" },
+          { y: 0, rotate: 0, duration: 0.34, ease: "sine.in" },
+          { y: -2, rotate: -1.1, duration: 0.3, ease: "sine.out" },
+          { y: 0, rotate: 0, duration: 0.3, ease: "sine.in" },
+        ],
+        delay: 0.24,
+      });
+    },
+    [toPixels],
+  );
+
+  /**
    * Walk the cobblestone ribbon to a station: a Catmull-Rom spline through
    * the route waypoints, sampled by arc length so the pace stays constant
    * around bends, with a soft start and stop and the walk cycle running.
    */
   const walkTo = useCallback(
-    (targetIdx: number, onArrive?: () => void) => {
+    (targetIdx: number, onArrive?: () => void, faceAt?: Point) => {
       const node = boy.current;
       if (!node || walkingRef.current) return;
       const fromIdx = boyRouteIdx.current;
@@ -289,6 +320,19 @@ export default function JourneyMap({
         return { p, ahead: samples[j] };
       };
 
+      // Face the way he is about to go first, so the walk starts with a
+      // turn on the spot instead of a sideways slide.
+      const head = samples[Math.min(samples.length - 1, 3)];
+      const goesLeft = head.x < samples[0].x;
+      const wasLeft = node.classList.contains("faces-left");
+      node.classList.toggle("faces-left", goesLeft);
+      const turn = !prefersReducedMotion() && wasLeft !== goesLeft ? 0.24 : 0;
+      const art = sprite.current;
+      if (art && !prefersReducedMotion()) {
+        gsap.killTweensOf(art);
+        gsap.set(art, { y: 0, rotate: 0 });
+      }
+
       walkingRef.current = true;
       setWalking(true);
       node.classList.add("is-walking");
@@ -297,6 +341,7 @@ export default function JourneyMap({
         t: 1,
         duration: Math.min(5.2, Math.max(1.2, total / 170)),
         ease: "power1.inOut",
+        delay: turn,
         overwrite: "auto",
         onUpdate: () => {
           const { p, ahead } = atLength(proxy.t * total);
@@ -310,11 +355,12 @@ export default function JourneyMap({
           walkingRef.current = false;
           setWalking(false);
           boyRouteIdx.current = targetIdx;
+          if (faceAt) settleFacing(faceAt);
           onArrive?.();
         },
       });
     },
-    [park, toPixels],
+    [park, settleFacing, toPixels],
   );
 
   // Read the games' own win records, park the boy at the gate, then let him
@@ -332,7 +378,11 @@ export default function JourneyMap({
     autoWalked.current = true;
     park(GATE_IDX);
     const timer = window.setTimeout(() => {
-      walkTo(STATIONS[currentIndex].standIdx, () => setAtStation(currentIndex));
+      walkTo(
+        STATIONS[currentIndex].standIdx,
+        () => setAtStation(currentIndex),
+        STATIONS[currentIndex].pad,
+      );
     }, 650);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -391,10 +441,16 @@ export default function JourneyMap({
       window.setTimeout(() => openGame(i), 380);
       return;
     }
-    walkTo(STATIONS[i].standIdx, () => {
-      setAtStation(i);
-      window.setTimeout(() => openGame(i), 320);
-    });
+    walkTo(
+      STATIONS[i].standIdx,
+      () => {
+        setAtStation(i);
+        // Long enough for the turn toward the house to land before the
+        // game covers the map.
+        window.setTimeout(() => openGame(i), 520);
+      },
+      STATIONS[i].pad,
+    );
   };
 
   const BackIcon = rtl ? ArrowRight : ArrowLeft;
@@ -473,7 +529,7 @@ export default function JourneyMap({
               element owns the stand-on-point offset and the walk cycle. */}
           <div ref={boy} className="jm-boy" aria-hidden>
             <div className="jm-boy-inner">
-              <div className="jm-boy-sprite" />
+              <div ref={sprite} className="jm-boy-sprite" />
             </div>
           </div>
         </div>
