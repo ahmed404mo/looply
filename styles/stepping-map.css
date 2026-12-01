@@ -167,17 +167,17 @@
 .sm-boy-sprite {
   width: var(--bw);
   height: var(--bh);
-  background: url("/child-islands/boy-walk.webp") 0 0 / calc(var(--bw) * 16) var(--bh) no-repeat;
+  background: url("/child-islands/boy-walk32.webp") 0 0 / calc(var(--bw) * 32) var(--bh) no-repeat;
   background-position-x: 0;
   transform-origin: 50% 100%;
   filter: drop-shadow(0 8px 10px rgba(48, 33, 79, 0.3));
 }
 .sm-boy.is-walking .sm-boy-sprite {
-  animation: sm-cycle 0.85s steps(16) infinite;
+  animation: sm-cycle 0.9s steps(32) infinite;
 }
 @keyframes sm-cycle {
   from { background-position-x: 0; }
-  to { background-position-x: calc(var(--bw) * -16); }
+  to { background-position-x: calc(var(--bw) * -32); }
 }
 
 .sm-arrived {

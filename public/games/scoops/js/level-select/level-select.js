@@ -137,7 +137,13 @@
     $('btn-sound').setAttribute('aria-label', window.ScoopsI18n ? ScoopsI18n.T(m ? 'Sound off' : 'Sound on') : (m ? 'Sound off' : 'Sound on'));
   }
   $('btn-sound').addEventListener('click', () => { Audio.toggle(); syncSound(); Audio.play('click'); });
-  $('btn-back').addEventListener('click', () => { Audio.play('click'); S.goToStart(); });
+  // Back goes straight to the app's 3-game journey screen (it used to step
+  // back to the start screen). Opened on its own, it still steps to the start.
+  $('btn-back').addEventListener('click', () => {
+    Audio.play('click');
+    if (window.LooplyBack && sessionStorage.getItem('looply:returnTo')) window.LooplyBack();
+    else S.goToStart();
+  });
 
   /* ---------- Boot ---------- */
   build();
