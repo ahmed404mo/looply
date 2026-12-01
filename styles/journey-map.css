@@ -213,6 +213,13 @@
   animation: jm-cycle 0.85s steps(16) infinite;
 }
 
+/* Standing still: hold the one frame in the cycle where his feet are
+   together (frame 7 of 16), so an arrival reads as "stopped", not as a
+   walk frozen mid-stride. */
+.jm-boy:not(.is-walking) .jm-boy-sprite {
+  background-position-x: calc(var(--bw) * -7);
+}
+
 @keyframes jm-cycle {
   from {
     background-position-x: 0;
