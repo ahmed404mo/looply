@@ -467,7 +467,7 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
    between the front star (left) and the partial star (right edge), measured
    from the label-free art at label height (~74-93% of tile height). r31: raised
    halfway back toward the r29 height per user feedback. */
-.ci-cloud-label-happy-0 { --lbl-x: 48%; --lbl-bottom: 13%; }
+.ci-cloud-label-happy-0 { --lbl-x: 48%; --lbl-bottom: 11%; width: 44%; white-space: normal; line-height: 1; }
 .ci-cloud-label-happy-1 { --lbl-x: 50%; --lbl-bottom: 13%; }
 .ci-cloud-label-happy-2 { --lbl-x: 47.5%; --lbl-bottom: 13.75%; }
 
@@ -561,8 +561,6 @@ html:has(.choose-island), body:has(.choose-island) { background: #b3a5de; oversc
 .ci-game:not([data-ready="true"]) .ci-tag { opacity: 0; }
 .ci-cloud-label { transition: opacity 0.2s ease; }
 /* Happy "Watch & learn" is wider than its cloud plate: shrink to fit. */
-.ci-cloud-label-happy-0 { font-size: clamp(13px, 1.85vw, 24px); }
-@media (max-width: 900px) { .ci-cloud-label-happy-0 { font-size: clamp(12px, 1.5vw, 16px); } }
 
 /* Locked islands: the two unfinished ones stay on the picker, dimmed, wearing
    the same lock chip as a locked milestone tile, and never travel. */
