@@ -341,3 +341,16 @@ html[lang="ar"] .font-poppins {
     lobly-sprite-y6 3s steps(6) infinite;
 }
 @keyframes lobly-sprite-y6 { to { background-position-y: 120%; } }
+
+/* Brand logo images: short version of the wordmark breathe, one play every 9s. Transform only; off for reduced motion. */
+@keyframes looply-logo-breathe {
+  0%, 17%, 100% { transform: scale(1) rotate(0deg); }
+  8% { transform: scale(1.06) rotate(-1deg); }
+}
+img[src^="/brand/looply-logo"] {
+  animation: looply-logo-breathe 9s ease-in-out 4s infinite;
+  transform-origin: 50% 60%;
+}
+@media (prefers-reduced-motion: reduce) {
+  img[src^="/brand/looply-logo"] { animation: none; }
+}

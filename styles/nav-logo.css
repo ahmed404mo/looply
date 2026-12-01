@@ -14,6 +14,19 @@
 @keyframes nl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes nl-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+/* The same breathe as the hover, replayed on its own: two beats, then a long rest. Hover still takes over. */
+@keyframes nl-idle {
+  0%, 44%, 100% { transform: scale(1); }
+  11%, 33% { transform: scale(1.1); }
+  22% { transform: scale(1); }
+}
+.nl.nl-static .lg-inf-w { animation: nl-idle 9s ease-in-out 4s infinite; }
+.nl:not(.nl-static) .lg-inf-w {
+  animation:
+    nl-draw 0.7s cubic-bezier(0.45, 0, 0.2, 1) 0.22s both,
+    nl-idle 9s ease-in-out 4s infinite;
+}
+
 /* Gentle hover loop on the wordmark infinity. */
 @media (hover: hover) {
   .nl:hover .lg-inf-w { animation: nl-breathe 1s ease-in-out infinite alternate; }
@@ -21,5 +34,5 @@
 @keyframes nl-breathe { from { transform: scale(1); } to { transform: scale(1.1); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .nl .lg-inf, .nl .lg-letter, .nl:hover .lg-inf-w { animation: none !important; }
+  .nl .lg-inf, .nl .lg-letter, .nl .lg-inf-w, .nl:hover .lg-inf-w { animation: none !important; }
 }
